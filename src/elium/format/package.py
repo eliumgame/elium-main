@@ -22,6 +22,12 @@ from elium.crypto.recipients import (
 from elium.format.canonical import now_iso, sha256_hex
 from elium.format.journal import empty_journal
 from elium.format.profiles import PROFILES, VALID_PROFILES
+from elium.format.resources_crypto import (
+    ResourcesCryptoError,
+    open_sealed_resources,
+    parse_sealed_resources,
+    seal_resources,
+)
 from elium.format.seal import create_seal, verify_seal
 
 ELIUM_FORMAT = "elium"
@@ -235,6 +241,18 @@ def write_elium(
     use_recipients = bool(recipients) and PROFILES[profile]["encrypted"]
     recipient_fprs: list[str] | None = None
 
+    # Ressources chiffrées (elium-res/1) quand les métadonnées le sont : octets, noms et types
+    # ne restent plus lisibles sans le secret. Miroir de elium-package.ts.
+    sealed_res: dict[str, Any] | None = None
+    sealed_files: dict[str, bytes] = {}
+    if secure_meta:
+        for res in resource_index:
+            if not (isinstance(res, dict) and res.get("id")):
+                raise EliumPackageError(
+                    "Index de ressources invalide : entrée sans identifiant (id) exploitable."
+                )
+        sealed_res, sealed_files = seal_resources(resource_index, resources.get)
+
     if PROFILES[profile]["encrypted"]:
         if secure_meta:
             # The sensitive metadata travels inside the encrypted payload.
@@ -244,6 +262,7 @@ def write_elium(
                 "title": title,
                 "signatures": signatures,
                 "journal": journal,
+                "resources": sealed_res,
             }
             if parapheur is not None:
                 envelope["parapheur"] = parapheur
@@ -291,7 +310,7 @@ def write_elium(
 
     manifest = _build_manifest(
         profile, clear_title, language, created_at, content_hash, content_entry,
-        clear_signatures, clear_journal, keyfile is not None, len(resource_index),
+        clear_signatures, clear_journal, keyfile is not None, 0 if secure_meta else len(resource_index),
         metadata_encrypted=secure_meta,
         recipient_fprs=recipient_fprs,
         doc_id=doc_id,
@@ -316,9 +335,11 @@ def write_elium(
         zf.writestr(ENTRY_JOURNAL, json.dumps(clear_journal, indent=2, ensure_ascii=False))
         if clear_parapheur is not None:
             zf.writestr(ENTRY_PARAPHEUR, json.dumps(clear_parapheur, indent=2, ensure_ascii=False))
-        zf.writestr(ENTRY_RESINDEX, json.dumps(resource_index, indent=2, ensure_ascii=False))
+        zf.writestr(ENTRY_RESINDEX, json.dumps([] if secure_meta else resource_index, indent=2, ensure_ascii=False))
         zf.writestr(ENTRY_RGPD, json.dumps(manifest["rgpd"], indent=2, ensure_ascii=False))
-        for res in resource_index:
+        for name, data in sealed_files.items():
+            zf.writestr(name, data, compress_type=zipfile.ZIP_STORED)
+        for res in ([] if secure_meta else resource_index):
             # Mirror the guard in read_elium's resource loop: `resource_index`
             # can now carry an untrusted, re-read `resourceIndex` (doc-sign
             # forwards it verbatim from a possibly-corrupted archive), so an
@@ -502,6 +523,7 @@ def read_elium(
     env_title = env_sigs = env_journal = None
     env_parapheur: Any = None
     has_env_parapheur = False
+    env_resources: dict[str, Any] | None = None
 
     if manifest["protection"]["encrypted"]:
         if use_recipients:
@@ -526,6 +548,11 @@ def read_elium(
             if "parapheur" in envelope:
                 env_parapheur = envelope.get("parapheur")
                 has_env_parapheur = True
+            if envelope.get("resources") is not None:
+                try:
+                    env_resources = parse_sealed_resources(envelope["resources"])
+                except ResourcesCryptoError as e:
+                    raise EliumPackageError(str(e)) from e
         else:
             document = _safe_json_loads(payload, "contenu")
             if isinstance(document, dict) and document.get("schema") == SECURE_SCHEMA:
@@ -545,7 +572,8 @@ def read_elium(
     signatures = _read_json(ENTRY_SIGNATURES, [])
     journal = _read_json(ENTRY_JOURNAL, empty_journal())
     parapheur = _read_json(ENTRY_PARAPHEUR, None)
-    resource_index = _read_json(ENTRY_RESINDEX, [])
+    # Ressources chiffrées : l'enveloppe fait foi, l'index clair est ignoré (injection possible).
+    resource_index = [] if env_resources is not None else _read_json(ENTRY_RESINDEX, [])
 
     # Ressources content-addressed : l'`id` DOIT valoir sha256(octets). Une
     # ressource dont le hash ne correspond pas a été substituée/corrompue — on ne
@@ -555,7 +583,17 @@ def read_elium(
     # elium-package.ts (readEliumPackage).
     resources: dict[str, bytes] = {}
     resources_tampered: list[str] = []
-    for res in resource_index:
+    if env_resources is not None:
+        def _entry_or_none(name: str) -> bytes | None:
+            try:
+                return _read_capped(name)
+            except KeyError:
+                return None
+
+        resource_index, resources, resources_tampered = open_sealed_resources(
+            env_resources, _entry_or_none
+        )
+    for res in ([] if env_resources is not None else resource_index):
         res_id = res.get("id") if isinstance(res, dict) else None
         if not res_id:
             continue

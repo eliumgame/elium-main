@@ -11,6 +11,9 @@ import { EliumPasswordRequired, EliumRecipientKeyRequired, readEliumPackage } fr
 import type { ProseMirrorNode } from "../../format/types";
 import { sheetStore } from "../../sheet/sheet-store";
 import { deckStore } from "../../slides/deck-store";
+import { loadVisual } from "../../visual/visual-store";
+import { visualSearchText } from "../../visual/search-text";
+import { validateVisualDoc } from "../../visual/model/doc";
 import type { Workbook } from "../../sheet/model";
 import type { Deck } from "../../slides/model";
 import { pdfStore } from "../pdf-store";
@@ -32,6 +35,11 @@ export async function eliumBytesText(bytes: Uint8Array): Promise<string> {
       const data = JSON.parse(raw) as Workbook | Deck | null;
       if (!data) return "";
       return first.type === "eliumSheet" ? sheetText(data as Workbook) : deckText(data as Deck);
+    }
+    if (first && first.type === "eliumVisual") {
+      const raw = String(first.attrs?.data ?? "null");
+      if (raw.length > MAX_INDEXED_WORKBOOK_BYTES) return "";
+      return visualSearchText(validateVisualDoc(JSON.parse(raw)));
     }
     return docText(file.document.doc);
   } catch (e) {
@@ -74,6 +82,10 @@ export async function extractItemText(item: WorkItem, secret: VaultSecret | unde
     case "pdfs": {
       const pdf = await pdfStore.get(item.id, secret);
       return pdf ? pdfBytesText(pdf.bytes) : "";
+    }
+    case "visuals": {
+      const doc = await loadVisual(item.id, secret);
+      return doc ? visualSearchText(doc) : "";
     }
   }
 }

@@ -32,6 +32,8 @@ import type { ContentIO } from "./backup-io";
 import { idbKv } from "./kv";
 import { isDeckPristine, isWorkbookPristine } from "./pristine";
 import { pdfStore } from "./pdf-store";
+import { copyVisual, loadVisual, reencryptVisuals, removeVisuals, saveVisual, visualStore } from "../visual/visual-store";
+import { exportVisualFile, restoreAssets } from "../visual/format/resources";
 import { WorkspaceService, type ContentApi, type LegacySlot, type UntrackedDoc } from "./service";
 import type { FolderRecord, ItemKind, ItemRecord } from "./types";
 
@@ -40,7 +42,15 @@ export async function sniffEliumKind(bytes: Uint8Array): Promise<ItemKind> {
   try {
     const { file } = await readEliumPackage(bytes, {});
     const t = file.document.doc?.content?.[0]?.type;
-    return t === "eliumSheet" ? "sheet" : t === "eliumSlides" ? "slides" : t === "eliumPdf" ? "pdf" : "doc";
+    return t === "eliumSheet"
+      ? "sheet"
+      : t === "eliumSlides"
+        ? "slides"
+        : t === "eliumPdf"
+          ? "pdf"
+          : t === "eliumVisual"
+            ? "visual"
+            : "doc";
   } catch {
     return "doc";
   }
@@ -68,7 +78,7 @@ export async function duplicateEliumBytes(bytes: Uint8Array, newId: string, newT
   return writeEliumPackage(file, {});
 }
 
-export function createContentApis(): Record<"drive" | "sheets" | "slides" | "pdfs", ContentApi> {
+export function createContentApis(): Record<"drive" | "sheets" | "slides" | "pdfs" | "visuals", ContentApi> {
   return {
     drive: {
       keys: listDriveKeys,
@@ -96,13 +106,19 @@ export function createContentApis(): Record<"drive" | "sheets" | "slides" | "pdf
       remove: (ids) => pdfStore.removeMany(ids),
       copy: (a, b) => pdfStore.copy(a, b),
     },
+    visuals: {
+      keys: () => visualStore.keys(),
+      info: (id) => visualStore.info(id),
+      remove: (ids) => removeVisuals(ids), // document + images + reprise + vignette
+      copy: (a, b) => copyVisual(a, b),
+    },
   };
 }
 
 /** Lecture/écriture BRUTE du contenu de chaque élément (sauvegarde et restauration). */
 export function createContentIO(
   getSecret: () => VaultSecret | undefined,
-): Record<"drive" | "sheets" | "slides" | "pdfs", ContentIO> {
+): Record<"drive" | "sheets" | "slides" | "pdfs" | "visuals", ContentIO> {
   const json = (v: unknown) => new TextEncoder().encode(JSON.stringify(v));
   const parse = <T>(b: Uint8Array) => JSON.parse(new TextDecoder().decode(b)) as T;
   // Classeurs volumineux : sérialisation / relecture par tranches (un JSON.stringify/parse d'un bloc figerait l'interface).
@@ -155,6 +171,21 @@ export function createContentIO(
         return (await pdfStore.get(item.id, getSecret()))?.bytes;
       },
       write: (item, bytes) => pdfStore.put({ id: item.id, name: item.title, bytes }, getSecret(), item.modifiedAt),
+    },
+    // Un visuel voyage (sauvegarde, Drive, miroir) comme un `.elium` standard AVEC ses images en ressources :
+    // un seul format, un seul circuit. Le Drive / la sauvegarde chiffrent ensuite l'ensemble.
+    visuals: {
+      async read(item) {
+        const doc = await loadVisual(item.id, getSecret());
+        if (!doc) return undefined;
+        const { file } = await exportVisualFile(item.id, doc, item.title, getSecret());
+        return writeEliumPackage(file, {});
+      },
+      async write(item, bytes) {
+        const { file, integrity } = await readEliumPackage(bytes, {});
+        const { doc } = await restoreAssets(item.id, file, integrity.resourcesTampered ?? [], getSecret());
+        await saveVisual(item.id, doc, getSecret(), item.modifiedAt);
+      },
     },
   };
 }
@@ -266,6 +297,7 @@ export function vaultParticipants(catalog: Catalog): VaultParticipant[] {
     { name: "classeurs", reencrypt: (a, b) => sheetStore.reencrypt(a, b) },
     { name: "présentations", reencrypt: (a, b) => deckStore.reencrypt(a, b) },
     { name: "PDF", reencrypt: (a, b) => pdfStore.reencrypt(a, b) },
+    { name: "visuels", reencrypt: (a, b) => reencryptVisuals(a, b) },
     {
       name: "récupération PDF",
       reencrypt: async (a, b) => (await import("./pdf-recovery-vault")).reencryptPdfRecovery(a, b),

@@ -258,7 +258,7 @@ describe("réconciliation", () => {
         { id: "gone", contentStore: "drive" },
         { id: "sh1", contentStore: "sheets" },
       ],
-      { drive: ["doc1", "doc2"], sheets: ["sh1", "current"], slides: [], pdfs: ["p1"] },
+      { drive: ["doc1", "doc2"], sheets: ["sh1", "current"], slides: [], pdfs: ["p1"], visuals: [] },
     );
     expect(r.orphanItemIds).toEqual(["gone"]);
     expect(r.untracked).toEqual([

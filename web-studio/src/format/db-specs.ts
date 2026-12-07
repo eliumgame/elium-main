@@ -161,6 +161,26 @@ export const WORKSPACE_SPEC: DbSpec = {
   ],
 };
 
+/**
+ * Visuels (Elium Studio / Retouche) : documents JSON (`visuals`), octets des images dédupliqués par
+ * visuel (`assets`), copies de reprise après incident (`recovery`) et vignettes (`thumbs`).
+ */
+export const VISUALS_SPEC: DbSpec = {
+  name: "elium-visuals",
+  steps: [
+    {
+      version: 1,
+      label: "Visuels, assets, reprise et vignettes",
+      up: (db) => {
+        db.ensureStore("visuals").createIndex("updatedAt", "updatedAt");
+        db.ensureStore("assets").createIndex("visualId", "visualId");
+        db.ensureStore("recovery");
+        db.ensureStore("thumbs");
+      },
+    },
+  ],
+};
+
 export const ALL_DB_SPECS: DbSpec[] = [
   DRAFTS_SPEC,
   DRIVE_SPEC,
@@ -173,4 +193,5 @@ export const ALL_DB_SPECS: DbSpec[] = [
   PDF_RECOVERY_SPEC,
   PDF_IDS_SPEC,
   WORKSPACE_SPEC,
+  VISUALS_SPEC,
 ];

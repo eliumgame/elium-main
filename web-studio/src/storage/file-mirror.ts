@@ -29,12 +29,14 @@ const DIRS: Record<ContentStoreId, string> = {
   sheets: "Classeurs",
   slides: "Presentations",
   pdfs: "PDF",
+  visuals: "Visuels",
 };
 const EXTS: Record<ContentStoreId, string> = {
   drive: ".elium",
   sheets: ".classeur.json",
   slides: ".presentation.json",
   pdfs: ".pdf",
+  visuals: ".visuel.elium",
 };
 
 /**

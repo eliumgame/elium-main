@@ -125,8 +125,8 @@ function parseJson(files: Record<string, Uint8Array>, name: string): unknown {
   }
 }
 
-const STORES: ContentStoreId[] = ["drive", "sheets", "slides", "pdfs"];
-const KINDS = ["doc", "sheet", "slides", "pdf"];
+const STORES: ContentStoreId[] = ["drive", "sheets", "slides", "pdfs", "visuals"];
+const KINDS = ["doc", "sheet", "slides", "pdf", "visual"];
 
 export function cleanItem(v: unknown): WorkItem | null {
   if (!isObj(v) || typeof v.id !== "string" || typeof v.title !== "string") return null;

@@ -75,6 +75,7 @@ function device(drive: ReturnType<typeof memoryDrive>) {
     sheets: memIO(),
     slides: memIO(),
     pdfs: memIO(),
+    visuals: memIO(),
   };
   const storage = new Map<string, string>();
   const deps: BackupDeps = {

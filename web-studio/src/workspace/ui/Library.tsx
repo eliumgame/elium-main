@@ -25,6 +25,7 @@ import {
   Tag,
   Trash2,
   X,
+  Palette,
 } from "lucide-react";
 import Menu, { type MenuItem } from "../../ui/Menu";
 import { PROFILES } from "../../format/profiles";
@@ -86,12 +87,14 @@ const KIND_ICON: Record<ItemKind, React.ReactNode> = {
   sheet: <FileSpreadsheet size={20} />,
   slides: <Presentation size={20} />,
   pdf: <FileType size={20} />,
+  visual: <Palette size={20} />,
 };
 const KIND_KEY: Record<ItemKind, MessageKey> = {
   doc: "kind.doc",
   sheet: "kind.sheet",
   slides: "kind.slides",
   pdf: "kind.pdf",
+  visual: "kind.visual",
 };
 const SORT_KEYS: { key: SortKey; label: MessageKey }[] = [
   { key: "modifiedAt", label: "workspace.sort.modified" },

@@ -25,6 +25,7 @@ import {
   Star,
   DatabaseBackup,
   Command,
+  Palette,
 } from "lucide-react";
 import { TEMPLATES, type Template } from "../editor/templates";
 import TemplateGallery from "../editor/TemplateGallery";
@@ -95,12 +96,14 @@ const KIND_ICON: Record<ItemKind, React.ReactNode> = {
   sheet: <FileSpreadsheet size={20} />,
   slides: <Presentation size={20} />,
   pdf: <FileType size={20} />,
+  visual: <Palette size={20} />,
 };
 const KIND_KEY: Record<ItemKind, MessageKey> = {
   doc: "kind.doc",
   sheet: "kind.sheet",
   slides: "kind.slides",
   pdf: "kind.pdf",
+  visual: "kind.visual",
 };
 
 export default function HomeView(p: HomeViewProps) {

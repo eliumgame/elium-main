@@ -6,7 +6,7 @@
  * affichés, commandes récentes remontées en tête.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FileSpreadsheet, FileText, FileType, Presentation, Search } from "lucide-react";
+import { FileSpreadsheet, FileText, FileType, Palette, Presentation, Search } from "lucide-react";
 import { useI18n, type MessageKey } from "../i18n";
 import { fuzzyMatch, pushRecent, rankCommands } from "../commands/fuzzy";
 import { useCommands, type AppCommand, type CommandGroup } from "../commands/registry";
@@ -45,6 +45,7 @@ const KIND_ICON: Record<ItemKind, React.ReactNode> = {
   sheet: <FileSpreadsheet size={14} />,
   slides: <Presentation size={14} />,
   pdf: <FileType size={14} />,
+  visual: <Palette size={14} />,
 };
 
 function Marked({ text, indices }: { text: string; indices: number[] }) {

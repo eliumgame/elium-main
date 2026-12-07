@@ -30,6 +30,7 @@ export const enWorkspace: Record<keyof typeof frWorkspace, string> = {
   "kind.sheet": "Spreadsheet",
   "kind.slides": "Presentation",
   "kind.pdf": "PDF",
+  "kind.visual": "Visual",
 
   "shell.nav.label": "Workspace navigation",
   "shell.nav.home": "Home",

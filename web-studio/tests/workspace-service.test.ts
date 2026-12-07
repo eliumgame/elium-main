@@ -43,6 +43,7 @@ function world(opts: { secret?: VaultSecret; start?: number } = {}) {
     sheets: memContent(),
     slides: memContent(),
     pdfs: memContent(),
+    visuals: memContent(),
   };
   const catalog = new Catalog({
     items,

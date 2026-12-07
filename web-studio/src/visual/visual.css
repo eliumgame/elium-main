@@ -1,0 +1,976 @@
+/* Elium Studio — styles de l'éditeur de design. Uniquement des jetons --el-* (thème clair/sombre hérité). */
+
+.vs-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--el-app-canvas);
+  color: var(--el-text);
+  font-family: var(--el-font);
+  font-size: var(--el-fs-sm);
+  position: relative;
+}
+.vs-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.vs-fatal {
+  padding: var(--el-sp-8);
+  max-width: var(--el-w-prose);
+  margin: 0 auto;
+  color: var(--el-text);
+}
+
+/* --- Barre supérieure ------------------------------------------------------ */
+.vs-top {
+  display: flex;
+  align-items: center;
+  gap: var(--el-sp-3);
+  padding: var(--el-sp-2) var(--el-sp-4);
+  background: var(--el-surface);
+  border-bottom: 1px solid var(--el-border);
+  flex-wrap: wrap;
+}
+.vs-top__title {
+  display: flex;
+  align-items: center;
+  gap: var(--el-sp-1);
+  max-width: 280px;
+}
+.vs-top__title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--el-fw-semibold);
+}
+.vs-top__group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline: var(--el-sp-2);
+  border-inline-start: 1px solid var(--el-border);
+}
+.vs-top__grow {
+  flex: 1;
+}
+.vs-zoom {
+  min-width: 52px;
+  padding: 4px 6px;
+  border-radius: var(--el-radius-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text);
+}
+.vs-zoom:hover {
+  background: var(--el-surface-3);
+}
+.vs-save {
+  font-size: var(--el-fs-xs);
+  color: var(--el-text-muted);
+}
+.vs-save--dirty {
+  color: var(--el-status-modified);
+}
+.vs-save--error {
+  color: var(--el-danger-text);
+}
+.vs-modes {
+  display: flex;
+  gap: 2px;
+  background: var(--el-surface-3);
+  padding: 2px;
+  border-radius: var(--el-radius-md);
+}
+.vs-mode {
+  padding: 4px 12px;
+  border-radius: var(--el-radius-sm);
+  font-weight: var(--el-fw-semibold);
+  color: var(--el-text-muted);
+}
+.vs-mode.is-on {
+  background: var(--el-surface);
+  color: var(--el-primary-text);
+  box-shadow: var(--el-elev-1);
+}
+
+/* --- Boutons d'icône -------------------------------------------------------- */
+.vs-ib {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--el-radius-sm);
+  color: var(--el-text);
+  background: transparent;
+}
+.vs-ib:hover:not(:disabled) {
+  background: var(--el-surface-3);
+}
+.vs-ib.is-on {
+  background: var(--el-primary-100);
+  color: var(--el-primary-text);
+}
+.vs-ib:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.vs-ib:focus-visible,
+.vs-root button:focus-visible,
+.vs-root input:focus-visible,
+.vs-root select:focus-visible,
+.vs-root textarea:focus-visible,
+.vs-area:focus-visible,
+.vs-layer:focus-visible {
+  outline: var(--el-ring-width) solid var(--el-ring);
+  outline-offset: 1px;
+}
+
+/* --- Corps : rail | centre | panneaux -------------------------------------- */
+.vs-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.vs-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--el-sp-2);
+  background: var(--el-surface);
+  border-inline-end: 1px solid var(--el-border);
+  overflow-y: auto;
+}
+.vs-rail__item {
+  position: relative;
+}
+.vs-popover {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 0;
+  z-index: var(--el-z-popover);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(110px, 1fr));
+  gap: 2px;
+  padding: var(--el-sp-2);
+  background: var(--el-surface);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-md);
+  box-shadow: var(--el-elev-3);
+}
+.vs-popover__item {
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: var(--el-radius-sm);
+  color: var(--el-text);
+}
+.vs-popover__item:hover,
+.vs-popover__item.is-on {
+  background: var(--el-primary-100);
+  color: var(--el-primary-text);
+}
+.vs-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Zone de travail ---------------------------------------------------------- */
+.vs-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--el-neutral-bg, var(--el-surface-3));
+  touch-action: none;
+  user-select: none;
+}
+.vs-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.vs-page {
+  position: relative;
+  box-shadow: var(--el-elev-3);
+  --vs-grid: var(--el-border);
+}
+.vs-page--grid {
+  background-image:
+    linear-gradient(to right, var(--vs-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--vs-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-blend-mode: normal;
+}
+.vs-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.vs-bleed {
+  position: absolute;
+  outline: calc(var(--vs-inv, 1) * 1px) dashed var(--el-danger);
+  pointer-events: none;
+}
+.vs-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--el-text-soft);
+  font-size: 22px;
+  pointer-events: none;
+  text-align: center;
+  padding: 40px;
+}
+
+/* --- Nœuds --------------------------------------------------------------------- */
+.vs-node {
+  position: absolute;
+  box-sizing: border-box;
+}
+.vs-shape {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.vs-text {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  user-select: text;
+}
+.vs-text p {
+  margin: 0;
+  min-height: 1em;
+}
+.vs-text ul,
+.vs-text ol {
+  margin: 0;
+  padding-inline-start: 1.4em;
+}
+.vs-text a {
+  color: inherit;
+  text-decoration: underline;
+}
+.vs-text--edit {
+  outline: calc(var(--vs-inv, 1) * 2px) solid var(--el-primary);
+  cursor: text;
+  overflow: visible;
+  background: transparent;
+}
+.vs-img,
+.vs-imgph {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.vs-img img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.vs-imgph {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 8px;
+  box-sizing: border-box;
+  border: calc(var(--vs-inv, 1) * 2px) dashed var(--el-border-strong);
+  background: var(--el-surface-2);
+  color: var(--el-text-muted);
+  font-size: 14px;
+}
+.vs-imgph--missing {
+  border-color: var(--el-danger);
+  color: var(--el-danger-text);
+}
+.vs-table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.vs-table td {
+  border: 1px solid var(--el-border-strong);
+  padding: 4px 8px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.vs-table tr.is-head td {
+  background: var(--el-primary-btn);
+  color: var(--el-primary-contrast);
+  font-weight: var(--el-fw-bold);
+}
+.vs-table tr.is-odd td {
+  background: var(--el-surface-2);
+}
+.vs-table td.is-first {
+  font-weight: var(--el-fw-bold);
+}
+.vs-chart {
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Sélection : épaisseurs et poignées indépendantes du zoom (--vs-inv = 1/zoom) --- */
+.vs-sel,
+.vs-handles,
+.vs-marquee,
+.vs-draw {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.vs-sel {
+  outline: calc(var(--vs-inv) * 1.5px) solid var(--el-primary);
+}
+.vs-sel--locked {
+  outline-style: dashed;
+}
+.vs-handles {
+  --hs: calc(var(--vs-inv) * 10px);
+}
+.vs-handle {
+  position: absolute;
+  width: var(--hs);
+  height: var(--hs);
+  margin: calc(var(--hs) / -2) 0 0 calc(var(--hs) / -2);
+  background: var(--el-surface);
+  border: calc(var(--vs-inv) * 1.5px) solid var(--el-primary);
+  border-radius: 2px;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+.vs-handle--rotate {
+  border-radius: 50%;
+  background: var(--el-primary);
+}
+.vs-rot-line {
+  position: absolute;
+  top: 0;
+  width: calc(var(--vs-inv) * 1px);
+  background: var(--el-primary);
+  transform: translateY(-100%);
+}
+.vs-marquee {
+  background: color-mix(in srgb, var(--el-primary) 12%, transparent);
+  border: calc(var(--vs-inv) * 1px) solid var(--el-primary);
+}
+.vs-draw {
+  border: calc(var(--vs-inv) * 1.5px) dashed var(--el-primary);
+}
+.vs-guide {
+  position: absolute;
+  pointer-events: none;
+  background: var(--el-danger);
+}
+.vs-guide--v {
+  top: 0;
+  bottom: 0;
+  width: calc(var(--vs-inv) * 1px);
+}
+.vs-guide--h {
+  left: 0;
+  right: 0;
+  height: calc(var(--vs-inv) * 1px);
+}
+
+/* --- Règles ------------------------------------------------------------------------ */
+.vs-rulers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.vs-ruler {
+  position: absolute;
+  background: var(--el-surface);
+  color: var(--el-text-muted);
+  font-size: 9px;
+  overflow: hidden;
+}
+.vs-ruler line {
+  stroke: var(--el-border-strong);
+  stroke-width: 1;
+}
+.vs-ruler text {
+  fill: currentColor;
+}
+.vs-ruler--h {
+  left: 20px;
+  top: 0;
+  border-bottom: 1px solid var(--el-border);
+}
+.vs-ruler--v {
+  left: 0;
+  top: 20px;
+  border-inline-end: 1px solid var(--el-border);
+}
+.vs-ruler__corner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  background: var(--el-surface);
+  color: var(--el-text-muted);
+  border-bottom: 1px solid var(--el-border);
+  border-inline-end: 1px solid var(--el-border);
+}
+
+/* --- Barre d'état -------------------------------------------------------------------- */
+.vs-status {
+  display: flex;
+  gap: var(--el-sp-4);
+  align-items: center;
+  padding: 4px var(--el-sp-4);
+  background: var(--el-surface);
+  border-top: 1px solid var(--el-border);
+  font-size: var(--el-fs-xs);
+  color: var(--el-text-muted);
+}
+.vs-status__grow {
+  flex: 1;
+}
+.vs-status__warn {
+  color: var(--el-warning);
+}
+.vs-status__color i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--el-border-strong);
+  vertical-align: -1px;
+}
+
+/* --- Panneaux latéraux ----------------------------------------------------------------- */
+.vs-side {
+  width: var(--el-panel-w, 300px);
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  background: var(--el-surface);
+  border-inline-start: 1px solid var(--el-border);
+}
+.vs-side__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--el-border);
+  overflow-x: auto;
+}
+.vs-side__tabs button {
+  flex: 1;
+  padding: 8px 6px;
+  font-size: var(--el-fs-xs);
+  font-weight: var(--el-fw-semibold);
+  color: var(--el-text-muted);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.vs-side__tabs button.is-on {
+  color: var(--el-primary-text);
+  border-bottom-color: var(--el-primary);
+}
+.vs-side__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--el-sp-3);
+}
+.vs-hint {
+  color: var(--el-text-muted);
+  font-size: var(--el-fs-xs);
+  margin: var(--el-sp-2) 0;
+}
+.vs-h3 {
+  font-size: var(--el-fs-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--el-ls-caps);
+  color: var(--el-text-muted);
+  margin: var(--el-sp-4) 0 var(--el-sp-2);
+}
+.vs-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: var(--el-sp-2) 0;
+}
+.vs-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--el-sp-2);
+  margin: var(--el-sp-2) 0;
+}
+
+/* --- Propriétés --------------------------------------------------------------------------- */
+.vs-props__head {
+  margin-bottom: var(--el-sp-2);
+}
+.vs-name {
+  width: 100%;
+  font-weight: var(--el-fw-semibold);
+}
+.vs-sec {
+  border-top: 1px solid var(--el-border);
+  padding: var(--el-sp-2) 0;
+}
+.vs-sec > summary {
+  cursor: pointer;
+  font-weight: var(--el-fw-semibold);
+  padding: 4px 0;
+}
+.vs-sec__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-2);
+  padding-top: var(--el-sp-2);
+}
+.vs-row {
+  display: flex;
+  align-items: center;
+  gap: var(--el-sp-2);
+}
+.vs-row > label {
+  flex: 0 0 96px;
+  color: var(--el-text-muted);
+  font-size: var(--el-fs-xs);
+}
+.vs-row__ctl {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--el-sp-2);
+  min-width: 0;
+}
+.vs-row--wide {
+  flex-direction: column;
+  align-items: stretch;
+}
+.vs-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--el-sp-2);
+}
+.vs-grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--el-sp-2);
+}
+.vs-num {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.vs-num label {
+  flex: 0 0 auto;
+  min-width: 18px;
+  color: var(--el-text-muted);
+  font-size: var(--el-fs-xs);
+}
+.vs-num input {
+  width: 100%;
+  min-width: 0;
+}
+.vs-num__unit {
+  color: var(--el-text-soft);
+  font-size: var(--el-fs-2xs);
+}
+.vs-range {
+  display: grid;
+  grid-template-columns: 96px 1fr 44px;
+  align-items: center;
+  gap: var(--el-sp-2);
+}
+.vs-range label {
+  color: var(--el-text-muted);
+  font-size: var(--el-fs-xs);
+}
+.vs-range output {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--el-fs-xs);
+  text-align: end;
+}
+.vs-color {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.vs-color__hex {
+  font-family: var(--el-mono);
+  font-size: var(--el-fs-xs);
+  color: var(--el-text-muted);
+}
+.vs-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--el-radius-xs);
+  border: 1px solid var(--el-border-strong);
+}
+.vs-swatch--lg {
+  width: 28px;
+  height: 28px;
+}
+.vs-cells {
+  max-height: 220px;
+  overflow: auto;
+}
+.vs-cells__row {
+  display: flex;
+}
+.vs-cells__row input {
+  width: 64px;
+  flex: 0 0 64px;
+}
+.vs-chart-data {
+  width: 100%;
+  font-family: var(--el-mono);
+}
+
+/* --- Calques ------------------------------------------------------------------------------- */
+.vs-layerlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vs-layer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--el-radius-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.vs-layer:hover {
+  background: var(--el-surface-3);
+}
+.vs-layer.is-sel {
+  background: var(--el-primary-100);
+  color: var(--el-primary-text);
+}
+.vs-layer.is-over {
+  border-top-color: var(--el-primary);
+}
+.vs-layer.is-hidden .vs-layer__name {
+  opacity: 0.5;
+}
+.vs-layer__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vs-layer__type {
+  color: var(--el-text-soft);
+  font-size: var(--el-fs-2xs);
+  text-transform: uppercase;
+}
+.vs-layer__twist,
+.vs-layer__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  color: inherit;
+}
+.vs-layer__edit {
+  flex: 1;
+  min-width: 0;
+}
+
+/* --- Pages, gabarits, images --------------------------------------------------------------------- */
+.vs-pagelist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-2);
+}
+.vs-page-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--el-radius-md);
+  border: 2px solid transparent;
+  color: var(--el-text);
+}
+.vs-page-btn.is-active {
+  border-color: var(--el-primary);
+  background: var(--el-primary-50);
+}
+.vs-thumb {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--el-border);
+  background: var(--el-surface);
+  pointer-events: none;
+}
+.vs-thumb__page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.vs-page-btn__n {
+  font-size: var(--el-fs-xs);
+}
+.vs-tpl-grid,
+.vs-asset-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--el-sp-2);
+}
+.vs-tpl {
+  position: relative;
+}
+.vs-tpl__btn,
+.vs-asset__btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--el-radius-md);
+  border: 1px solid var(--el-border);
+  background: var(--el-surface-2);
+  color: var(--el-text);
+}
+.vs-tpl__btn:hover,
+.vs-asset__btn:hover {
+  border-color: var(--el-primary);
+}
+.vs-tpl__name,
+.vs-asset__name {
+  font-size: var(--el-fs-xs);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vs-tpl__del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: var(--el-surface);
+  border-radius: var(--el-radius-sm);
+}
+.vs-asset__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--el-surface-3);
+  overflow: hidden;
+}
+.vs-asset__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.vs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: var(--el-sp-2) 0;
+}
+.vs-chip {
+  padding: 2px 10px;
+  border-radius: var(--el-radius-pill);
+  border: 1px solid var(--el-border-strong);
+  font-size: var(--el-fs-xs);
+  color: var(--el-text);
+}
+.vs-chip.is-on {
+  background: var(--el-primary-btn);
+  border-color: var(--el-primary-btn);
+  color: var(--el-primary-contrast);
+}
+.vs-asset__logo {
+  margin-top: 4px;
+}
+.vs-brand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--el-sp-2);
+}
+.vs-brand__c {
+  position: relative;
+}
+.vs-brand__x {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--el-surface);
+  border: 1px solid var(--el-border-strong);
+  border-radius: 50%;
+  color: var(--el-text);
+}
+
+/* --- Dialogues, bandeau, message ------------------------------------------------------------------- */
+.vs-modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: var(--el-z-modal);
+  display: grid;
+  place-items: center;
+  background: rgb(15 23 42 / 0.45);
+}
+.vs-modal {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: var(--el-sp-6);
+  background: var(--el-surface);
+  border-radius: var(--el-radius-lg);
+  box-shadow: var(--el-elev-5);
+}
+.vs-modal h2 {
+  margin: 0 0 var(--el-sp-4);
+  font-size: var(--el-fs-xl);
+}
+.vs-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--el-sp-2);
+  margin-top: var(--el-sp-5);
+}
+.vs-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-3);
+}
+.vs-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: var(--el-fw-medium);
+}
+.vs-form .vs-check {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--el-sp-2);
+}
+.vs-checks {
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-sm);
+  max-height: 140px;
+  overflow: auto;
+}
+.vs-checks label {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--el-sp-2);
+}
+.vs-error {
+  color: var(--el-danger-text);
+  background: var(--el-danger-bg);
+  padding: var(--el-sp-2) var(--el-sp-3);
+  border-radius: var(--el-radius-sm);
+  margin: 0;
+}
+.vs-warn {
+  background: var(--el-warning-bg);
+  color: var(--el-text);
+  padding: var(--el-sp-2) var(--el-sp-3);
+  border-radius: var(--el-radius-sm);
+}
+.vs-warn ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+}
+.vs-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--el-sp-3);
+  padding: var(--el-sp-2) var(--el-sp-4);
+  background: var(--el-info-bg);
+  color: var(--el-info-text);
+  border-bottom: 1px solid var(--el-border);
+}
+.vs-banner > div {
+  flex: 1;
+}
+.vs-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  max-width: min(640px, 90%);
+  padding: var(--el-sp-2) var(--el-sp-4);
+  background: var(--el-slate-900);
+  color: var(--el-slate-50);
+  border-radius: var(--el-radius-md);
+  box-shadow: var(--el-elev-4);
+  pointer-events: none;
+}
+.vs-toast:empty {
+  display: none;
+}
+.vs-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--el-sp-4);
+}
+.vs-shortcuts dl {
+  margin: 0;
+}
+.vs-shortcuts dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--el-sp-3);
+  padding: 3px 0;
+}
+.vs-shortcuts dd {
+  margin: 0;
+  color: var(--el-text-muted);
+  text-align: end;
+}
+.vs-shortcuts kbd {
+  font-family: var(--el-mono);
+  font-size: var(--el-fs-xs);
+  background: var(--el-surface-3);
+  border: 1px solid var(--el-border-strong);
+  border-radius: var(--el-radius-xs);
+  padding: 1px 6px;
+}
+
+@media (max-width: 900px) {
+  .vs-side {
+    width: 240px;
+    min-width: 220px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-stage {
+    will-change: auto;
+  }
+}

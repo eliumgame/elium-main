@@ -74,6 +74,7 @@ export interface HomeViewProps {
   onOpenSettings: (target?: { category?: string; section?: string }) => void;
   onNewSheet: () => void;
   onNewSlides: () => void;
+  onNewVisual: () => void;
   onNewPdf: () => void;
   onOpenDriveCloud: () => void;
   onOpenDocumentation: () => void;
@@ -346,6 +347,7 @@ export default function HomeView(p: HomeViewProps) {
       icon: <Presentation size={26} />,
       onClick: p.onNewSlides,
     },
+    { key: "visual", name: t("kind.visual"), desc: t("home.app.visual"), icon: <Palette size={26} />, onClick: p.onNewVisual },
     { key: "pdf", name: t("kind.pdf"), desc: t("home.app.pdf"), icon: <FileType size={26} />, onClick: p.onNewPdf },
   ];
 

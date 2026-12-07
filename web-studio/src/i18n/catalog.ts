@@ -11,8 +11,10 @@ import { frSettings } from "./messages/fr/settings";
 import { enSettings } from "./messages/en/settings";
 import { frCommands } from "./messages/fr/commands";
 import { enCommands } from "./messages/en/commands";
+import { frVisual } from "./messages/fr/visual";
+import { enVisual } from "./messages/en/visual";
 
-export const fr = { ...frWorkspace, ...frShell, ...frSettings, ...frCommands } as const;
+export const fr = { ...frWorkspace, ...frShell, ...frSettings, ...frCommands, ...frVisual } as const;
 
 export type MessageKey = keyof typeof fr;
 
@@ -21,6 +23,6 @@ export type PluralKey = {
   [K in MessageKey]: K extends `${infer B}_other` ? B : never;
 }[MessageKey];
 
-export const en: Record<MessageKey, string> = { ...enWorkspace, ...enShell, ...enSettings, ...enCommands };
+export const en: Record<MessageKey, string> = { ...enWorkspace, ...enShell, ...enSettings, ...enCommands, ...enVisual };
 
 export const catalogs: Record<"fr" | "en", Record<string, string>> = { fr, en };

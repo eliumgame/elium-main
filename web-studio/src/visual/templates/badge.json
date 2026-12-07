@@ -1,0 +1,311 @@
+{
+  "id": "badge",
+  "name": "Badge nominatif",
+  "description": "Badge 85 × 55 mm : en-tête avec logo et événement, photo, prénom, nom et fonction.",
+  "category": "badge",
+  "doc": {
+    "version": 1,
+    "mode": "design",
+    "artboard": {
+      "width": 85,
+      "height": 55,
+      "unit": "mm",
+      "dpi": 300,
+      "background": "#ffffff",
+      "bleed": 2
+    },
+    "pages": [
+      {
+        "id": "page-badge",
+        "name": "Badge",
+        "layers": [
+          {
+            "id": "rect-entete",
+            "name": "Bandeau d’en-tête",
+            "type": "rect",
+            "x": 0,
+            "y": 0,
+            "w": 321.26,
+            "h": 58,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#1d3557"
+            },
+            "radius": 0,
+            "groupId": "g-entete"
+          },
+          {
+            "id": "img-logo",
+            "name": "Logo",
+            "type": "image",
+            "x": 14,
+            "y": 11,
+            "w": 36,
+            "h": 36,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "assetId": "",
+            "fit": "cover",
+            "groupId": "g-entete"
+          },
+          {
+            "id": "t-evenement",
+            "name": "Nom de l’événement",
+            "type": "text",
+            "x": 60,
+            "y": 11,
+            "w": 247.26,
+            "h": 36,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>NOM DE L’ÉVÉNEMENT</p>",
+            "style": {
+              "fontFamily": "'Montserrat', sans-serif",
+              "fontSize": 12,
+              "color": "#ffffff",
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "lineHeight": 1.25,
+              "letterSpacing": 1,
+              "textStyleId": "caption"
+            },
+            "groupId": "g-entete"
+          },
+          {
+            "id": "img-photo",
+            "name": "Photo",
+            "type": "image",
+            "x": 14,
+            "y": 76,
+            "w": 84,
+            "h": 100,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "assetId": "",
+            "fit": "cover",
+            "mask": {
+              "shape": "roundRect",
+              "radius": 6
+            }
+          },
+          {
+            "id": "t-prenom",
+            "name": "Prénom",
+            "type": "text",
+            "x": 112,
+            "y": 76,
+            "w": 195.26,
+            "h": 32,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Prénom</p>",
+            "style": {
+              "fontFamily": "'Montserrat', sans-serif",
+              "fontSize": 22,
+              "color": "#111827",
+              "bold": true,
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "textStyleId": "body"
+            }
+          },
+          {
+            "id": "t-nom",
+            "name": "Nom",
+            "type": "text",
+            "x": 112,
+            "y": 108,
+            "w": 195.26,
+            "h": 36,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>NOM</p>",
+            "style": {
+              "fontFamily": "'Montserrat', sans-serif",
+              "fontSize": 26,
+              "color": "#1d3557",
+              "bold": true,
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.15,
+              "letterSpacing": 0,
+              "textStyleId": "title"
+            }
+          },
+          {
+            "id": "rect-filet",
+            "name": "Filet d’accent",
+            "type": "rect",
+            "x": 112,
+            "y": 150,
+            "w": 40,
+            "h": 3,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#e07a1f"
+            },
+            "radius": 0
+          },
+          {
+            "id": "t-fonction",
+            "name": "Fonction et organisation",
+            "type": "text",
+            "x": 112,
+            "y": 160,
+            "w": 195.26,
+            "h": 34,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Fonction</p><p>Organisation</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 12,
+              "color": "#4b5563",
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.3,
+              "letterSpacing": 0,
+              "textStyleId": "subtitle"
+            }
+          },
+          {
+            "id": "rect-bande-bas",
+            "name": "Bande inférieure",
+            "type": "rect",
+            "x": 0,
+            "y": 197.87,
+            "w": 321.26,
+            "h": 10,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#e07a1f"
+            },
+            "radius": 0
+          },
+          {
+            "id": "g-entete",
+            "name": "En-tête",
+            "type": "group",
+            "x": 0,
+            "y": 0,
+            "w": 321.26,
+            "h": 58,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false
+          }
+        ]
+      }
+    ],
+    "assets": [],
+    "brand": {
+      "colors": [
+        "#1d3557",
+        "#4b5563",
+        "#e07a1f",
+        "#111827",
+        "#ffffff"
+      ],
+      "fonts": [
+        "Montserrat",
+        "Inter"
+      ],
+      "logos": []
+    },
+    "textStyles": [
+      {
+        "id": "title",
+        "name": "Titre",
+        "style": {
+          "fontFamily": "'Montserrat', sans-serif",
+          "fontSize": 26,
+          "color": "#1d3557",
+          "bold": true,
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.15,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "subtitle",
+        "name": "Sous-titre",
+        "style": {
+          "fontFamily": "'Inter', sans-serif",
+          "fontSize": 12,
+          "color": "#4b5563",
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.3,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "body",
+        "name": "Corps",
+        "style": {
+          "fontFamily": "'Montserrat', sans-serif",
+          "fontSize": 22,
+          "color": "#111827",
+          "bold": true,
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.15,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "caption",
+        "name": "Légende",
+        "style": {
+          "fontFamily": "'Montserrat', sans-serif",
+          "fontSize": 12,
+          "color": "#ffffff",
+          "bold": true,
+          "align": "left",
+          "valign": "middle",
+          "lineHeight": 1.25,
+          "letterSpacing": 1
+        }
+      }
+    ]
+  }
+}

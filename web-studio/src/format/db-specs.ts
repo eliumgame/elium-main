@@ -178,6 +178,13 @@ export const VISUALS_SPEC: DbSpec = {
         db.ensureStore("thumbs");
       },
     },
+    {
+      version: 2,
+      label: "Gabarits personnels",
+      up: (db) => {
+        db.ensureStore("templates");
+      },
+    },
   ],
 };
 

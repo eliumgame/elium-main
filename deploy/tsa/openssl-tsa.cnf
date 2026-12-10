@@ -1,0 +1,22 @@
+# Configuration OpenSSL de la TSA (lue par `openssl ts -reply`). Les valeurs variables viennent
+# de l'environnement (TSA_DIR, TSA_POLICY_OID) positionné par tsa_server.py.
+[ tsa ]
+default_tsa = tsa_config1
+
+[ tsa_config1 ]
+dir                    = $ENV::TSA_DIR
+serial                 = $dir/tsaserial
+crypto_device          = builtin
+signer_cert            = $dir/tsa.crt
+certs                  = $dir/chain.pem
+signer_key             = $dir/tsa.key
+signer_digest          = sha256
+default_policy         = $ENV::TSA_POLICY_OID
+# Seuls SHA-2 sont signés ; SHA-1 est refusé (aussi vérifié en amont par tsa_server.py).
+digests                = sha256, sha384, sha512
+accuracy               = secs:1
+clock_precision_digits = 0
+ordering               = no
+tsa_name               = yes
+ess_cert_id_chain      = yes
+ess_cert_id_alg        = sha256

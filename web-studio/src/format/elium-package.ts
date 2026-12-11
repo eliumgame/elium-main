@@ -31,6 +31,12 @@ import { sha256Hex, nowIso } from "./canonical";
 import { PROFILES, profileOf } from "./profiles";
 import { emptyJournal } from "./journal";
 import {
+  openSealedResources,
+  parseSealedResources,
+  sealResources,
+  type SealedResources,
+} from "./resources-crypto";
+import {
   ELIUM_FORMAT,
   ELIUM_FORMAT_VERSION,
   ELIUM_MIMETYPE,
@@ -97,6 +103,11 @@ interface SecureEnvelope {
   journal: Journal;
   /** Circuit parapheur (noms = PII) — chiffré avec le reste des métadonnées. */
   parapheur?: EliumParapheur;
+  /**
+   * Ressources chiffrées (elium-res/1) : clé + index. Sa PRÉSENCE (même vide) signifie que l'archive
+   * ne porte aucune ressource en clair : l'index clair est alors ignoré à la lecture.
+   */
+  resources?: SealedResources;
 }
 
 export interface IntegrityVerdict {
@@ -224,7 +235,8 @@ export function buildManifest(
     features: {
       signatures: secure ? false : file.signatures.length > 0,
       tracking: secure ? false : def.tracking || file.journal.events.length > 0,
-      resources: file.resourceIndex.length,
+      // Avec métadonnées chiffrées, le nombre de ressources n'est plus lisible en clair.
+      resources: secure ? 0 : file.resourceIndex.length,
     },
     rgpd: {
       localOnly: true,
@@ -277,7 +289,9 @@ export async function writeEliumPackage(file: EliumFile, opts: WriteOptions = {}
     throw new EliumPackageError("Le fichier-clé ne peut pas être combiné avec le chiffrement par destinataires.");
   let contentBytes: Uint8Array;
   let recipientFprs: string[] | undefined;
+  let sealedRes: Awaited<ReturnType<typeof sealResources>> | undefined;
   if (def.encrypted) {
+    if (secure) sealedRes = await sealResources(file.resourceIndex, (id) => file.resources.get(id));
     const payload = secure
       ? strToU8(
           JSON.stringify({
@@ -287,6 +301,7 @@ export async function writeEliumPackage(file: EliumFile, opts: WriteOptions = {}
             signatures: file.signatures,
             journal: file.journal,
             ...(file.parapheur ? { parapheur: file.parapheur } : {}),
+            resources: sealedRes!.sealed,
           } satisfies SecureEnvelope),
         )
       : strToU8(JSON.stringify(file.document));
@@ -331,7 +346,8 @@ export async function writeEliumPackage(file: EliumFile, opts: WriteOptions = {}
     manifest.seal = opts.carryForwardSeal;
   }
 
-  const resIndex: EliumResource[] = file.resourceIndex;
+  // Ressources : chiffrées (index vide en clair) avec les métadonnées chiffrées, sinon comme avant.
+  const resIndex: EliumResource[] = sealedRes ? [] : file.resourceIndex;
 
   const files: Record<string, Uint8Array | [Uint8Array, { level: 0 | 9 }]> = {
     [ENTRY.mimetype]: [strToU8(ELIUM_MIMETYPE), { level: 0 }],
@@ -354,6 +370,12 @@ export async function writeEliumPackage(file: EliumFile, opts: WriteOptions = {}
     if (bytes) {
       assertEliumEntrySize(`resources/${res.id}`, bytes.length);
       files[`resources/${res.id}`] = [bytes, { level: 0 }];
+    }
+  }
+  if (sealedRes) {
+    for (const [name, bytes] of Object.entries(sealedRes.files)) {
+      assertEliumEntrySize(name, bytes.length);
+      files[name] = [bytes, { level: 0 }];
     }
   }
   let total = 0;
@@ -500,6 +522,13 @@ export async function readEliumPackage(blob: Uint8Array, opts: WriteOptions = {}
       }
       envelope = parsed as SecureEnvelope;
       document = envelope.document;
+      if (envelope.resources !== undefined) {
+        try {
+          envelope.resources = parseSealedResources(envelope.resources);
+        } catch (e) {
+          throw new EliumPackageError(e instanceof Error ? e.message : "Ressources chiffrées invalides.");
+        }
+      }
     } else {
       if (parsed && parsed.schema === SECURE_SCHEMA) {
         throw new EliumPackageError(
@@ -522,7 +551,10 @@ export async function readEliumPackage(blob: Uint8Array, opts: WriteOptions = {}
   const clearParapheur: EliumParapheur | undefined = entries[ENTRY.parapheur]
     ? safeJsonParse(entries[ENTRY.parapheur], "parapheur")
     : undefined;
-  const resourceIndex: EliumResource[] = entries[ENTRY.resIndex]
+  // Ressources chiffrées (elium-res/1) : l'enveloppe fait foi, l'index clair est ignoré (il pourrait
+  // avoir été injecté après coup : le sceau ne couvre pas les ressources).
+  const sealedRes = envelope?.resources;
+  let resourceIndex: EliumResource[] = !sealedRes && entries[ENTRY.resIndex]
     ? safeJsonParse(entries[ENTRY.resIndex], "index des ressources")
     : [];
 
@@ -531,9 +563,15 @@ export async function readEliumPackage(blob: Uint8Array, opts: WriteOptions = {}
   // la charge PAS (anti-falsification d'image/tampon/police, y compris dans un
   // document scellé où le sceau ne couvre pas les octets des ressources). Les
   // fichiers valides passent (id écrit = sha256 à l'ajout).
-  const resources = new Map<string, Uint8Array>();
+  let resources = new Map<string, Uint8Array>();
   const resourcesTampered: string[] = [];
-  for (const res of resourceIndex) {
+  if (sealedRes) {
+    const opened = await openSealedResources(sealedRes, entries);
+    resourceIndex = opened.index;
+    resources = opened.resources;
+    resourcesTampered.push(...opened.tampered);
+  }
+  for (const res of sealedRes ? [] : resourceIndex) {
     const bytes = entries[`resources/${res.id}`];
     if (!bytes) {
       // Listée dans l'index mais absente du ZIP : entrée supprimée/substituée (CORE-06).
@@ -553,6 +591,13 @@ export async function readEliumPackage(blob: Uint8Array, opts: WriteOptions = {}
   const journal = envelope ? (envelope.journal ?? emptyJournal()) : clearJournal;
   const parapheur = envelope ? envelope.parapheur : clearParapheur;
   let effectiveManifest = envelope ? { ...manifest, title: envelope.title } : manifest;
+  if (sealedRes) {
+    // Le décompte clair est masqué (0) : on remet le vrai pour l'affichage (hors périmètre du sceau).
+    effectiveManifest = {
+      ...effectiveManifest,
+      features: { ...effectiveManifest.features, resources: resourceIndex.length },
+    };
+  }
   if (headerKeyfileRequired && !effectiveManifest.protection.keyfileRequired) {
     // Recalé APRÈS la vérification du sceau (qui porte sur le manifeste d'origine).
     effectiveManifest = {

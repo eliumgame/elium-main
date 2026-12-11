@@ -27,6 +27,7 @@ import {
   Info,
   LayoutList,
   Loader2,
+  Palette,
   PenLine,
   Pencil,
   Presentation,
@@ -130,6 +131,8 @@ function iconFor(e: DriveEntry, size = 18) {
       return <FileType size={size} />;
     case "image":
       return <ImageIcon size={size} />;
+    case "visual":
+      return <Palette size={size} />;
     default:
       return <FileIcon size={size} />;
   }

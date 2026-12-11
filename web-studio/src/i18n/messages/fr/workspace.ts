@@ -28,6 +28,7 @@ export const frWorkspace = {
   "kind.sheet": "Tableur",
   "kind.slides": "Présentation",
   "kind.pdf": "PDF",
+  "kind.visual": "Visuel",
 
   "shell.nav.label": "Navigation de l'espace de travail",
   "shell.nav.home": "Accueil",

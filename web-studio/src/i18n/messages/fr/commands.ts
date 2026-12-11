@@ -106,6 +106,8 @@ export const frCommands = {
   "cmd.new_doc": "Nouveau document",
   "cmd.new_sheet": "Nouveau tableur",
   "cmd.new_slides": "Nouvelle présentation",
+  "cmd.new_retouch": "Nouvelle retouche (image)",
+  "cmd.new_visual": "Nouveau visuel (Studio)",
   "cmd.new_pdf": "Ouvrir le module PDF",
   "cmd.open_file": "Ouvrir un fichier…",
   "cmd.backup": "Sauvegarder l'espace de travail…",

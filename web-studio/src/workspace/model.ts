@@ -344,9 +344,25 @@ export function reconcile(
 }
 
 export function kindOfStore(store: ContentStoreId): ItemKind {
-  return store === "sheets" ? "sheet" : store === "slides" ? "slides" : store === "pdfs" ? "pdf" : "doc";
+  return store === "sheets"
+    ? "sheet"
+    : store === "slides"
+      ? "slides"
+      : store === "pdfs"
+        ? "pdf"
+        : store === "visuals"
+          ? "visual"
+          : "doc";
 }
 
 export function storeOfKind(kind: ItemKind): ContentStoreId {
-  return kind === "sheet" ? "sheets" : kind === "slides" ? "slides" : kind === "pdf" ? "pdfs" : "drive";
+  return kind === "sheet"
+    ? "sheets"
+    : kind === "slides"
+      ? "slides"
+      : kind === "pdf"
+        ? "pdfs"
+        : kind === "visual"
+          ? "visuals"
+          : "drive";
 }

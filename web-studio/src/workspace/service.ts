@@ -79,6 +79,7 @@ export const DEFAULT_TITLES: Record<ItemKind, string> = {
   sheet: "Classeur sans titre",
   slides: "Présentation sans titre",
   pdf: "Document PDF",
+  visual: "Visuel sans titre",
 };
 
 export interface RegisterInput {

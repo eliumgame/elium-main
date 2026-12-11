@@ -1,0 +1,466 @@
+{
+  "id": "affiche-a3",
+  "name": "Affiche A3 événement",
+  "description": "Affiche A3 portrait : grand visuel, titre fort, date, lieu et bandeau d’information avec logo.",
+  "category": "affiche",
+  "doc": {
+    "version": 1,
+    "mode": "design",
+    "artboard": {
+      "width": 297,
+      "height": 420,
+      "unit": "mm",
+      "dpi": 300,
+      "background": "#f5f3ee",
+      "bleed": 3
+    },
+    "pages": [
+      {
+        "id": "page-affiche",
+        "name": "Affiche",
+        "layers": [
+          {
+            "id": "img-visuel",
+            "name": "Visuel principal",
+            "type": "image",
+            "x": 0,
+            "y": 88,
+            "w": 1122.52,
+            "h": 772,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "assetId": "",
+            "fit": "cover"
+          },
+          {
+            "id": "rect-bandeau-haut",
+            "name": "Bandeau supérieur",
+            "type": "rect",
+            "x": 0,
+            "y": 0,
+            "w": 1122.52,
+            "h": 88,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#14213d"
+            },
+            "radius": 0,
+            "groupId": "g-bandeau-haut"
+          },
+          {
+            "id": "t-categorie",
+            "name": "Catégorie",
+            "type": "text",
+            "x": 72,
+            "y": 26,
+            "w": 560,
+            "h": 36,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>CONFÉRENCE</p>",
+            "style": {
+              "fontFamily": "'Montserrat', sans-serif",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "lineHeight": 1.25,
+              "letterSpacing": 4
+            },
+            "groupId": "g-bandeau-haut"
+          },
+          {
+            "id": "t-edition",
+            "name": "Édition",
+            "type": "text",
+            "x": 690.52,
+            "y": 26,
+            "w": 360,
+            "h": 36,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>6e édition · 2026</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 22,
+              "color": "#ffffff",
+              "align": "right",
+              "valign": "middle",
+              "lineHeight": 1.35,
+              "letterSpacing": 0
+            },
+            "groupId": "g-bandeau-haut"
+          },
+          {
+            "id": "rect-panneau",
+            "name": "Panneau d’information",
+            "type": "rect",
+            "x": 0,
+            "y": 860,
+            "w": 1122.52,
+            "h": 727.4,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#14213d"
+            },
+            "radius": 0
+          },
+          {
+            "id": "t-titre",
+            "name": "Titre de l’événement",
+            "type": "text",
+            "x": 72,
+            "y": 912,
+            "w": 978.52,
+            "h": 230,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Titre de l’événement</p>",
+            "style": {
+              "fontFamily": "'Montserrat', sans-serif",
+              "fontSize": 96,
+              "color": "#ffffff",
+              "bold": true,
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.05,
+              "letterSpacing": 0,
+              "textStyleId": "title"
+            }
+          },
+          {
+            "id": "t-accroche",
+            "name": "Accroche",
+            "type": "text",
+            "x": 72,
+            "y": 1160,
+            "w": 978.52,
+            "h": 100,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Une accroche claire qui donne envie de venir, en une ou deux lignes.</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 34,
+              "color": "#dfe4ec",
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.35,
+              "letterSpacing": 0,
+              "textStyleId": "subtitle"
+            }
+          },
+          {
+            "id": "rect-filet",
+            "name": "Filet d’accent",
+            "type": "rect",
+            "x": 72,
+            "y": 1290,
+            "w": 120,
+            "h": 6,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#f2b134"
+            },
+            "radius": 0
+          },
+          {
+            "id": "t-date-etiquette",
+            "name": "Étiquette date",
+            "type": "text",
+            "x": 72,
+            "y": 1336,
+            "w": 460,
+            "h": 28,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>DATE</p>",
+            "style": {
+              "fontFamily": "'Montserrat', sans-serif",
+              "fontSize": 20,
+              "color": "#f2b134",
+              "bold": true,
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.25,
+              "letterSpacing": 4,
+              "textStyleId": "caption"
+            }
+          },
+          {
+            "id": "t-date",
+            "name": "Date et horaires",
+            "type": "text",
+            "x": 72,
+            "y": 1372,
+            "w": 460,
+            "h": 100,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Samedi 14 mars 2026</p><p>de 9 h à 18 h</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 34,
+              "color": "#ffffff",
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.35,
+              "letterSpacing": 0,
+              "textStyleId": "body"
+            }
+          },
+          {
+            "id": "t-lieu-etiquette",
+            "name": "Étiquette lieu",
+            "type": "text",
+            "x": 592,
+            "y": 1336,
+            "w": 458,
+            "h": 28,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>LIEU</p>",
+            "style": {
+              "fontFamily": "'Montserrat', sans-serif",
+              "fontSize": 20,
+              "color": "#f2b134",
+              "bold": true,
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.25,
+              "letterSpacing": 4,
+              "textStyleId": "caption"
+            }
+          },
+          {
+            "id": "t-lieu",
+            "name": "Lieu et adresse",
+            "type": "text",
+            "x": 592,
+            "y": 1372,
+            "w": 458,
+            "h": 100,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Salle des fêtes</p><p>12 rue de la Paix, Lyon</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 34,
+              "color": "#ffffff",
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.35,
+              "letterSpacing": 0,
+              "textStyleId": "body"
+            }
+          },
+          {
+            "id": "rect-bandeau-bas",
+            "name": "Bandeau inférieur",
+            "type": "rect",
+            "x": 0,
+            "y": 1487.4,
+            "w": 1122.52,
+            "h": 100,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#f2b134"
+            },
+            "radius": 0,
+            "groupId": "g-bandeau-bas"
+          },
+          {
+            "id": "t-info",
+            "name": "Informations pratiques",
+            "type": "text",
+            "x": 72,
+            "y": 1507.4,
+            "w": 820,
+            "h": 60,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Entrée libre · Inscription sur exemple.fr</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 28,
+              "color": "#0f172a",
+              "align": "left",
+              "valign": "middle",
+              "lineHeight": 1.35,
+              "letterSpacing": 0,
+              "bold": true
+            },
+            "groupId": "g-bandeau-bas"
+          },
+          {
+            "id": "img-logo",
+            "name": "Logo de l’organisation",
+            "type": "image",
+            "x": 986.52,
+            "y": 1505.4,
+            "w": 64,
+            "h": 64,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "assetId": "",
+            "fit": "cover",
+            "groupId": "g-bandeau-bas"
+          },
+          {
+            "id": "g-bandeau-haut",
+            "name": "Bandeau supérieur",
+            "type": "group",
+            "x": 0,
+            "y": 0,
+            "w": 1122.52,
+            "h": 88,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false
+          },
+          {
+            "id": "g-bandeau-bas",
+            "name": "Bandeau inférieur",
+            "type": "group",
+            "x": 0,
+            "y": 1487.4,
+            "w": 1122.52,
+            "h": 100,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false
+          }
+        ]
+      }
+    ],
+    "assets": [],
+    "brand": {
+      "colors": [
+        "#14213d",
+        "#dfe4ec",
+        "#f2b134",
+        "#0f172a",
+        "#f5f3ee"
+      ],
+      "fonts": [
+        "Montserrat",
+        "Inter"
+      ],
+      "logos": []
+    },
+    "textStyles": [
+      {
+        "id": "title",
+        "name": "Titre",
+        "style": {
+          "fontFamily": "'Montserrat', sans-serif",
+          "fontSize": 96,
+          "color": "#ffffff",
+          "bold": true,
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.05,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "subtitle",
+        "name": "Sous-titre",
+        "style": {
+          "fontFamily": "'Inter', sans-serif",
+          "fontSize": 34,
+          "color": "#dfe4ec",
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.35,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "body",
+        "name": "Corps",
+        "style": {
+          "fontFamily": "'Inter', sans-serif",
+          "fontSize": 34,
+          "color": "#ffffff",
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.35,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "caption",
+        "name": "Légende",
+        "style": {
+          "fontFamily": "'Montserrat', sans-serif",
+          "fontSize": 20,
+          "color": "#f2b134",
+          "bold": true,
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.25,
+          "letterSpacing": 4
+        }
+      }
+    ]
+  }
+}

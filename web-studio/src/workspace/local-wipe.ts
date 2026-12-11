@@ -30,6 +30,7 @@ export const LOCAL_WORKSPACE_DATABASES = [
   "elium-drafts",
   "elium-vault",
   "elium-pdfs",
+  "elium-visuals", // visuels, images, reprise, vignettes (VISUALS_SPEC)
   "elium-pdf-recovery",
   "elium-pdf-ids", // identités PDF : certificats, P12/PFX, clé privée WebCrypto non extractible
   "elium-workspace",

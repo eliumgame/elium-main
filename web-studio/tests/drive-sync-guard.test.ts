@@ -136,6 +136,7 @@ function setup() {
     sheets: memIO(),
     slides: memIO(),
     pdfs: memIO(),
+    visuals: memIO(),
   };
   const storage = new Map<string, string>();
   const deps: BackupDeps = {

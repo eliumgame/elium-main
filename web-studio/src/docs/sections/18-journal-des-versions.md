@@ -11,6 +11,19 @@
 - **PDF** : seule la signature protégée (certificat numérique, PAdES) subsiste ; la signature image et les initiales sont retirées. La signature protégée peut maintenant être **dessinée** (tracé, nom manuscrit ou image) et placée à un angle de la page ou dans un champ.
 - **Horodatage** : activé par défaut sur la TSA Elium (`tsa.nmty.fr`), serveur modifiable dans les options avancées. La boîte de signature est redessinée en trois étapes.
 
+### À venir — Elium Retouche (images)
+
+- **Nouvel onglet Retouche** dans le module Visuel, et tuile « Retouche » à l'accueil : éditeur d'images complet (calques, masques, calques de réglage, sélections, pinceau, gomme, tampon, correcteur, dégradé, texte, formes, recadrage), avec historique par zones modifiées. Tout reste local.
+- **Retouche documentaire** : redressement automatique, noir et blanc, nettoyage, perspective, annotations, **caviardage irréversible dans les pixels** et OCR à la demande.
+- **Export** PNG, JPEG, WebP, TIFF et PDF ; les métadonnées de la photo (appareil, date, GPS) sont retirées par défaut.
+- Les calques et les masques sont des ressources chiffrées du `.elium`, comme les images de Studio ; une vignette est produite à l'enregistrement. Un clic sur une image du Drive l'ouvre dans Retouche.
+
+### À venir — Elium Studio (visuels)
+
+- **Nouveau module Visuel** : éditeur de mise en page (attestations, affiches, posts, stories, badges, cartes de visite) avec formes, texte riche, images, calques, pages multiples, gabarits intégrés et export PNG, JPEG, WebP, SVG et PDF. Tout reste local.
+- **Ressources chiffrées dans le `.elium`** : les images d'un visuel sont chiffrées une à une dans le fichier ; un `.elium` chiffré ne laisse plus aucune ressource en clair. Les anciens fichiers restent lisibles.
+- **Drive et sauvegarde** : les visuels sont inclus dans la bibliothèque, la recherche, la corbeille et la sauvegarde ; le Drive reconnaît les fichiers `.visuel.elium` et les images TIFF et AVIF.
+
 ### Version 4.33.0 — Clôture de l'audit de sécurité et mise à jour sûre du serveur
 
 - **Signatures de PDF** : la vérification détecte maintenant les modifications faites après la signature (remplacement du document, objets signés modifiés, révisions cachées, trou dans la signature), y compris sur un document certifié.

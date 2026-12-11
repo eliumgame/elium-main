@@ -13,6 +13,7 @@ import {
   Replace,
   Search as SearchIcon,
   X,
+  Palette,
 } from "lucide-react";
 import { useI18n, type MessageKey } from "../../i18n";
 import { collectTags, folderPath } from "../model";
@@ -27,12 +28,14 @@ const ICON: Record<ItemKind, React.ReactNode> = {
   sheet: <FileSpreadsheet size={18} />,
   slides: <Presentation size={18} />,
   pdf: <FileType size={18} />,
+  visual: <Palette size={18} />,
 };
 const KIND_KEY: Record<ItemKind, MessageKey> = {
   doc: "kind.doc",
   sheet: "kind.sheet",
   slides: "kind.slides",
   pdf: "kind.pdf",
+  visual: "kind.visual",
 };
 
 function Highlighted({ text, ranges }: { text: string; ranges: [number, number][] }) {

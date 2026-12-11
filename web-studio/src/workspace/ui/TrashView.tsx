@@ -2,7 +2,7 @@
  * Corbeille : éléments et dossiers supprimés, jours restants avant suppression
  * définitive (30 jours), restauration, suppression définitive et vidage.
  */
-import { FileSpreadsheet, FileText, FileType, Folder, Presentation, RotateCcw, Trash2 } from "lucide-react";
+import { FileSpreadsheet, FileText, FileType, Folder, Palette, Presentation, RotateCcw, Trash2 } from "lucide-react";
 import { useI18n, type MessageKey } from "../../i18n";
 import { daysLeftInTrash, trashRoots } from "../model";
 import { TRASH_RETENTION_DAYS, type ItemKind, type WorkFolder, type WorkItem } from "../types";
@@ -12,12 +12,14 @@ const ICON: Record<ItemKind, React.ReactNode> = {
   sheet: <FileSpreadsheet size={18} />,
   slides: <Presentation size={18} />,
   pdf: <FileType size={18} />,
+  visual: <Palette size={18} />,
 };
 const KIND_KEY: Record<ItemKind, MessageKey> = {
   doc: "kind.doc",
   sheet: "kind.sheet",
   slides: "kind.slides",
   pdf: "kind.pdf",
+  visual: "kind.visual",
 };
 
 export default function TrashView({

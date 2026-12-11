@@ -107,6 +107,8 @@ export const enCommands: Record<keyof typeof frCommands, string> = {
   "cmd.new_doc": "New document",
   "cmd.new_sheet": "New spreadsheet",
   "cmd.new_slides": "New presentation",
+  "cmd.new_retouch": "New retouch (image)",
+  "cmd.new_visual": "New visual (Studio)",
   "cmd.new_pdf": "Open the PDF module",
   "cmd.open_file": "Open a file…",
   "cmd.backup": "Back up the workspace…",

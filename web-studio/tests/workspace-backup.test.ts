@@ -60,6 +60,7 @@ function machine(opts: { secret?: VaultSecret; local?: Record<string, string> } 
     sheets: memIO(),
     slides: memIO(),
     pdfs: memIO(),
+    visuals: memIO(),
   };
   const store = new Map<string, string>(Object.entries(opts.local ?? {}));
   const deps: BackupDeps = {

@@ -1,0 +1,278 @@
+{
+  "id": "instagram",
+  "name": "Publication Instagram carrée",
+  "description": "Visuel carré 1080 × 1080 : grande photo arrondie, pastille, titre, texte et compte.",
+  "category": "reseaux",
+  "doc": {
+    "version": 1,
+    "mode": "design",
+    "artboard": {
+      "width": 1080,
+      "height": 1080,
+      "unit": "px",
+      "dpi": 72,
+      "background": "#f7f1e8"
+    },
+    "pages": [
+      {
+        "id": "page-instagram",
+        "name": "Publication",
+        "layers": [
+          {
+            "id": "img-photo",
+            "name": "Photo",
+            "type": "image",
+            "x": 72,
+            "y": 72,
+            "w": 936,
+            "h": 560,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "assetId": "",
+            "fit": "cover",
+            "mask": {
+              "shape": "roundRect",
+              "radius": 3
+            }
+          },
+          {
+            "id": "ellipse-pastille",
+            "name": "Pastille",
+            "type": "ellipse",
+            "x": 888,
+            "y": 572,
+            "w": 120,
+            "h": 120,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#e8b04b"
+            }
+          },
+          {
+            "id": "t-pastille",
+            "name": "Texte de la pastille",
+            "type": "text",
+            "x": 888,
+            "y": 572,
+            "w": 120,
+            "h": 120,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Nouveau</p>",
+            "style": {
+              "fontFamily": "'Poppins', sans-serif",
+              "fontSize": 22,
+              "color": "#2b1d16",
+              "bold": true,
+              "align": "center",
+              "valign": "middle",
+              "lineHeight": 1.2,
+              "letterSpacing": 0,
+              "textStyleId": "caption"
+            }
+          },
+          {
+            "id": "t-titre",
+            "name": "Titre",
+            "type": "text",
+            "x": 72,
+            "y": 712,
+            "w": 936,
+            "h": 142,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Le titre de votre publication</p>",
+            "style": {
+              "fontFamily": "'Poppins', sans-serif",
+              "fontSize": 64,
+              "color": "#2b1d16",
+              "bold": true,
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.1,
+              "letterSpacing": 0,
+              "textStyleId": "title"
+            }
+          },
+          {
+            "id": "t-texte",
+            "name": "Description",
+            "type": "text",
+            "x": 72,
+            "y": 868,
+            "w": 936,
+            "h": 74,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Une courte description pour accompagner le visuel et donner envie d’en savoir plus.</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 26,
+              "color": "#5a4a42",
+              "align": "left",
+              "valign": "top",
+              "lineHeight": 1.4,
+              "letterSpacing": 0,
+              "textStyleId": "subtitle"
+            }
+          },
+          {
+            "id": "img-logo",
+            "name": "Logo",
+            "type": "image",
+            "x": 72,
+            "y": 972,
+            "w": 56,
+            "h": 56,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "assetId": "",
+            "fit": "cover"
+          },
+          {
+            "id": "t-compte",
+            "name": "Nom du compte",
+            "type": "text",
+            "x": 144,
+            "y": 982,
+            "w": 440,
+            "h": 36,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>@votrecompte</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 24,
+              "color": "#2b1d16",
+              "bold": true,
+              "align": "left",
+              "valign": "middle",
+              "lineHeight": 1.25,
+              "letterSpacing": 0
+            }
+          },
+          {
+            "id": "t-appel",
+            "name": "Appel à l’action",
+            "type": "text",
+            "x": 608,
+            "y": 982,
+            "w": 400,
+            "h": 36,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>En savoir plus →</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 24,
+              "color": "#b5432a",
+              "bold": true,
+              "align": "right",
+              "valign": "middle",
+              "lineHeight": 1.25,
+              "letterSpacing": 0
+            }
+          }
+        ]
+      }
+    ],
+    "assets": [],
+    "brand": {
+      "colors": [
+        "#b5432a",
+        "#5a4a42",
+        "#e8b04b",
+        "#2b1d16",
+        "#f7f1e8"
+      ],
+      "fonts": [
+        "Poppins",
+        "Inter"
+      ],
+      "logos": []
+    },
+    "textStyles": [
+      {
+        "id": "title",
+        "name": "Titre",
+        "style": {
+          "fontFamily": "'Poppins', sans-serif",
+          "fontSize": 64,
+          "color": "#2b1d16",
+          "bold": true,
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.1,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "subtitle",
+        "name": "Sous-titre",
+        "style": {
+          "fontFamily": "'Inter', sans-serif",
+          "fontSize": 26,
+          "color": "#5a4a42",
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.4,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "body",
+        "name": "Corps",
+        "style": {
+          "fontFamily": "'Inter', sans-serif",
+          "fontSize": 24,
+          "color": "#2b1d16",
+          "bold": true,
+          "align": "left",
+          "valign": "top",
+          "lineHeight": 1.25,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "caption",
+        "name": "Légende",
+        "style": {
+          "fontFamily": "'Poppins', sans-serif",
+          "fontSize": 22,
+          "color": "#2b1d16",
+          "bold": true,
+          "align": "center",
+          "valign": "middle",
+          "lineHeight": 1.2,
+          "letterSpacing": 0
+        }
+      }
+    ]
+  }
+}

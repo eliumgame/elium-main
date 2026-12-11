@@ -144,6 +144,7 @@ const EXT: Record<ContentStoreId, string> = {
   sheets: ".classeur.json",
   slides: ".presentation.json",
   pdfs: ".pdf",
+  visuals: ".visuel.elium",
 };
 
 const safeTitle = (t: string) =>
@@ -409,6 +410,7 @@ const KIND_OF_STORE: Record<ContentStoreId, WorkItem["kind"]> = {
   sheets: "sheet",
   slides: "slides",
   pdfs: "pdf",
+  visuals: "visual",
 };
 
 /**

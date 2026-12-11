@@ -161,6 +161,44 @@ def main():
         blob = write_elium(model, profile=profile, title="interop-parapheur", journal=journal, parapheur=circuit)
         sys.stdout.buffer.write(blob)
 
+    elif cmd == "doc-encode-resources":
+        # argv[2] = password. Profil chiffré + métadonnées chiffrées, avec UNE ressource (octets lus sur stdin).
+        from elium.format.canonical import sha256_hex
+
+        data = sys.stdin.buffer.read()
+        res_id = sha256_hex(data)
+        model = create_document_model(text_to_doc("ressource interop"))
+        blob = write_elium(
+            model,
+            profile="encrypted",
+            title="interop-res",
+            password=sys.argv[2],
+            encrypt_metadata=True,
+            resource_index=[
+                {"id": res_id, "name": "interop.bin", "mime": "application/octet-stream",
+                 "size": len(data), "kind": "image"}
+            ],
+            resources={res_id: data},
+        )
+        sys.stdout.buffer.write(blob)
+
+    elif cmd == "doc-decode-resources":
+        # argv[2] = password. Ce que Python retrouve des ressources (id → sha256 des octets lus).
+        from elium.format.canonical import sha256_hex
+
+        blob = sys.stdin.buffer.read()
+        result = read_elium(blob, password=_opt(sys.argv[2]))
+        print(
+            json.dumps(
+                {
+                    "index": result["resourceIndex"],
+                    "loaded": {rid: sha256_hex(b) for rid, b in result["resources"].items()},
+                    "tampered": result["integrity"].get("resourcesTampered", []),
+                },
+                ensure_ascii=False,
+            )
+        )
+
     elif cmd == "doc-decode-verify":
         # argv[2]=password("-"), argv[3]=trusted pub ("-"), argv[4]=recipient key ("-").
         # Universal verifier: reports seal verdict, journal, signature verdicts.

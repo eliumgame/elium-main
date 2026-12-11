@@ -12,7 +12,7 @@ import { cellClass, isCovered, mergeAt } from "./table";
 import { layoutDiagram, nodeFontPx, type DEdge, type DNode } from "./diagram";
 import { isPromptOnly, withSlideNumber } from "./master";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { REF_H, REF_W, chartSeriesOf, type Slide, type SlideElement, type SlideTheme, type ShapeKind } from "./model";
+import { REF_H, REF_W, chartSeriesOf, type Slide, type SlideElement, type SlideTheme } from "./model";
 import type { RevealState } from "./playback";
 import {
   selectionAfterClick,
@@ -25,29 +25,11 @@ import {
 } from "./selection";
 import { announce } from "../ui/announce";
 import SheetChart from "../sheet/SheetChart";
+import { shapePoints, HEART_PATH, CLOUD_PATH } from "../canvas-kit/shapes";
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 // --- Shape geometry (viewBox 0..100, preserveAspectRatio none) -------------
-function shapePoints(kind: ShapeKind): string | null {
-  switch (kind) {
-    case "triangle":
-      return "50,2 98,98 2,98";
-    case "diamond":
-      return "50,2 98,50 50,98 2,50";
-    case "pentagon":
-      return "50,2 98,38 79,98 21,98 2,38";
-    case "hexagon":
-      return "25,4 75,4 98,50 75,96 25,96 2,50";
-    case "chevron":
-      return "2,2 60,2 98,50 60,98 2,98 40,50";
-    case "star":
-      return "50,2 61,38 98,38 68,60 79,96 50,74 21,96 32,60 2,38 39,38";
-    default:
-      return null;
-  }
-}
-
 function ShapeSvg({ el }: { el: SlideElement }) {
   const fill = el.fill ?? "#bfdbfe";
   const stroke = el.stroke ?? "#2563eb";
@@ -94,11 +76,11 @@ function ShapeSvg({ el }: { el: SlideElement }) {
     inner = <rect x="1" y="1" width="98" height="98" rx={r} ry={r} {...common} />;
   } else if (kind === "heart") {
     inner = (
-      <path d="M50,88 C10,58 4,30 26,20 C38,14 48,22 50,32 C52,22 62,14 74,20 C96,30 90,58 50,88 Z" {...common} />
+      <path d={HEART_PATH} {...common} />
     );
   } else if (kind === "cloud") {
     inner = (
-      <path d="M28,78 C10,78 8,58 22,54 C20,38 44,32 50,44 C56,30 84,34 80,54 C96,56 94,78 76,78 Z" {...common} />
+      <path d={CLOUD_PATH} {...common} />
     );
   } else if (pts) {
     inner = <polygon points={pts} {...common} />;

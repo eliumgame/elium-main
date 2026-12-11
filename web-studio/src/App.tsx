@@ -7,6 +7,7 @@ import HomeView from "./views/HomeView";
 const StudioView = lazy(() => import("./views/StudioView")); // rich-text editor (tiptap)
 const SheetView = lazy(() => import("./views/SheetView")); // spreadsheet engine
 const SlidesView = lazy(() => import("./views/SlidesView")); // slides engine
+const VisualView = lazy(() => import("./visual/ui/VisualView")); // Studio (éditeur de design), hors bundle principal
 const PdfView = lazy(() => import("./pdf/PdfView")); // pdf.js stays out of the main bundle
 const DriveCloudView = lazy(() => import("./views/DriveCloudView")); // cloud SDK out of the main bundle
 const OpenLinkView = lazy(() => import("./drive-cloud/ui/OpenLinkView")); // public share-link opener
@@ -214,7 +215,7 @@ export default function App() {
     getPrefs().startupView === "library" ? "library" : getPrefs().startupView === "recent" ? "recent" : "home",
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeItem, setActiveItem] = useState<(ItemSession & { kind: "sheet" | "slides" }) | null>(null);
+  const [activeItem, setActiveItem] = useState<(ItemSession & { kind: "sheet" | "slides" | "visual" }) | null>(null);
   const [pdfSource, setPdfSource] = useState<{
     bytes: Uint8Array;
     name: string;
@@ -670,6 +671,11 @@ export default function App() {
           if (warnings?.length) setToast(warnings.join(" "));
           return;
         }
+        // Images : ouvertes dans Retouche (un nouveau visuel est créé, l'original n'est jamais modifié).
+        if (["png", "jpg", "jpeg", "webp", "avif", "tif", "tiff", "bmp"].includes(ext)) {
+          startNewRef.current("visual", { mode: "retouch", image: { name: uploaded.name, bytes: new Uint8Array(await uploaded.arrayBuffer()) } });
+          return;
+        }
         // Import text/Markdown/HTML as a new editable document.
         if (["txt", "md", "markdown", "html", "htm"].includes(ext)) {
           const doc = importToDoc(uploaded.name, await uploaded.text());
@@ -718,6 +724,28 @@ export default function App() {
         }
         // Route spreadsheet/presentation .elium files to their app (marker node).
         const first = result.file.document.doc?.content?.[0];
+        // Visuel Studio : ses images sont de vraies ressources du package (déjà déchiffrées/vérifiées par le lecteur).
+        if (first && first.type === "eliumVisual") {
+          try {
+            const id = ws.service.newItemId();
+            const title = result.file.manifest.title || uploaded.name;
+            const secret = vaultSecretRef.current;
+            const { restoreAssets } = await import("./visual/format/resources");
+            const { saveVisual } = await import("./visual/visual-store");
+            const { doc: visualDoc, missing } = await restoreAssets(id, result.file, result.integrity?.resourcesTampered ?? [], secret);
+            const size = await saveVisual(id, visualDoc, secret);
+            await ws.registerSaved({ id, kind: "visual", title, size });
+            if (missing.length) setToast(`${missing.length} image(s) manquante(s) ou altérée(s) dans ce visuel.`);
+            setAppView(null);
+            setActiveItem({ kind: "visual", id, title, isNew: false });
+            setPdfSource(null);
+            setAppKey((k) => k + 1);
+            setMode("visual");
+            return;
+          } catch (err) {
+            throw new Error(`Impossible d’ouvrir le visuel : ${msg(err)}`);
+          }
+        }
         if (first && (first.type === "eliumSheet" || first.type === "eliumSlides" || first.type === "eliumPdf")) {
           try {
             const kind = first.type === "eliumSheet" ? "sheet" : first.type === "eliumSlides" ? "slides" : "pdf";
@@ -763,9 +791,9 @@ export default function App() {
    * when cancelled or failed (the PDF workspace only then marks its session saved).
    */
   const exportAppElium = useCallback(
-    async (kind: "sheet" | "slides" | "pdf", data: unknown, title: string, mirror = true): Promise<boolean> => {
+    async (kind: "sheet" | "slides" | "pdf" | "visual", data: unknown, title: string, mirror = true): Promise<boolean> => {
       try {
-        const label = kind === "sheet" ? t("kind.sheet") : kind === "slides" ? t("kind.slides") : t("kind.pdf");
+        const label = kind === "sheet" ? t("kind.sheet") : kind === "slides" ? t("kind.slides") : kind === "visual" ? t("kind.visual") : t("kind.pdf");
         const wantEnc = await dialogs.confirm({
           title: "Protéger le fichier ?",
           message:
@@ -777,12 +805,17 @@ export default function App() {
           ? await askSecret("Protéger le fichier (mot de passe et/ou fichier-clé)", "set", true)
           : null;
         if (wantEnc && !secret) return false; // cancelled the password dialog
-        const nodeType = kind === "sheet" ? "eliumSheet" : kind === "slides" ? "eliumSlides" : "eliumPdf";
+        const nodeType = kind === "sheet" ? "eliumSheet" : kind === "slides" ? "eliumSlides" : kind === "visual" ? "eliumVisual" : "eliumPdf";
         const doc: ProseMirrorNode = {
           type: "doc",
           content: [{ type: nodeType, attrs: { data: JSON.stringify(data) } }],
         };
-        const f = await createEliumFile({ title: title || label, profile: secret ? "encrypted" : "standard", doc });
+        const profile = secret ? "encrypted" : "standard";
+        let f;
+        if (kind === "visual") {
+          const v = data as { doc: import("./visual/model/doc").VisualDoc; assets: Map<string, Uint8Array> };
+          f = await (await import("./visual/format/eliumVisual")).visualToEliumFile(v.doc, title || label, v.assets, profile);
+        } else f = await createEliumFile({ title: title || label, profile, doc });
         const sealKey = identity ? ((await ensurePrivateKey()) ?? undefined) : undefined;
         const bytes = await writeEliumPackage(f, {
           password: secret?.password,
@@ -949,14 +982,10 @@ export default function App() {
         }
         setPdfSource(null);
         setAppView(null);
-        setActiveItem({
-          kind: item.kind === "sheet" ? "sheet" : "slides",
-          id: item.id,
-          isNew: false,
-          title: item.title,
-        });
+        const opened = item.kind === "sheet" ? "sheet" : item.kind === "visual" ? "visual" : "slides";
+        setActiveItem({ kind: opened, id: item.id, isNew: false, title: item.title });
         setAppKey((k) => k + 1);
-        setMode(item.kind === "sheet" ? "sheet" : "slides");
+        setMode(opened);
       } catch (e) {
         reportError("open-item", e);
         setError(`${t("search.open_failed")} : ${msg(e)}`);
@@ -965,8 +994,11 @@ export default function App() {
     [ws, openPdfRecord],
   );
 
+  /** Intention transmise au Studio à l'ouverture d'un nouveau visuel : retouche vierge, ou image à retoucher. */
+  const [visualIntent, setVisualIntent] = useState<{ mode?: "retouch"; image?: { name: string; bytes: Uint8Array } }>({});
   const startNew = useCallback(
-    (kind: "sheet" | "slides") => {
+    (kind: "sheet" | "slides" | "visual", intent: { mode?: "retouch"; image?: { name: string; bytes: Uint8Array } } = {}) => {
+      setVisualIntent(intent);
       setAppView(null);
       setPdfSource(null);
       setActiveItem({ kind, id: ws.service.newItemId(), isNew: true, title: "" });
@@ -975,6 +1007,8 @@ export default function App() {
     },
     [ws],
   );
+  const startNewRef = useRef(startNew);
+  startNewRef.current = startNew;
   const startNewPdf = useCallback(() => {
     setAppView(null);
     setActiveItem(null);
@@ -1222,6 +1256,8 @@ export default function App() {
         keywords: "nouveau créer powerpoint diaporama",
         run: () => startNew("slides"),
       },
+      { id: "ws.new_retouch", label: t("cmd.new_retouch"), group: "workspace", keywords: "retouche photo image scan caviarder recadrer détourer photoshop", run: () => startNew("visual", { mode: "retouch" }) },
+      { id: "ws.new_visual", label: t("cmd.new_visual"), group: "workspace", keywords: "nouveau créer affiche attestation canva design visuel studio", run: () => startNew("visual") },
       { id: "ws.new_pdf", label: t("cmd.new_pdf"), group: "workspace", keywords: "nouveau ouvrir", run: startNewPdf },
       {
         id: "file.open",
@@ -2181,6 +2217,19 @@ export default function App() {
             workspace={ws}
           />
         </Suspense>
+      ) : mode === "visual" ? (
+        <Suspense fallback={<div className="pdf-loading">{t("app.loading_visual")}</div>}>
+          <VisualView
+            key={`visual-${appKey}`}
+            onHome={() => setMode("home")}
+            vaultSecret={vaultSecret}
+            session={activeItem?.kind === "visual" ? activeItem : undefined}
+            workspace={ws}
+            onExportElium={(data, title) => exportAppElium("visual", data, title, false)}
+            newMode={visualIntent.mode}
+            initialImage={visualIntent.image}
+          />
+        </Suspense>
       ) : mode === "pdf" ? (
         <Suspense fallback={<div className="pdf-loading">{t("app.loading_pdf")}</div>}>
           <PdfView
@@ -2231,6 +2280,8 @@ export default function App() {
           }
           onNewSheet={() => startNew("sheet")}
           onNewSlides={() => startNew("slides")}
+          onNewVisual={() => startNew("visual")}
+          onNewRetouch={() => startNew("visual", { mode: "retouch" })}
           onNewPdf={startNewPdf}
           onOpenDriveCloud={() => setMode("drive-cloud")}
           onOpenDocumentation={() => setMode("documentation")}

@@ -2,21 +2,9 @@
 export type SlideLayout = "title" | "title-content" | "section" | "image-full" | "image-right" | "blank";
 export type SlideTheme = "light" | "dark" | "brand";
 export type SlideTransition = "none" | "fade" | "slide" | "zoom" | "morph";
-/** Shape geometries — the free-canvas editor adds rounded rects, stars, etc. */
-export type ShapeKind =
-  | "rect"
-  | "ellipse"
-  | "triangle"
-  | "line"
-  | "arrow"
-  | "roundRect"
-  | "diamond"
-  | "star"
-  | "pentagon"
-  | "hexagon"
-  | "chevron"
-  | "cloud"
-  | "heart";
+/** Shape geometries — définies une fois dans canvas-kit (partagées avec Elium Studio). */
+export type { ShapeKind } from "../canvas-kit/shapes";
+import type { ShapeKind } from "../canvas-kit/shapes";
 
 /** A free-floating shape on a slide; geometry is in % of the canvas (0–100). */
 export interface Shape {

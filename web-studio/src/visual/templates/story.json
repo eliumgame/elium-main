@@ -1,0 +1,264 @@
+{
+  "id": "story",
+  "name": "Story verticale",
+  "description": "Story 1080 × 1920 : titre, grande photo arrondie et carte de texte, dans les zones sûres des réseaux.",
+  "category": "reseaux",
+  "doc": {
+    "version": 1,
+    "mode": "design",
+    "artboard": {
+      "width": 1080,
+      "height": 1920,
+      "unit": "px",
+      "dpi": 72,
+      "background": "#0f3d3e"
+    },
+    "pages": [
+      {
+        "id": "page-story",
+        "name": "Story",
+        "layers": [
+          {
+            "id": "t-etiquette",
+            "name": "Étiquette",
+            "type": "text",
+            "x": 96,
+            "y": 250,
+            "w": 888,
+            "h": 32,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>À LA UNE</p>",
+            "style": {
+              "fontFamily": "'Montserrat', sans-serif",
+              "fontSize": 26,
+              "color": "#f4c95d",
+              "bold": true,
+              "align": "center",
+              "valign": "top",
+              "lineHeight": 1.25,
+              "letterSpacing": 6,
+              "textStyleId": "caption"
+            }
+          },
+          {
+            "id": "rect-filet",
+            "name": "Filet d’accent",
+            "type": "rect",
+            "x": 492,
+            "y": 296,
+            "w": 96,
+            "h": 5,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#f4c95d"
+            },
+            "radius": 0
+          },
+          {
+            "id": "t-titre",
+            "name": "Titre",
+            "type": "text",
+            "x": 96,
+            "y": 322,
+            "w": 888,
+            "h": 290,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Le titre de votre story en trois lignes</p>",
+            "style": {
+              "fontFamily": "'Montserrat', sans-serif",
+              "fontSize": 84,
+              "color": "#ffffff",
+              "bold": true,
+              "align": "center",
+              "valign": "top",
+              "lineHeight": 1.08,
+              "letterSpacing": 0,
+              "textStyleId": "title"
+            }
+          },
+          {
+            "id": "img-photo",
+            "name": "Photo",
+            "type": "image",
+            "x": 96,
+            "y": 656,
+            "w": 888,
+            "h": 720,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "assetId": "",
+            "fit": "cover",
+            "mask": {
+              "shape": "roundRect",
+              "radius": 5
+            }
+          },
+          {
+            "id": "rect-carte",
+            "name": "Carte de texte",
+            "type": "rect",
+            "x": 96,
+            "y": 1408,
+            "w": 888,
+            "h": 164,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "fill": {
+              "type": "solid",
+              "color": "#f4f1ea"
+            },
+            "radius": 24,
+            "groupId": "g-carte"
+          },
+          {
+            "id": "img-logo",
+            "name": "Logo",
+            "type": "image",
+            "x": 124,
+            "y": 1458,
+            "w": 64,
+            "h": 64,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "assetId": "",
+            "fit": "cover",
+            "groupId": "g-carte"
+          },
+          {
+            "id": "t-texte",
+            "name": "Texte de la carte",
+            "type": "text",
+            "x": 212,
+            "y": 1428,
+            "w": 744,
+            "h": 124,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false,
+            "html": "<p>Une courte phrase d’appel à l’action, lisible d’un coup d’œil.</p>",
+            "style": {
+              "fontFamily": "'Inter', sans-serif",
+              "fontSize": 30,
+              "color": "#0b2224",
+              "align": "left",
+              "valign": "middle",
+              "lineHeight": 1.35,
+              "letterSpacing": 0,
+              "textStyleId": "subtitle"
+            },
+            "groupId": "g-carte"
+          },
+          {
+            "id": "g-carte",
+            "name": "Carte de texte",
+            "type": "group",
+            "x": 96,
+            "y": 1408,
+            "w": 888,
+            "h": 164,
+            "rotation": 0,
+            "opacity": 1,
+            "blendMode": "normal",
+            "visible": true,
+            "locked": false
+          }
+        ]
+      }
+    ],
+    "assets": [],
+    "brand": {
+      "colors": [
+        "#0f3d3e",
+        "#cfe3df",
+        "#f4c95d",
+        "#0b2224",
+        "#f4f1ea"
+      ],
+      "fonts": [
+        "Montserrat",
+        "Inter"
+      ],
+      "logos": []
+    },
+    "textStyles": [
+      {
+        "id": "title",
+        "name": "Titre",
+        "style": {
+          "fontFamily": "'Montserrat', sans-serif",
+          "fontSize": 84,
+          "color": "#ffffff",
+          "bold": true,
+          "align": "center",
+          "valign": "top",
+          "lineHeight": 1.08,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "subtitle",
+        "name": "Sous-titre",
+        "style": {
+          "fontFamily": "'Inter', sans-serif",
+          "fontSize": 30,
+          "color": "#0b2224",
+          "align": "left",
+          "valign": "middle",
+          "lineHeight": 1.35,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "body",
+        "name": "Corps",
+        "style": {
+          "fontFamily": "'Inter', sans-serif",
+          "fontSize": 30,
+          "color": "#cfe3df",
+          "align": "center",
+          "valign": "top",
+          "lineHeight": 1.35,
+          "letterSpacing": 0
+        }
+      },
+      {
+        "id": "caption",
+        "name": "Légende",
+        "style": {
+          "fontFamily": "'Montserrat', sans-serif",
+          "fontSize": 26,
+          "color": "#f4c95d",
+          "bold": true,
+          "align": "center",
+          "valign": "top",
+          "lineHeight": 1.25,
+          "letterSpacing": 6
+        }
+      }
+    ]
+  }
+}

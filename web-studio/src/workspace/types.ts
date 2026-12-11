@@ -7,10 +7,10 @@
  * elium-slides, elium-pdfs) : `contentStore` dit où, `id` en est la clé.
  */
 
-export type ItemKind = "doc" | "sheet" | "slides" | "pdf";
-export type ContentStoreId = "drive" | "sheets" | "slides" | "pdfs";
+export type ItemKind = "doc" | "sheet" | "slides" | "pdf" | "visual";
+export type ContentStoreId = "drive" | "sheets" | "slides" | "pdfs" | "visuals";
 
-export const ITEM_KINDS: ItemKind[] = ["doc", "sheet", "slides", "pdf"];
+export const ITEM_KINDS: ItemKind[] = ["doc", "sheet", "slides", "pdf", "visual"];
 
 /** Élément du catalogue, tel qu'utilisé par l'interface (champs toujours en clair en mémoire). */
 export interface WorkItem {

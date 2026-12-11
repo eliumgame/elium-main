@@ -25,6 +25,8 @@ import {
   Star,
   DatabaseBackup,
   Command,
+  Palette,
+  Image as ImageIcon,
 } from "lucide-react";
 import { TEMPLATES, type Template } from "../editor/templates";
 import TemplateGallery from "../editor/TemplateGallery";
@@ -73,6 +75,8 @@ export interface HomeViewProps {
   onOpenSettings: (target?: { category?: string; section?: string }) => void;
   onNewSheet: () => void;
   onNewSlides: () => void;
+  onNewVisual: () => void;
+  onNewRetouch: () => void;
   onNewPdf: () => void;
   onOpenDriveCloud: () => void;
   onOpenDocumentation: () => void;
@@ -95,12 +99,14 @@ const KIND_ICON: Record<ItemKind, React.ReactNode> = {
   sheet: <FileSpreadsheet size={20} />,
   slides: <Presentation size={20} />,
   pdf: <FileType size={20} />,
+  visual: <Palette size={20} />,
 };
 const KIND_KEY: Record<ItemKind, MessageKey> = {
   doc: "kind.doc",
   sheet: "kind.sheet",
   slides: "kind.slides",
   pdf: "kind.pdf",
+  visual: "kind.visual",
 };
 
 export default function HomeView(p: HomeViewProps) {
@@ -343,6 +349,8 @@ export default function HomeView(p: HomeViewProps) {
       icon: <Presentation size={26} />,
       onClick: p.onNewSlides,
     },
+    { key: "visual", name: t("kind.visual"), desc: t("home.app.visual"), icon: <Palette size={26} />, onClick: p.onNewVisual },
+    { key: "retouch", name: t("home.tile.retouch"), desc: t("home.app.retouch"), icon: <ImageIcon size={26} />, onClick: p.onNewRetouch },
     { key: "pdf", name: t("kind.pdf"), desc: t("home.app.pdf"), icon: <FileType size={26} />, onClick: p.onNewPdf },
   ];
 
@@ -639,7 +647,7 @@ export default function HomeView(p: HomeViewProps) {
             <input
               ref={inputRef}
               type="file"
-              accept={`${IMPORT_ACCEPT},.pdf,.elium-workspace`}
+              accept={`${IMPORT_ACCEPT},.pdf,.elium-workspace,.png,.jpg,.jpeg,.webp,.avif,.tif,.tiff`}
               multiple
               hidden
               onChange={(e) => {

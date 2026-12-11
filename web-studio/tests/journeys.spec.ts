@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 import os from "node:os";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -235,6 +236,135 @@ test.describe("Parcours utilisateur — gestes réels", () => {
     await expect(page.locator(".pdfx-canvas")).toBeVisible();
     await expect(page.getByRole("tab", { name: "Organiser" })).toBeVisible();
     health.assertClean("PDF");
+  });
+
+  test("Visuel — A4 : texte, forme, annuler/rétablir, export PNG et PDF, enregistrement et réouverture", async ({ page }) => {
+    test.setTimeout(90_000); // premier chargement du chunk Studio en dev + deux exports
+    const health = trackPageHealth(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Visuel/ }).click();
+    await page.getByRole("button", { name: "Créer" }).click();
+    const work = page.getByRole("application", { name: "Zone de travail du visuel" });
+    await expect(work).toBeVisible({ timeout: 25_000 });
+    const nodes = page.locator("[data-node-id]");
+    await expect(nodes).toHaveCount(0);
+
+    const box = (await work.boundingBox())!;
+    const drag = async (x0: number, y0: number, x1: number, y1: number) => {
+      await page.mouse.move(box.x + x0, box.y + y0);
+      await page.mouse.down();
+      await page.mouse.move(box.x + (x0 + x1) / 2, box.y + (y0 + y1) / 2, { steps: 4 });
+      await page.mouse.move(box.x + x1, box.y + y1, { steps: 4 });
+      await page.mouse.up();
+    };
+
+    // Forme.
+    await page.getByRole("button", { name: /^Rectangle/ }).click();
+    await drag(150, 150, 320, 260);
+    await expect(nodes).toHaveCount(1);
+
+    // Texte (édition sur place).
+    await page.getByRole("button", { name: /^Texte/ }).click();
+    await drag(150, 300, 400, 360);
+    await page.keyboard.type("Attestation de réussite");
+    await page.keyboard.press("Escape");
+    await expect(nodes).toHaveCount(2);
+    await expect(work).toContainText("Attestation de réussite");
+
+    // Annuler / rétablir.
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(nodes).toHaveCount(1);
+    await page.getByRole("button", { name: "Rétablir" }).click();
+    await expect(nodes).toHaveCount(2);
+
+    // Export PNG.
+    const exportAs = async (format: string) => {
+      await page.getByRole("button", { name: "Exporter", exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: "Exporter" });
+      await dialog.getByLabel("Format").selectOption(format);
+      const dl = page.waitForEvent("download");
+      await dialog.getByRole("button", { name: "Exporter", exact: true }).click();
+      const file = await dl;
+      const target = path.join(os.tmpdir(), `elium-visuel-${Date.now()}-${format}`);
+      await file.saveAs(target);
+      return { name: file.suggestedFilename(), bytes: await readFile(target) };
+    };
+    const png = await exportAs("png");
+    expect(png.name).toMatch(/\.png$/);
+    expect(png.bytes.subarray(1, 4).toString("latin1")).toBe("PNG");
+    expect(png.bytes.readUInt32BE(16)).toBe(3508); // A4 paysage à 300 dpi
+    expect(png.bytes.readUInt32BE(20)).toBe(2480);
+
+    const pdf = await exportAs("pdf");
+    expect(pdf.name).toMatch(/\.pdf$/);
+    expect(pdf.bytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+
+    // Enregistrement puis réouverture depuis l'accueil.
+    await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Enregistré" })).toBeVisible();
+    await page.goto("/");
+    await page.getByText("Visuel sans titre").first().click();
+    await expect(page.getByRole("application", { name: "Zone de travail du visuel" })).toBeVisible({ timeout: 25_000 });
+    await expect(nodes).toHaveCount(2);
+    await expect(page.getByRole("application", { name: "Zone de travail du visuel" })).toContainText("Attestation de réussite");
+    health.assertClean("Visuel");
+  });
+
+  test("Retouche — peindre, annuler, exporter PNG et PDF, enregistrer et rouvrir", async ({ page }) => {
+    test.setTimeout(120_000); // chunk Retouche en dev + deux exports
+    const health = trackPageHealth(page);
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Retouche/ }).click();
+    await page.getByRole("dialog", { name: "Nouvelle retouche" }).getByLabel("Format").selectOption("square");
+    await page.getByRole("button", { name: "Créer" }).click();
+    const work = page.getByRole("application", { name: "Zone de travail de la retouche" });
+    await expect(work).toBeVisible({ timeout: 40_000 });
+    const box = (await work.boundingBox())!;
+
+    // Trois gestes de pinceau : chacun doit être UNE entrée d'historique.
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.move(box.x + 120, box.y + 140 + i * 40);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 260, box.y + 150 + i * 40, { steps: 6 });
+      await page.mouse.move(box.x + 380, box.y + 140 + i * 40, { steps: 6 });
+      await page.mouse.up();
+    }
+    await page.getByRole("tab", { name: "Historique" }).click();
+    await expect(page.getByText(/3 étapes?/)).toBeVisible();
+    await page.getByRole("button", { name: "Annuler" }).first().click();
+    await expect(page.getByText(/2 étapes?|2 sur/).or(page.getByText(/Mo sur 256 Mo/))).toBeVisible();
+    await page.getByRole("button", { name: "Rétablir" }).first().click();
+
+    const exportAs = async (format: string) => {
+      await page.getByRole("button", { name: "Exporter", exact: true }).first().click();
+      const dialog = page.getByRole("dialog", { name: "Exporter l'image" });
+      await dialog.getByLabel("Format").selectOption(format);
+      const dl = page.waitForEvent("download");
+      await dialog.getByRole("button", { name: "Exporter", exact: true }).click();
+      const file = await dl;
+      const target = path.join(os.tmpdir(), `elium-retouche-${Date.now()}-${format}`);
+      await file.saveAs(target);
+      await expect(dialog.getByText("Export terminé")).toBeVisible();
+      await dialog.getByRole("button", { name: "Fermer" }).click();
+      return { name: file.suggestedFilename(), bytes: await readFile(target) };
+    };
+    const png = await exportAs("png");
+    expect(png.name).toMatch(/\.png$/);
+    expect(png.bytes.subarray(1, 4).toString("latin1")).toBe("PNG");
+    expect(png.bytes.readUInt32BE(16)).toBe(1080); // carré 1080
+    const pdf = await exportAs("pdf");
+    expect(pdf.bytes.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+
+    await expect(page.getByRole("status").filter({ hasText: "Modifications non enregistrées" })).toBeVisible();
+    await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await expect(page.getByRole("status").filter({ hasText: /^Enregistré$/ })).toBeVisible();
+    await page.waitForTimeout(500); // le catalogue est inscrit juste après l'écriture
+    await page.goto("/");
+    await page.getByText("Visuel sans titre").first().click();
+    await expect(page.getByRole("application", { name: "Zone de travail de la retouche" })).toBeVisible({ timeout: 40_000 });
+    await page.getByRole("tab", { name: "Historique" }).click();
+    await expect(page.getByRole("tab", { name: "Retouche", selected: true })).toBeVisible();
+    health.assertClean("Retouche");
   });
 
   test("Drive (non connecté) — ouverture sans erreur", async ({ page }) => {

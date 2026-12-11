@@ -95,6 +95,8 @@ export const frShell = {
   "home.app.docs": "Éditeur de texte riche",
   "home.app.sheets": "Feuilles de calcul & formules",
   "home.app.slides": "Diapositives & présentateur",
+  "home.tile.retouch": "Retouche",
+  "home.app.retouch": "Photos, scans, annotations",
   "home.app.visual": "Affiches, attestations, posts",
   "home.app.pdf": "Lire, annoter & éditer des PDF",
   "home.new": "Nouveau",

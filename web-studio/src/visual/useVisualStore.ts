@@ -333,6 +333,7 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
       dirty,
       saveState,
       flush,
+      getDoc: () => docRef.current,
       replaceDoc,
       addAssetBytes,
       putAssetBytes,

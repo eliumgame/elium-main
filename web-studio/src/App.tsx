@@ -671,6 +671,11 @@ export default function App() {
           if (warnings?.length) setToast(warnings.join(" "));
           return;
         }
+        // Images : ouvertes dans Retouche (un nouveau visuel est créé, l'original n'est jamais modifié).
+        if (["png", "jpg", "jpeg", "webp", "avif", "tif", "tiff", "bmp"].includes(ext)) {
+          startNewRef.current("visual", { mode: "retouch", image: { name: uploaded.name, bytes: new Uint8Array(await uploaded.arrayBuffer()) } });
+          return;
+        }
         // Import text/Markdown/HTML as a new editable document.
         if (["txt", "md", "markdown", "html", "htm"].includes(ext)) {
           const doc = importToDoc(uploaded.name, await uploaded.text());
@@ -989,8 +994,11 @@ export default function App() {
     [ws, openPdfRecord],
   );
 
+  /** Intention transmise au Studio à l'ouverture d'un nouveau visuel : retouche vierge, ou image à retoucher. */
+  const [visualIntent, setVisualIntent] = useState<{ mode?: "retouch"; image?: { name: string; bytes: Uint8Array } }>({});
   const startNew = useCallback(
-    (kind: "sheet" | "slides" | "visual") => {
+    (kind: "sheet" | "slides" | "visual", intent: { mode?: "retouch"; image?: { name: string; bytes: Uint8Array } } = {}) => {
+      setVisualIntent(intent);
       setAppView(null);
       setPdfSource(null);
       setActiveItem({ kind, id: ws.service.newItemId(), isNew: true, title: "" });
@@ -999,6 +1007,8 @@ export default function App() {
     },
     [ws],
   );
+  const startNewRef = useRef(startNew);
+  startNewRef.current = startNew;
   const startNewPdf = useCallback(() => {
     setAppView(null);
     setActiveItem(null);
@@ -1246,6 +1256,7 @@ export default function App() {
         keywords: "nouveau créer powerpoint diaporama",
         run: () => startNew("slides"),
       },
+      { id: "ws.new_retouch", label: t("cmd.new_retouch"), group: "workspace", keywords: "retouche photo image scan caviarder recadrer détourer photoshop", run: () => startNew("visual", { mode: "retouch" }) },
       { id: "ws.new_visual", label: t("cmd.new_visual"), group: "workspace", keywords: "nouveau créer affiche attestation canva design visuel studio", run: () => startNew("visual") },
       { id: "ws.new_pdf", label: t("cmd.new_pdf"), group: "workspace", keywords: "nouveau ouvrir", run: startNewPdf },
       {
@@ -2215,6 +2226,8 @@ export default function App() {
             session={activeItem?.kind === "visual" ? activeItem : undefined}
             workspace={ws}
             onExportElium={(data, title) => exportAppElium("visual", data, title, false)}
+            newMode={visualIntent.mode}
+            initialImage={visualIntent.image}
           />
         </Suspense>
       ) : mode === "pdf" ? (
@@ -2268,6 +2281,7 @@ export default function App() {
           onNewSheet={() => startNew("sheet")}
           onNewSlides={() => startNew("slides")}
           onNewVisual={() => startNew("visual")}
+          onNewRetouch={() => startNew("visual", { mode: "retouch" })}
           onNewPdf={startNewPdf}
           onOpenDriveCloud={() => setMode("drive-cloud")}
           onOpenDocumentation={() => setMode("documentation")}

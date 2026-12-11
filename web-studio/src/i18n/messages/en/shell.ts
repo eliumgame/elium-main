@@ -95,6 +95,8 @@ export const enShell: Record<keyof typeof frShell, string> = {
   "home.app.docs": "Rich text editor",
   "home.app.sheets": "Spreadsheets & formulas",
   "home.app.slides": "Slides & presenter view",
+  "home.tile.retouch": "Retouch",
+  "home.app.retouch": "Photos, scans, annotations",
   "home.app.visual": "Posters, certificates, posts",
   "home.app.pdf": "Read, annotate & edit PDFs",
   "home.new": "New",

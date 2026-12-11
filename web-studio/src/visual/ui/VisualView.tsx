@@ -3,7 +3,7 @@
  * `visuals`, reprise après incident) et l'export. Shell d'onglets (« Studio » aujourd'hui ; « Retouche » s'y
  * ajoute sans le refaire). Aucune donnée ne quitte l'appareil.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { VaultSecret } from "../../crypto/local-vault";
 import { cloneNodes } from "../../canvas-kit/selection";
 import type { ShapeKind } from "../../canvas-kit/shapes";
@@ -50,7 +50,20 @@ import ShortcutsSheet from "./ShortcutsSheet";
 import TemplatesPanel from "./TemplatesPanel";
 import { ToolRail, TopBar } from "./Toolbar";
 import VisualStatusBar from "./VisualStatusBar";
+import type { MetadataSummary } from "../raster/io/metadata";
+import type { RasterSession } from "../raster/engine/session";
+import type { SnapshotCache } from "../raster/io/persist";
 import "../visual.css";
+
+// Retouche (éditeur raster) : chunk séparé, chargé seulement quand on l'ouvre.
+const RetouchView = lazy(() => import("../raster/ui/RetouchView"));
+const NewRetouchDialog = lazy(() => import("../raster/ui/NewRetouchDialog"));
+
+/** Session raster créée par le shell, remise telle quelle à RetouchView (évite d'encoder puis de relire les pixels). */
+export interface RasterHandoff {
+  session: RasterSession;
+  cache?: SnapshotCache;
+}
 
 type PanelTab = "props" | "layers" | "pages" | "assets" | "templates";
 const PANEL_TABS: PanelTab[] = ["props", "layers", "pages", "assets", "templates"];
@@ -70,6 +83,8 @@ export default function VisualView({
   session,
   workspace,
   onExportElium,
+  newMode,
+  initialImage,
 }: {
   onHome: () => void;
   initial?: VisualDoc;
@@ -78,14 +93,26 @@ export default function VisualView({
   workspace: WorkspaceApi;
   /** Enregistre le visuel en .elium (images = ressources du package). */
   onExportElium?: (data: { doc: VisualDoc; assets: Map<string, Uint8Array> }, title: string) => Promise<boolean> | void;
+  /** Nouvel élément : « retouch » ouvre directement l'assistant de Retouche au lieu du choix de format du Studio. */
+  newMode?: "design" | "retouch";
+  /** Image à ouvrir dans Retouche (Drive, glisser-déposer, accueil). */
+  initialImage?: { name: string; bytes: Uint8Array };
 }) {
   const { t } = useI18n();
   const dialogs = useDialogs();
   const sync = useItemSync(workspace, session, "visual");
   const storeRef = useRef<ReturnType<typeof useVisualStore> | null>(null);
+  const retouchThumb = useRef<(() => Promise<{ bytes: Uint8Array; mime: string } | undefined>) | null>(null);
+  const registerThumb = useCallback((fn: (() => Promise<{ bytes: Uint8Array; mime: string } | undefined>) | null) => {
+    retouchThumb.current = fn;
+  }, []);
+  const handoff = useRef<RasterHandoff | null>(null);
+  const [retouchNew, setRetouchNew] = useState(false);
+  const [openedMeta, setOpenedMeta] = useState<{ meta: MetadataSummary; exif?: Uint8Array } | undefined>();
 
   const makeThumb = useCallback(async (d: VisualDoc) => {
     const s = storeRef.current;
+    if (d.mode === "retouch") return retouchThumb.current?.() ?? undefined;
     if (!s || !d.pages[0]) return undefined;
     const blob = await exportRaster(d, 0, { format: "webp", scale: 1, transparent: false, quality: 0.8 }, makeExportEnv(d, s.readAsset));
     const th = await makeThumbnail(blob, 256, "image/webp");
@@ -148,7 +175,11 @@ export default function VisualView({
   useEffect(() => {
     if (askedNew.current || store.loading || store.loadError || store.recovery) return;
     askedNew.current = true;
-    if (session?.isNew && !initial && isVisualPristine(doc)) setNewOpen(true);
+    if (session?.isNew && !initial && isVisualPristine(doc)) {
+      if (initialImage) void openImageBytesInRetouch(initialImage);
+      else if (newMode === "retouch") setRetouchNew(true);
+      else setNewOpen(true);
+    }
   }, [store.loading, store.loadError, store.recovery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gabarits personnels.
@@ -407,16 +438,61 @@ export default function VisualView({
     setTimeout(() => canvas.current?.fit(), 50);
   };
 
+  // --- Retouche : création, ouverture, bascule d'onglet --------------------------------------------------------------
+  /** Fait de la session fournie le contenu raster du visuel (mode « retouch ») ; RetouchView la reprend telle quelle. */
+  const enterRetouch = (rs: RasterSession) => {
+    handoff.current = { session: rs };
+    const { width, height, dpi } = rs.doc;
+    store.set((d) => ({
+      ...d,
+      mode: "retouch" as const,
+      raster: rs.doc,
+      ...(d.pages.every((p) => p.layers.length === 0) ? { artboard: { width, height, unit: "px" as const, dpi, background: "#ffffff" } } : {}),
+    }));
+    setRetouchNew(false);
+  };
+  const createRetouch = async (o: { width: number; height: number; dpi: number; background: [number, number, number, number] }) => {
+    try {
+      const { RasterSession } = await import("../raster/engine/session");
+      enterRetouch(RasterSession.create({ width: o.width, height: o.height, dpi: o.dpi, background: o.background }));
+    } catch (e) {
+      void dialogs.alert({ title: t("raster.view.load_error"), message: e instanceof Error ? e.message : String(e) });
+    }
+  };
+  async function openImageBytesInRetouch(file: { name: string; bytes: Uint8Array }) {
+    try {
+      const { openImageFile } = await import("../raster/io/open");
+      const { session: rs, opened } = await openImageFile(file);
+      setOpenedMeta({ meta: opened.meta, ...(opened.exif ? { exif: opened.exif } : {}) });
+      enterRetouch(rs);
+    } catch (e) {
+      void dialogs.alert({ title: t("raster.view.load_error"), message: e instanceof Error ? e.message : String(e) });
+      setRetouchNew(true);
+    }
+  }
+  const openImageInRetouch = async (f: File) => openImageBytesInRetouch({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
+  const toRetouch = () => {
+    if (docRef.current.raster) store.set((d) => ({ ...d, mode: "retouch" as const }));
+    else setRetouchNew(true);
+  };
+  const toDesign = async () => {
+    await store.flush(); // fige les pixels AVANT de quitter : le crochet d'écriture ne doit plus ramener le mode « retouch »
+    store.setBeforeFlush(null);
+    handoff.current = null;
+    store.set((d) => ({ ...d, mode: "design" as const }));
+  };
+
   const saveElium = async () => {
     await store.flush();
+    const current = store.getDoc(); // à jour même en Retouche (les pixels viennent d'être figés)
     const assets = new Map<string, Uint8Array>();
-    for (const a of docRef.current.assets) {
+    for (const a of current.assets) {
       const b = await store.readAsset(a.id);
       if (b) assets.set(a.id, b);
     }
     const name = await dialogs.prompt({ title: t("visual.save_elium"), label: t("visual.save_template_name"), defaultValue: title });
     if (name === null) return;
-    await onExportElium?.({ doc: docRef.current, assets }, name.trim() || title);
+    await onExportElium?.({ doc: current, assets }, name.trim() || title);
   };
 
   // --- Clavier ------------------------------------------------------------------------------------------------
@@ -514,13 +590,80 @@ export default function VisualView({
   if (store.loading) return <div className="vs-fatal">{t("visual.loading")}</div>;
 
   const editingNode = editingId ? byId.get(editingId) : undefined;
+  const inRetouch = doc.mode === "retouch" && !!doc.raster;
   const tabs = (
     <div className="vs-modes" role="tablist" aria-label={t("visual.tabs_label")}>
-      <button type="button" role="tab" aria-selected="true" className="vs-mode is-on">
+      <button type="button" role="tab" aria-selected={!inRetouch} className={`vs-mode${inRetouch ? "" : " is-on"}`} onClick={() => inRetouch && void toDesign()}>
         {t("visual.tab.studio")}
+      </button>
+      <button type="button" role="tab" aria-selected={inRetouch} className={`vs-mode${inRetouch ? " is-on" : ""}`} onClick={() => !inRetouch && toRetouch()}>
+        {t("visual.tab.retouch")}
       </button>
     </div>
   );
+  const recoveryBanner = store.recovery && (
+    <div className="vs-banner" role="alertdialog" aria-label={t("visual.recover_title")}>
+      <div>
+        <strong>{t("visual.recover_title")}</strong> {t("visual.recover_body", { date: new Date(store.recovery.at).toLocaleString() })}
+      </div>
+      <button type="button" className="eb eb--sm eb--primary" onClick={store.restoreRecovery}>
+        {t("visual.recover_restore")}
+      </button>
+      <button type="button" className="eb eb--sm eb--outline" onClick={store.ignoreRecovery}>
+        {t("visual.recover_ignore")}
+      </button>
+    </div>
+  );
+  const driveExtra = session ? (
+    <>
+      {onExportElium && (
+        <button type="button" className="eb eb--sm eb--outline" onClick={() => void saveElium()}>
+          {t("visual.save_elium")}
+        </button>
+      )}
+      <SaveToDriveButton
+        itemId={session.id}
+        variant="outline"
+        beforeSave={async () => {
+          const size = await store.flush();
+          if (size !== undefined) await sync.registerNow(size);
+          return size === undefined ? undefined : session.id;
+        }}
+        onDone={(_ok, m) => void dialogs.alert({ title: "Drive", message: m })}
+      />
+    </>
+  ) : undefined;
+  const retouchDialog = retouchNew && (
+    <Suspense fallback={null}>
+      <NewRetouchDialog
+        onCreate={(o) => void createRetouch(o)}
+        onOpenFile={(f) => void openImageInRetouch(f)}
+        onCancel={() => (session?.isNew && isVisualPristine(doc) ? onHome() : setRetouchNew(false))}
+      />
+    </Suspense>
+  );
+
+  if (inRetouch)
+    return (
+      <Suspense fallback={<div className="vs-fatal">{t("raster.view.loading")}</div>}>
+        {store.recovery ? (
+          <div className="vs-root">
+            {recoveryBanner}
+          </div>
+        ) : (
+          <RetouchView
+            key="retouch"
+            store={store}
+            title={title}
+            bar={{ onRename: session ? () => void sync.rename() : undefined, onHome, tabs, extra: driveExtra, onShortcuts: () => undefined }}
+            openedMeta={openedMeta}
+            registerThumb={registerThumb}
+            handoff={handoff}
+          />
+        )}
+      </Suspense>
+    );
+  if (retouchNew && isVisualPristine(doc) && (newMode === "retouch" || initialImage)) return <div className="vs-root">{retouchDialog}</div>;
 
   return (
     <div className="vs-root" ref={root} onKeyDown={onKeyDown} onPaste={onPaste}>
@@ -548,41 +691,9 @@ export default function VisualView({
         onSnap={() => setSnap((s) => !s)}
         onShortcuts={() => setShortcutsOpen(true)}
         onExport={() => setExportOpen(true)}
-        extra={
-          session ? (
-            <>
-              {onExportElium && (
-                <button type="button" className="eb eb--sm eb--outline" onClick={() => void saveElium()}>
-                  {t("visual.save_elium")}
-                </button>
-              )}
-            <SaveToDriveButton
-              itemId={session.id}
-              variant="outline"
-              beforeSave={async () => {
-                const size = await store.flush();
-                if (size !== undefined) await sync.registerNow(size);
-                return size === undefined ? undefined : session.id;
-              }}
-              onDone={(_ok, m) => void dialogs.alert({ title: "Drive", message: m })}
-            />
-            </>
-          ) : undefined
-        }
+        extra={driveExtra}
       />
-      {store.recovery && (
-        <div className="vs-banner" role="alertdialog" aria-label={t("visual.recover_title")}>
-          <div>
-            <strong>{t("visual.recover_title")}</strong> {t("visual.recover_body", { date: new Date(store.recovery.at).toLocaleString() })}
-          </div>
-          <button type="button" className="eb eb--sm eb--primary" onClick={store.restoreRecovery}>
-            {t("visual.recover_restore")}
-          </button>
-          <button type="button" className="eb eb--sm eb--outline" onClick={store.ignoreRecovery}>
-            {t("visual.recover_ignore")}
-          </button>
-        </div>
-      )}
+      {recoveryBanner}
       <div className="vs-body">
         <ToolRail tool={tool} onTool={setTool} shapeKind={shapeKind} onShape={setShapeKind} />
         <div className="vs-center">
@@ -702,6 +813,7 @@ export default function VisualView({
       {exportOpen && <ExportDialog doc={doc} title={title} pageIndex={pi} readAsset={store.readAsset} onClose={() => setExportOpen(false)} onNotify={notify} />}
       {shortcutsOpen && <ShortcutsSheet onClose={() => setShortcutsOpen(false)} />}
       {newOpen && <NewVisualDialog onCreate={createNew} onCancel={() => setNewOpen(false)} />}
+      {retouchDialog}
     </div>
   );
 }

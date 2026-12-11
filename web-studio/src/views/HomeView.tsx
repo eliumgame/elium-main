@@ -26,6 +26,7 @@ import {
   DatabaseBackup,
   Command,
   Palette,
+  Image as ImageIcon,
 } from "lucide-react";
 import { TEMPLATES, type Template } from "../editor/templates";
 import TemplateGallery from "../editor/TemplateGallery";
@@ -75,6 +76,7 @@ export interface HomeViewProps {
   onNewSheet: () => void;
   onNewSlides: () => void;
   onNewVisual: () => void;
+  onNewRetouch: () => void;
   onNewPdf: () => void;
   onOpenDriveCloud: () => void;
   onOpenDocumentation: () => void;
@@ -348,6 +350,7 @@ export default function HomeView(p: HomeViewProps) {
       onClick: p.onNewSlides,
     },
     { key: "visual", name: t("kind.visual"), desc: t("home.app.visual"), icon: <Palette size={26} />, onClick: p.onNewVisual },
+    { key: "retouch", name: t("home.tile.retouch"), desc: t("home.app.retouch"), icon: <ImageIcon size={26} />, onClick: p.onNewRetouch },
     { key: "pdf", name: t("kind.pdf"), desc: t("home.app.pdf"), icon: <FileType size={26} />, onClick: p.onNewPdf },
   ];
 
@@ -644,7 +647,7 @@ export default function HomeView(p: HomeViewProps) {
             <input
               ref={inputRef}
               type="file"
-              accept={`${IMPORT_ACCEPT},.pdf,.elium-workspace`}
+              accept={`${IMPORT_ACCEPT},.pdf,.elium-workspace,.png,.jpg,.jpeg,.webp,.avif,.tif,.tiff`}
               multiple
               hidden
               onChange={(e) => {

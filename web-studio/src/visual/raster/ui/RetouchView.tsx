@@ -15,6 +15,7 @@ import type { RasterSession } from "../engine/session";
 import { JobAborted } from "../engine/pixmap";
 import { RASTER_LIMITS, RasterLimitError, type AdjustmentType } from "../model/doc";
 import { selectAll, invertSelection } from "../model/selection";
+import { makeRasterThumb } from "../io/thumb";
 import { loadSession, snapshotSession, SnapshotCache } from "../io/persist";
 import type { MetadataSummary } from "../io/metadata";
 import { flip } from "../tools/geometry";
@@ -71,12 +72,16 @@ export interface RetouchViewProps {
   store: VisualStore;
   title: string;
   /** Props de la barre supérieure fournies par le shell (nom, onglets, enregistrement, Drive…). */
-  bar: Pick<TopBarProps, "onRename" | "onHome" | "tabs" | "extra" | "onShortcuts">;
+  bar: Pick<TopBarProps, "onRename" | "onHome" | "tabs" | "extra" | "onShortcuts"> & { banner?: React.ReactNode };
   /** Métadonnées de la photo ouverte (jamais enregistrées dans le document) : pour l'affichage à l'export. */
   openedMeta?: { meta: MetadataSummary; exif?: Uint8Array };
+  /** Le shell demande la vignette à l'enregistrement : on lui fournit le générateur (mis en cache par version). */
+  /** Session fournie par le shell (nouvelle retouche / image ouverte) : consommée au montage. */
+  handoff?: React.MutableRefObject<{ session: RasterSession; cache?: SnapshotCache } | null>;
+  registerThumb?: (fn: (() => Promise<{ bytes: Uint8Array; mime: string } | undefined>) | null) => void;
 }
 
-export default function RetouchView({ store, title, bar, openedMeta }: RetouchViewProps) {
+export default function RetouchView({ store, title, bar, openedMeta, registerThumb, handoff }: RetouchViewProps) {
   const { t } = useI18n();
   const [session, setSession] = useState<RasterSession | null>(null);
   const [loadError, setLoadError] = useState<string | undefined>();
@@ -86,8 +91,16 @@ export default function RetouchView({ store, title, bar, openedMeta }: RetouchVi
   docRef.current = store.doc;
 
   // --- Chargement unique de la session depuis le visuel ------------------------------------------------------
+  const fresh = useRef(false);
   useEffect(() => {
     let off = false;
+    const given = handoff?.current;
+    if (given) {
+      fresh.current = true;
+      if (given.cache) cache.current = given.cache;
+      setSession(given.session);
+      return;
+    }
     loadSession(store.doc, store.readAsset).then(
       (r) => {
         if (off) return;
@@ -114,7 +127,7 @@ export default function RetouchView({ store, title, bar, openedMeta }: RetouchVi
       </div>
     );
   if (!session) return <div className="vs-fatal">{t("raster.view.loading")}</div>;
-  return <Editor session={session} store={store} title={title} bar={bar} openedMeta={openedMeta} missing={missing} cache={cache.current} docRef={docRef} />;
+  return <Editor session={session} store={store} title={title} bar={bar} openedMeta={openedMeta} registerThumb={registerThumb} missing={missing} cache={cache.current} docRef={docRef} fresh={fresh.current} />;
 }
 
 function Editor({
@@ -123,10 +136,12 @@ function Editor({
   title,
   bar,
   openedMeta,
+  registerThumb,
   missing,
   cache,
   docRef,
-}: RetouchViewProps & { session: RasterSession; missing: string[]; cache: SnapshotCache; docRef: React.MutableRefObject<VisualDoc> }) {
+  fresh,
+}: RetouchViewProps & { session: RasterSession; missing: string[]; cache: SnapshotCache; docRef: React.MutableRefObject<VisualDoc>; fresh: boolean }) {
   const { t, tn } = useI18n();
   useSessionVersion(session);
   const [tool, setToolState] = useState<RasterTool>("brush");
@@ -157,7 +172,7 @@ function Editor({
   const setTool = useCallback((next: RasterTool) => setToolState(next), []);
 
   // --- Persistance : instantané des pixels → assets + document (débouncé, et avant chaque écriture du store) ------
-  const lastSnap = useRef(0);
+  const lastSnap = useRef(fresh ? -1 : 0);
   const chain = useRef<Promise<unknown>>(Promise.resolve());
   const snapshot = useCallback((): Promise<{ doc: VisualDoc; changed: boolean } | undefined> => {
     const run = async () => {
@@ -178,8 +193,23 @@ function Editor({
   const selectionVersion = useRef(0);
 
   useEffect(() => {
+    if (fresh) void snapshot().catch(() => undefined); // nouvelle retouche / image ouverte : on fige tout de suite les pixels
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
     store.setBeforeFlush(snapshot); // jamais remis à null : la fermeture de l'éditeur écrit encore une dernière fois
   }, [store, snapshot]);
+
+  useEffect(() => {
+    let cached: { v: number; r: { bytes: Uint8Array; mime: string } | undefined } | null = null;
+    registerThumb?.(async () => {
+      if (cached && cached.v === session.version) return cached.r;
+      const v = session.version;
+      const r = await makeRasterThumb(session);
+      cached = { v, r };
+      return r;
+    });
+  }, [session, registerThumb]);
 
   useEffect(() => {
     let timer = 0;
@@ -357,6 +387,7 @@ function Editor({
           onExport={() => setDialog("export")}
           extra={bar.extra}
         />
+        {bar.banner}
         {missing.length > 0 && (
           <div className="vs-banner" role="alert">
             {t("raster.view.missing_layers", { names: missing.join(", ") })}

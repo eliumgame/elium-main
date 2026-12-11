@@ -458,9 +458,10 @@
   gap: 12px;
   flex-wrap: wrap;
   padding: 6px 12px;
-  background: color-mix(in srgb, #6d28d9 16%, var(--x-surface, #fff));
-  border-bottom: 1px solid color-mix(in srgb, #6d28d9 35%, transparent);
-  color: var(--x-text, inherit);
+  background: color-mix(in srgb, var(--x-accent) 10%, var(--x-chrome));
+  border-bottom: 1px solid var(--x-chrome-line);
+  box-shadow: inset 3px 0 0 var(--x-accent);
+  color: var(--x-chrome-text);
   font-size: 12.5px;
 }
 .pdfx-formbar__text {
@@ -475,16 +476,21 @@
   white-space: nowrap;
 }
 .pdfx-formbar__btn {
-  border: 1px solid color-mix(in srgb, #6d28d9 40%, transparent);
+  border: 1px solid var(--x-accent-line);
   background: transparent;
-  color: inherit;
+  color: var(--x-chrome-text);
   border-radius: 6px;
   padding: 3px 10px;
   cursor: pointer;
   font: inherit;
 }
 .pdfx-formbar__btn:hover {
-  background: color-mix(in srgb, #6d28d9 14%, transparent);
+  background: var(--x-accent-soft);
+}
+.pdfx-formbar__btn:focus-visible,
+.pdfx-formbar__close:focus-visible {
+  outline: 2px solid var(--x-accent);
+  outline-offset: 1px;
 }
 .pdfx-formbar__close {
   border: 0;
@@ -1978,7 +1984,7 @@
 
 .pdfx-formbar__btn--req {
   border-color: #dc2626;
-  color: #b91c1c;
+  color: color-mix(in srgb, #dc2626 65%, var(--x-chrome-text));
   font-weight: 600;
 }
 

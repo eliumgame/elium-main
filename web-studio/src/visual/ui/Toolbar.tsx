@@ -63,7 +63,17 @@ const SHAPE_LABEL: Record<ShapeKind, string> = {
   heart: "heart",
 };
 
-export function ToolRail({ tool, onTool, shapeKind, onShape }: { tool: Tool; onTool: (t: Tool) => void; shapeKind: ShapeKind; onShape: (k: ShapeKind) => void }) {
+export function ToolRail({
+  tool,
+  onTool,
+  shapeKind,
+  onShape,
+}: {
+  tool: Tool;
+  onTool: (t: Tool) => void;
+  shapeKind: ShapeKind;
+  onShape: (k: ShapeKind) => void;
+}) {
   const { t } = useI18n();
   const [menu, setMenu] = useState(false);
   const shapeBtn = useRef<HTMLDivElement>(null);
@@ -176,7 +186,13 @@ export function TopBar(p: TopBarProps) {
         <IconButton label={t("visual.zoom_out")} onClick={p.onZoomOut}>
           <ZoomOut size={16} />
         </IconButton>
-        <button type="button" className="vs-zoom" onClick={p.onZoom100} aria-label={t("visual.zoom_100")} title={t("visual.zoom_100")}>
+        <button
+          type="button"
+          className="vs-zoom"
+          onClick={p.onZoom100}
+          aria-label={t("visual.zoom_100")}
+          title={t("visual.zoom_100")}
+        >
           {Math.round(p.zoom * 100)} %
         </button>
         <IconButton label={t("visual.zoom_in")} onClick={p.onZoomIn}>

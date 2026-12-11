@@ -2,10 +2,23 @@ import { describe, expect, it } from "vitest";
 import { createPixmap } from "../src/visual/raster/engine/pixmap";
 import { RasterSession } from "../src/visual/raster/engine/session";
 import { decodePng, encodePng, isPng, pngInfo } from "../src/visual/raster/io/png";
-import { describeMetadata, exifSegmentUpright, inspectMetadata, insertExif, jpegHasMetadata } from "../src/visual/raster/io/metadata";
+import {
+  describeMetadata,
+  exifSegmentUpright,
+  inspectMetadata,
+  insertExif,
+  jpegHasMetadata,
+} from "../src/visual/raster/io/metadata";
 import { orientPixmap, sniffMime } from "../src/visual/raster/io/open";
 import { SnapshotCache, loadSession, snapshotSession } from "../src/visual/raster/io/persist";
-import { flattenOnColor, parseHex, planExport, renderExportPixels, exportRaster, DEFAULT_EXPORT } from "../src/visual/raster/io/export";
+import {
+  flattenOnColor,
+  parseHex,
+  planExport,
+  renderExportPixels,
+  exportRaster,
+  DEFAULT_EXPORT,
+} from "../src/visual/raster/io/export";
 import { selectRect } from "../src/visual/raster/model/selection";
 import { rasterOf, rasterAssetIds } from "../src/visual/raster/model/doc";
 import { usedAssetIds } from "../src/visual/model/doc";
@@ -22,21 +35,50 @@ function fakeJpeg(orientation = 6): Uint8Array {
   const entries = 5;
   const ifdLen = 2 + entries * 12 + 4;
   const dataStart = 8 + ifdLen;
-  const e = (tag: number, type: number, count: number, val: number) => [tag & 255, tag >> 8, type, 0, count & 255, 0, 0, 0, val & 255, (val >> 8) & 255, (val >> 16) & 255, (val >> 24) & 255];
+  const e = (tag: number, type: number, count: number, val: number) => [
+    tag & 255,
+    tag >> 8,
+    type,
+    0,
+    count & 255,
+    0,
+    0,
+    0,
+    val & 255,
+    (val >> 8) & 255,
+    (val >> 16) & 255,
+    (val >> 24) & 255,
+  ];
   let off = dataStart;
-  const mOff = off; off += make.length;
-  const moOff = off; off += model.length;
-  const dOff = off; off += date.length;
+  const mOff = off;
+  off += make.length;
+  const moOff = off;
+  off += model.length;
+  const dOff = off;
+  off += date.length;
   const tiff = [
-    0x49, 0x49, 42, 0, 8, 0, 0, 0,
-    entries, 0,
+    0x49,
+    0x49,
+    42,
+    0,
+    8,
+    0,
+    0,
+    0,
+    entries,
+    0,
     ...e(0x010f, 2, make.length, mOff),
     ...e(0x0110, 2, model.length, moOff),
     ...e(0x0112, 3, 1, orientation),
     ...e(0x0132, 2, date.length, dOff),
     ...e(0x8825, 4, 1, 0),
-    0, 0, 0, 0,
-    ...make, ...model, ...date,
+    0,
+    0,
+    0,
+    0,
+    ...make,
+    ...model,
+    ...date,
   ];
   const payload = [...ascii("Exif"), 0, 0, ...tiff];
   const len = payload.length + 2;
@@ -98,7 +140,8 @@ describe("orientation EXIF appliquée aux pixels", () => {
     p.data.set([255, 0, 0, 255], 0);
     return p;
   };
-  const at = (p: ReturnType<typeof make>, x: number, y: number) => Array.from(p.data.slice((y * p.width + x) * 4, (y * p.width + x) * 4 + 3));
+  const at = (p: ReturnType<typeof make>, x: number, y: number) =>
+    Array.from(p.data.slice((y * p.width + x) * 4, (y * p.width + x) * 4 + 3));
   it("6 = rotation 90° horaire, coin haut-gauche → haut-droite, dimensions échangées", () => {
     const o = orientPixmap(make(), 6);
     expect([o.width, o.height]).toEqual([2, 3]);

@@ -45,7 +45,15 @@ import {
 import { AssetLimitError, assertAssetAllowed, DEFAULT_LIMITS, type AssetRef } from "../src/visual/model/assets";
 import { richHtmlToText } from "../src/canvas-kit/sanitize";
 
-const asset = (id: string, size = 1000, w = 100, h = 100): AssetRef => ({ id, name: "a.png", mime: "image/png", size, width: w, height: h, kind: "image" });
+const asset = (id: string, size = 1000, w = 100, h = 100): AssetRef => ({
+  id,
+  name: "a.png",
+  mime: "image/png",
+  size,
+  width: w,
+  height: h,
+  kind: "image",
+});
 const H = (c: string) => c.repeat(64);
 
 describe("units", () => {
@@ -112,7 +120,10 @@ describe("document", () => {
     let d = createVisualDoc({ presetId: "square-1080" });
     const a = asset(H("a"));
     d = { ...d, assets: [a] };
-    d = addNodes(d, d.pages[0]!.id, [newImage(a, 0, 0, 10, 10), newText(0, 0, 100, 40, "<p>Bonjour <b>le monde</b></p>")]);
+    d = addNodes(d, d.pages[0]!.id, [
+      newImage(a, 0, 0, 10, 10),
+      newText(0, 0, 100, 40, "<p>Bonjour <b>le monde</b></p>"),
+    ]);
     expect([...usedAssetIds(d)]).toEqual([H("a")]);
     expect(visualText(d, richHtmlToText)).toContain("Bonjour le monde");
     const raw = JSON.parse(JSON.stringify(d));
@@ -189,7 +200,10 @@ describe("opérations sur les calques", () => {
     const flipped = nodesOf(flipNodes(d, pid, [a.id, b.id, c.id], "x"), pid);
     expect(flipped.map((n) => n.x)).toEqual([400, 200, 0]);
     expect(flipped.every((n) => n.flipX)).toBe(true);
-    const scaled = nodesOf(scaleNodes(d, pid, [a.id, b.id, c.id], { x: 0, y: 0, w: 500, h: 100 }, { x: 0, y: 0, w: 1000, h: 200 }), pid);
+    const scaled = nodesOf(
+      scaleNodes(d, pid, [a.id, b.id, c.id], { x: 0, y: 0, w: 500, h: 100 }, { x: 0, y: 0, w: 1000, h: 200 }),
+      pid,
+    );
     expect(scaled[2]).toMatchObject({ x: 800, w: 200, h: 200 });
   });
 

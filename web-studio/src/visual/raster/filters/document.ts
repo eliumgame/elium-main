@@ -137,7 +137,7 @@ export function estimateSkewAngle(src: Pixmap, job?: Job): number {
     const c = Math.cos(rad);
     const s = Math.sin(rad);
     bins.fill(0);
-    for (let k = 0; k < n; k++) bins[((py[k]! * c - px[k]! * s + offset) | 0)]!++;
+    for (let k = 0; k < n; k++) bins[(py[k]! * c - px[k]! * s + offset) | 0]!++;
     let sum = 0;
     for (let i = 0; i < bins.length; i++) sum += bins[i]! * bins[i]!;
     return sum;
@@ -155,7 +155,7 @@ export function estimateSkewAngle(src: Pixmap, job?: Job): number {
     let best = cands[0] ?? 0;
     let bestScore = -1;
     for (let i = 0; i < cands.length; i++) {
-      tick(job, 0.3 + 0.7 * (((step >= 0.5 ? 0 : 0.6) + (i / cands.length) * (step >= 0.5 ? 0.6 : 0.4))));
+      tick(job, 0.3 + 0.7 * ((step >= 0.5 ? 0 : 0.6) + (i / cands.length) * (step >= 0.5 ? 0.6 : 0.4)));
       const sc = score(cands[i]!);
       if (sc > bestScore) {
         bestScore = sc;
@@ -183,7 +183,10 @@ function bilinear(src: Pixmap, u: number, v: number, out: Float64Array, bg: Arra
   const y0 = Math.floor(v);
   const tx = u - x0;
   const ty = v - y0;
-  let r = 0, g = 0, b = 0, a = 0;
+  let r = 0,
+    g = 0,
+    b = 0,
+    a = 0;
   for (let j = 0; j < 2; j++) {
     const wy = j ? ty : 1 - ty;
     if (wy === 0) continue;
@@ -194,15 +197,26 @@ function bilinear(src: Pixmap, u: number, v: number, out: Float64Array, bg: Arra
       let xx = x0 + i;
       let pr: number, pg: number, pb: number, pa: number;
       if (bg === null) {
-        if (xx < 0) xx = 0; else if (xx >= w) xx = w - 1;
-        if (yy < 0) yy = 0; else if (yy >= h) yy = h - 1;
+        if (xx < 0) xx = 0;
+        else if (xx >= w) xx = w - 1;
+        if (yy < 0) yy = 0;
+        else if (yy >= h) yy = h - 1;
         const k = (yy * w + xx) * 4;
-        pr = d[k]!; pg = d[k + 1]!; pb = d[k + 2]!; pa = d[k + 3]!;
+        pr = d[k]!;
+        pg = d[k + 1]!;
+        pb = d[k + 2]!;
+        pa = d[k + 3]!;
       } else if (xx < 0 || yy < 0 || xx >= w || yy >= h) {
-        pr = bg[0]!; pg = bg[1]!; pb = bg[2]!; pa = bg[3]!;
+        pr = bg[0]!;
+        pg = bg[1]!;
+        pb = bg[2]!;
+        pa = bg[3]!;
       } else {
         const k = (yy * w + xx) * 4;
-        pr = d[k]!; pg = d[k + 1]!; pb = d[k + 2]!; pa = d[k + 3]!;
+        pr = d[k]!;
+        pg = d[k + 1]!;
+        pb = d[k + 2]!;
+        pa = d[k + 3]!;
       }
       const wa = wx * wy * pa;
       r += pr * wa;
@@ -212,9 +226,15 @@ function bilinear(src: Pixmap, u: number, v: number, out: Float64Array, bg: Arra
     }
   }
   if (a <= 0) {
-    out[0] = 0; out[1] = 0; out[2] = 0; out[3] = 0;
+    out[0] = 0;
+    out[1] = 0;
+    out[2] = 0;
+    out[3] = 0;
   } else {
-    out[0] = r / a; out[1] = g / a; out[2] = b / a; out[3] = a;
+    out[0] = r / a;
+    out[1] = g / a;
+    out[2] = b / a;
+    out[3] = a;
   }
 }
 
@@ -235,11 +255,19 @@ export function rotatePixmap(
   if (a < 0) a += 360;
   let cos: number;
   let sin: number;
-  if (a === 0) { cos = 1; sin = 0; }
-  else if (a === 90) { cos = 0; sin = 1; }
-  else if (a === 180) { cos = -1; sin = 0; }
-  else if (a === 270) { cos = 0; sin = -1; }
-  else {
+  if (a === 0) {
+    cos = 1;
+    sin = 0;
+  } else if (a === 90) {
+    cos = 0;
+    sin = 1;
+  } else if (a === 180) {
+    cos = -1;
+    sin = 0;
+  } else if (a === 270) {
+    cos = 0;
+    sin = -1;
+  } else {
     const rad = (a * Math.PI) / 180;
     cos = Math.cos(rad);
     sin = Math.sin(rad);
@@ -346,7 +374,9 @@ function maxFilterRgb(p: Pixmap, r: number): Pixmap {
     for (let x = 0; x < w; x++) {
       const a = x - r < 0 ? 0 : x - r;
       const b = x + r > w - 1 ? w - 1 : x + r;
-      let m0 = 0, m1 = 0, m2 = 0;
+      let m0 = 0,
+        m1 = 0,
+        m2 = 0;
       for (let k = a; k <= b; k++) {
         const i = (y * w + k) * 4;
         if (s[i]! > m0) m0 = s[i]!;
@@ -354,14 +384,19 @@ function maxFilterRgb(p: Pixmap, r: number): Pixmap {
         if (s[i + 2]! > m2) m2 = s[i + 2]!;
       }
       const j = (y * w + x) * 4;
-      t[j] = m0; t[j + 1] = m1; t[j + 2] = m2; t[j + 3] = 255;
+      t[j] = m0;
+      t[j + 1] = m1;
+      t[j + 2] = m2;
+      t[j + 3] = 255;
     }
   }
   for (let y = 0; y < h; y++) {
     const a = y - r < 0 ? 0 : y - r;
     const b = y + r > h - 1 ? h - 1 : y + r;
     for (let x = 0; x < w; x++) {
-      let m0 = 0, m1 = 0, m2 = 0;
+      let m0 = 0,
+        m1 = 0,
+        m2 = 0;
       for (let k = a; k <= b; k++) {
         const i = (k * w + x) * 4;
         if (t[i]! > m0) m0 = t[i]!;
@@ -369,7 +404,10 @@ function maxFilterRgb(p: Pixmap, r: number): Pixmap {
         if (t[i + 2]! > m2) m2 = t[i + 2]!;
       }
       const j = (y * w + x) * 4;
-      o[j] = m0; o[j + 1] = m1; o[j + 2] = m2; o[j + 3] = 255;
+      o[j] = m0;
+      o[j + 1] = m1;
+      o[j + 2] = m2;
+      o[j + 3] = 255;
     }
   }
   return out;
@@ -401,7 +439,9 @@ export function cleanBackground(src: Pixmap, params: { radius: number; strength:
     const y1 = Math.min(h, (by + 1) * f);
     for (let bx = 0; bx < sw; bx++) {
       const x1 = Math.min(w, (bx + 1) * f);
-      let m0 = 0, m1 = 0, m2 = 0;
+      let m0 = 0,
+        m1 = 0,
+        m2 = 0;
       for (let y = by * f; y < y1; y++) {
         for (let x = bx * f; x < x1; x++) {
           const i = (y * w + x) * 4;
@@ -411,7 +451,10 @@ export function cleanBackground(src: Pixmap, params: { radius: number; strength:
         }
       }
       const j = (by * sw + bx) * 4;
-      smd[j] = m0; smd[j + 1] = m1; smd[j + 2] = m2; smd[j + 3] = 255;
+      smd[j] = m0;
+      smd[j + 1] = m1;
+      smd[j + 2] = m2;
+      smd[j + 3] = 255;
     }
   }
   // 2) Maximum local de rayon r, puis lissage.
@@ -481,8 +524,12 @@ export function perspectiveWarp(
   const H = Math.max(1, Math.round(params.outHeight));
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = params.quad;
   // Homographie du carré unité vers le quad (Heckbert).
-  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
-  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const dx1 = x1 - x2,
+    dx2 = x3 - x2,
+    dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2,
+    dy2 = y3 - y2,
+    dy3 = y0 - y1 + y2 - y3;
   let g = 0;
   let hh = 0;
   if (Math.abs(dx3) > 1e-12 || Math.abs(dy3) > 1e-12) {

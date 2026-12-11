@@ -22,7 +22,21 @@ import "./raster-panels.css";
 const key = (suffix: string) => `raster.panels.${suffix}` as MessageKey;
 
 /** Champ numérique entier en pixels : valide sur Entrée (déclenche l'action) ; la valeur est bornée à l'application. */
-function PxField({ label, value, onChange, onEnter, min, max }: { label: string; value: string; onChange: (v: string) => void; onEnter: () => void; min: number; max: number }) {
+function PxField({
+  label,
+  value,
+  onChange,
+  onEnter,
+  min,
+  max,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  onEnter: () => void;
+  min: number;
+  max: number;
+}) {
   const id = useId();
   return (
     <>
@@ -98,7 +112,8 @@ export default function RasterSelectionPanel() {
     }
   };
 
-  const selectEverything = () => session.setSelection(selectAll(session.doc.width, session.doc.height), t(key("hist_sel_all")));
+  const selectEverything = () =>
+    session.setSelection(selectAll(session.doc.width, session.doc.height), t(key("hist_sel_all")));
   const deselect = () => session.setSelection(undefined, t(key("hist_sel_none")));
 
   const saveAsMask = () => {
@@ -110,7 +125,8 @@ export default function RasterSelectionPanel() {
       session.history.group(t(key("hist_sel_to_mask")), () => {
         if (session.masks.has(layer.id)) session.removeMask(layer.id);
         session.addMask(layer.id, true);
-        if (layer.maskEnabled === false) session.updateLayer(layer.id, { maskEnabled: true }, t(key("hist_sel_to_mask")));
+        if (layer.maskEnabled === false)
+          session.updateLayer(layer.id, { maskEnabled: true }, t(key("hist_sel_to_mask")));
       });
       notify(t(key("sel_mask_saved"), { name: layer.name }));
     } catch (e) {
@@ -136,7 +152,8 @@ export default function RasterSelectionPanel() {
           const r = mask.tileRect(keys[k]!);
           const px = mask.readRect(r);
           // Le masque est stocké dans le canal rouge (255 = visible = sélectionné).
-          for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) data[(r.y + y) * w + r.x + x] = px.data[(y * r.w + x) * 4]!;
+          for (let y = 0; y < r.h; y++)
+            for (let x = 0; x < r.w; x++) data[(r.y + y) * w + r.x + x] = px.data[(y * r.w + x) * 4]!;
           job.progress((k + 1) / keys.length);
         }
         return { width: w, height: h, mask: data };
@@ -180,20 +197,39 @@ export default function RasterSelectionPanel() {
         <button type="button" className="rp-btn" disabled={!sel} onClick={deselect}>
           {t(key("sel_deselect"))}
         </button>
-        <button type="button" className="rp-btn" disabled={!has || busy} onClick={() => void derive("hist_sel_invert", (s) => invertSelection(s))}>
+        <button
+          type="button"
+          className="rp-btn"
+          disabled={!has || busy}
+          onClick={() => void derive("hist_sel_invert", (s) => invertSelection(s))}
+        >
           {t(key("sel_invert"))}
         </button>
       </div>
 
       <div className="rp-sel__row">
-        <PxField label={t(key("sel_feather_radius"))} value={feather} onChange={setFeather} onEnter={applyFeather} min={1} max={250} />
+        <PxField
+          label={t(key("sel_feather_radius"))}
+          value={feather}
+          onChange={setFeather}
+          onEnter={applyFeather}
+          min={1}
+          max={250}
+        />
         <button type="button" className="rp-btn" disabled={!has || busy} onClick={applyFeather}>
           {t(key("sel_feather_apply"))}
         </button>
       </div>
 
       <div className="rp-sel__row" role="group" aria-label={t(key("sel_modify"))}>
-        <PxField label={t(key("sel_amount"))} value={amount} onChange={setAmount} onEnter={() => applyGrow(1)} min={1} max={250} />
+        <PxField
+          label={t(key("sel_amount"))}
+          value={amount}
+          onChange={setAmount}
+          onEnter={() => applyGrow(1)}
+          min={1}
+          max={250}
+        />
         <button type="button" className="rp-btn" disabled={!has || busy} onClick={() => applyGrow(1)}>
           {t(key("sel_grow"))}
         </button>
@@ -203,7 +239,14 @@ export default function RasterSelectionPanel() {
       </div>
 
       <div className="rp-sel__row">
-        <PxField label={t(key("sel_smooth_radius"))} value={smooth} onChange={setSmooth} onEnter={applySmooth} min={1} max={50} />
+        <PxField
+          label={t(key("sel_smooth_radius"))}
+          value={smooth}
+          onChange={setSmooth}
+          onEnter={applySmooth}
+          min={1}
+          max={50}
+        />
         <button type="button" className="rp-btn" disabled={!has || busy} onClick={applySmooth}>
           {t(key("sel_smooth"))}
         </button>
@@ -213,7 +256,12 @@ export default function RasterSelectionPanel() {
         <button type="button" className="rp-btn rp-btn--block" disabled={!has} onClick={saveAsMask}>
           {t(key("sel_to_mask"))}
         </button>
-        <button type="button" className="rp-btn rp-btn--block" disabled={!hasMask || busy} onClick={() => void loadMask()}>
+        <button
+          type="button"
+          className="rp-btn rp-btn--block"
+          disabled={!hasMask || busy}
+          onClick={() => void loadMask()}
+        >
           {t(key("sel_from_mask"))}
         </button>
       </div>

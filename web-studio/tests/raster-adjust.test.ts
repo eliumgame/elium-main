@@ -112,17 +112,39 @@ describe("réglages : niveaux", () => {
 
 describe("réglages : courbes", () => {
   it("courbe identité = image identique", () => {
-    const out = curves(ramp(), { points: [[0, 0], [255, 255]] });
+    const out = curves(ramp(), {
+      points: [
+        [0, 0],
+        [255, 255],
+      ],
+    });
     expect(Array.from(out.data)).toEqual(Array.from(ramp().data));
-    const out3 = curves(ramp(), { points: [[0, 0], [128, 128], [255, 255]] });
+    const out3 = curves(ramp(), {
+      points: [
+        [0, 0],
+        [128, 128],
+        [255, 255],
+      ],
+    });
     for (let x = 0; x < 256; x++) near(px(out3, x)[0], x, 1);
   });
 
   it("inversion et courbe par canal", () => {
-    const inv = curves(ramp(), { points: [[0, 255], [255, 0]] });
+    const inv = curves(ramp(), {
+      points: [
+        [0, 255],
+        [255, 0],
+      ],
+    });
     for (let x = 0; x < 256; x += 17) near(px(inv, x)[0], 255 - x, 1);
     const src = createPixmap(1, 1, [100, 100, 100, 255]);
-    const out = curves(src, { points: [[0, 255], [255, 0]], channel: "b" });
+    const out = curves(src, {
+      points: [
+        [0, 255],
+        [255, 0],
+      ],
+      channel: "b",
+    });
     expect(getPixel(out, 0, 0)).toEqual([100, 100, 155, 255]);
   });
 });

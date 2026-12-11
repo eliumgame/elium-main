@@ -16,7 +16,14 @@ export interface TextOptions {
   align: "left" | "center" | "right";
 }
 
-export const DEFAULT_TEXT: TextOptions = { size: 48, family: "sans-serif", bold: false, italic: false, color: [0, 0, 0], align: "left" };
+export const DEFAULT_TEXT: TextOptions = {
+  size: 48,
+  family: "sans-serif",
+  bold: false,
+  italic: false,
+  color: [0, 0, 0],
+  align: "left",
+};
 
 /** Rend le texte (multi-lignes) dans un Pixmap transparent aux dimensions du texte. */
 export function renderText(text: string, o: TextOptions): Pixmap | null {
@@ -45,19 +52,34 @@ export function renderText(text: string, o: TextOptions): Pixmap | null {
 }
 
 /** Pose le texte rendu à (x, y) (coin haut-gauche, coordonnées document) sur un calque raster : UNE entrée d'historique. */
-export function drawTextOnLayer(session: RasterSession, layerId: string, text: string, x: number, y: number, o: TextOptions): Rect | null {
+export function drawTextOnLayer(
+  session: RasterSession,
+  layerId: string,
+  text: string,
+  x: number,
+  y: number,
+  o: TextOptions,
+): Rect | null {
   const layer = session.layer(layerId);
   if (!layer || layer.kind !== "raster" || layer.locked) return null;
   const px = renderText(text, o);
   if (!px) return null;
   const off = layer.offset ?? { x: 0, y: 0 };
   const grid = session.gridOf(layerId);
-  const dest = intersectRect({ x: Math.round(x) - off.x, y: Math.round(y) - off.y, w: px.width, h: px.height }, { x: 0, y: 0, w: grid.width, h: grid.height });
+  const dest = intersectRect(
+    { x: Math.round(x) - off.x, y: Math.round(y) - off.y, w: px.width, h: px.height },
+    { x: 0, y: 0, w: grid.width, h: grid.height },
+  );
   if (!dest) return null;
   const tx = session.history.begin("Texte");
   tx.touch(grid, dest);
   const cur = grid.readRect(dest);
-  compositeOver(cur, px, { dx: Math.round(x) - off.x - dest.x, dy: Math.round(y) - off.y - dest.y, opacity: 1, mode: "normal" });
+  compositeOver(cur, px, {
+    dx: Math.round(x) - off.x - dest.x,
+    dy: Math.round(y) - off.y - dest.y,
+    opacity: 1,
+    mode: "normal",
+  });
   grid.writeRect(dest, cur);
   tx.commit();
   const area = { x: dest.x + off.x, y: dest.y + off.y, w: dest.w, h: dest.h };

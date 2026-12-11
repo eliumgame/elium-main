@@ -41,13 +41,32 @@ export function orientPixmap(p: Pixmap, o: number): Pixmap {
       let nx = x;
       let ny = y;
       switch (o) {
-        case 2: nx = W - 1 - x; break;
-        case 3: nx = W - 1 - x; ny = H - 1 - y; break;
-        case 4: ny = H - 1 - y; break;
-        case 5: nx = y; ny = x; break;
-        case 6: nx = H - 1 - y; ny = x; break;
-        case 7: nx = H - 1 - y; ny = W - 1 - x; break;
-        case 8: nx = y; ny = W - 1 - x; break;
+        case 2:
+          nx = W - 1 - x;
+          break;
+        case 3:
+          nx = W - 1 - x;
+          ny = H - 1 - y;
+          break;
+        case 4:
+          ny = H - 1 - y;
+          break;
+        case 5:
+          nx = y;
+          ny = x;
+          break;
+        case 6:
+          nx = H - 1 - y;
+          ny = x;
+          break;
+        case 7:
+          nx = H - 1 - y;
+          ny = W - 1 - x;
+          break;
+        case 8:
+          nx = y;
+          ny = W - 1 - x;
+          break;
       }
       const s = (y * W + x) * 4;
       const d = (ny * out.width + nx) * 4;
@@ -63,9 +82,15 @@ export function sniffMime(b: Uint8Array): string {
   if (isPng(b)) return "image/png";
   if (b[0] === 0xff && b[1] === 0xd8) return "image/jpeg";
   if (isTiff(b)) return "image/tiff";
-  if (b.length > 12 && String.fromCharCode(...b.subarray(0, 4)) === "RIFF" && String.fromCharCode(...b.subarray(8, 12)) === "WEBP") return "image/webp";
+  if (
+    b.length > 12 &&
+    String.fromCharCode(...b.subarray(0, 4)) === "RIFF" &&
+    String.fromCharCode(...b.subarray(8, 12)) === "WEBP"
+  )
+    return "image/webp";
   if (b.length > 12 && String.fromCharCode(...b.subarray(4, 12)) === "ftypavif") return "image/avif";
-  if (b.length > 12 && /^ftyp(heic|heix|mif1|msf1)/.test(String.fromCharCode(...b.subarray(4, 12)))) return "image/heic";
+  if (b.length > 12 && /^ftyp(heic|heix|mif1|msf1)/.test(String.fromCharCode(...b.subarray(4, 12))))
+    return "image/heic";
   return "application/octet-stream";
 }
 
@@ -74,16 +99,26 @@ async function decodeWithBrowser(bytes: Uint8Array, mime: string, upright: boole
   let bmp: ImageBitmap;
   try {
     // « none » : on applique nous-mêmes l'orientation EXIF (résultat identique sur tous les navigateurs).
-    bmp = await createImageBitmap(blob, { imageOrientation: upright ? "none" : "from-image", premultiplyAlpha: "none", colorSpaceConversion: "none" });
+    bmp = await createImageBitmap(blob, {
+      imageOrientation: upright ? "none" : "from-image",
+      premultiplyAlpha: "none",
+      colorSpaceConversion: "none",
+    });
   } catch {
     throw new ImageOpenError(
-      mime === "image/heic" ? "Le format HEIC n'est pas pris en charge par ce navigateur. Convertissez l'image en JPEG ou PNG." : "Cette image ne peut pas être décodée (format non pris en charge ou fichier corrompu).",
+      mime === "image/heic"
+        ? "Le format HEIC n'est pas pris en charge par ce navigateur. Convertissez l'image en JPEG ou PNG."
+        : "Cette image ne peut pas être décodée (format non pris en charge ou fichier corrompu).",
     );
   }
   try {
     assertRasterSize(bmp.width, bmp.height); // avant toute allocation de pixels
-    const canvas: OffscreenCanvas | HTMLCanvasElement = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(bmp.width, bmp.height) : Object.assign(document.createElement("canvas"), { width: bmp.width, height: bmp.height });
-    const ctx = canvas.getContext("2d", { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null;
+    const canvas: OffscreenCanvas | HTMLCanvasElement =
+      typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(bmp.width, bmp.height)
+        : Object.assign(document.createElement("canvas"), { width: bmp.width, height: bmp.height });
+    const ctx = canvas.getContext("2d", { willReadFrequently: true }) as
+      OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null;
     if (!ctx) throw new ImageOpenError("Le navigateur ne fournit pas de canvas 2D.");
     ctx.drawImage(bmp, 0, 0);
     const id = ctx.getImageData(0, 0, bmp.width, bmp.height);
@@ -97,7 +132,8 @@ async function decodeWithBrowser(bytes: Uint8Array, mime: string, upright: boole
 export async function openImageBytes(bytes: Uint8Array): Promise<OpenedImage> {
   const mime = sniffMime(bytes);
   const dpi = imageDpi(bytes);
-  const meta = mime === "image/jpeg" ? inspectMetadata(bytes) : { hasExif: false, hasGps: false, hasXmp: false, orientation: 1 };
+  const meta =
+    mime === "image/jpeg" ? inspectMetadata(bytes) : { hasExif: false, hasGps: false, hasXmp: false, orientation: 1 };
   const exif = mime === "image/jpeg" ? exifSegmentUpright(bytes) : undefined;
   const base = { mime, ...(dpi ? { dpi: Math.round(dpi.x) } : {}), meta, ...(exif ? { exif } : {}) };
   if (mime === "image/tiff") {
@@ -110,7 +146,12 @@ export async function openImageBytes(bytes: Uint8Array): Promise<OpenedImage> {
     const first = pages[0];
     if (!first) throw new ImageOpenError("Ce TIFF ne contient aucune page lisible.");
     assertRasterSize(first.width, first.height);
-    return { ...base, pixmap: { width: first.width, height: first.height, data: new Uint8ClampedArray(first.rgba) }, pages: pages.length, ...(first.dpi ? { dpi: Math.round(first.dpi.x) } : {}) };
+    return {
+      ...base,
+      pixmap: { width: first.width, height: first.height, data: new Uint8ClampedArray(first.rgba) },
+      pages: pages.length,
+      ...(first.dpi ? { dpi: Math.round(first.dpi.x) } : {}),
+    };
   }
   if (mime === "image/png") {
     const info = pngInfo(bytes);
@@ -128,9 +169,16 @@ export async function openImageBytes(bytes: Uint8Array): Promise<OpenedImage> {
 }
 
 /** Ouvre un fichier image dans une nouvelle session Retouche. */
-export async function openImageFile(file: { name: string; bytes: Uint8Array }): Promise<{ session: RasterSession; opened: OpenedImage }> {
+export async function openImageFile(file: {
+  name: string;
+  bytes: Uint8Array;
+}): Promise<{ session: RasterSession; opened: OpenedImage }> {
   const opened = await openImageBytes(file.bytes);
-  const session = RasterSession.fromPixmap(opened.pixmap, { ...(opened.dpi ? { dpi: opened.dpi } : {}), name: "Arrière-plan", source: { name: file.name, mime: opened.mime } });
+  const session = RasterSession.fromPixmap(opened.pixmap, {
+    ...(opened.dpi ? { dpi: opened.dpi } : {}),
+    name: "Arrière-plan",
+    source: { name: file.name, mime: opened.mime },
+  });
   return { session, opened };
 }
 

@@ -3514,51 +3514,196 @@
 }
 
 /* --- Signature protégée : boîte de signature ------------------------------------------------- */
-.pdfx-sign { display: flex; flex-direction: column; gap: 14px; }
+.pdfx-sign {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 .pdfx-sign__hero {
-  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
-  border: 1px solid var(--x-accent-line); background: var(--x-accent-soft); border-radius: var(--x-radius-sm);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--x-accent-line);
+  background: var(--x-accent-soft);
+  border-radius: var(--x-radius-sm);
 }
-.pdfx-sign__hero p { margin: 2px 0 0; color: var(--x-mute); font-size: 12.5px; line-height: 1.45; }
+.pdfx-sign__hero p {
+  margin: 2px 0 0;
+  color: var(--x-mute);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
 .pdfx-sign__hero-icon {
-  flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--x-accent); color: #fff;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--x-accent);
+  color: #fff;
 }
-.pdfx-sign__step { display: flex; flex-direction: column; gap: 8px; }
+.pdfx-sign__step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .pdfx-sign__step > h3 {
-  margin: 0; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; color: var(--x-text);
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--x-text);
 }
 .pdfx-sign__step > h3 > span {
-  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 11px; background: var(--x-accent-soft); color: var(--x-accent); border: 1px solid var(--x-accent-line);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  background: var(--x-accent-soft);
+  color: var(--x-accent);
+  border: 1px solid var(--x-accent-line);
 }
-.pdfx-sign__ids { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
-.pdfx-sign__id, .pdfx-sign__tsa {
-  display: flex; gap: 10px; align-items: center; padding: 9px 11px; cursor: pointer;
-  border: 1px solid var(--x-line); border-radius: var(--x-radius-sm); background: var(--el-surface);
-  transition: border-color var(--el-motion-fast), background var(--el-motion-fast);
+.pdfx-sign__ids {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
 }
-.pdfx-sign__id:hover, .pdfx-sign__tsa:hover { border-color: var(--x-accent-line); }
-.pdfx-sign__id.is-on, .pdfx-sign__tsa.is-on { border-color: var(--x-accent); background: var(--x-accent-soft); }
-.pdfx-sign__id:focus-within, .pdfx-sign__tsa:focus-within { outline: 2px solid var(--x-accent); outline-offset: 1px; }
-.pdfx-sign__id input, .pdfx-sign__tsa input { accent-color: var(--x-accent); }
-.pdfx-sign__id span, .pdfx-sign__tsa span { display: flex; flex-direction: column; min-width: 0; }
-.pdfx-sign__id b, .pdfx-sign__tsa b { font-weight: 600; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pdfx-sign__id em, .pdfx-sign__tsa em { font-style: normal; font-size: 11.5px; color: var(--x-mute); }
-.pdfx-sign__anchors { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--x-mute); }
+.pdfx-sign__id,
+.pdfx-sign__tsa {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 11px;
+  cursor: pointer;
+  border: 1px solid var(--x-line);
+  border-radius: var(--x-radius-sm);
+  background: var(--el-surface);
+  transition:
+    border-color var(--el-motion-fast),
+    background var(--el-motion-fast);
+}
+.pdfx-sign__id:hover,
+.pdfx-sign__tsa:hover {
+  border-color: var(--x-accent-line);
+}
+.pdfx-sign__id.is-on,
+.pdfx-sign__tsa.is-on {
+  border-color: var(--x-accent);
+  background: var(--x-accent-soft);
+}
+.pdfx-sign__id:focus-within,
+.pdfx-sign__tsa:focus-within {
+  outline: 2px solid var(--x-accent);
+  outline-offset: 1px;
+}
+.pdfx-sign__id input,
+.pdfx-sign__tsa input {
+  accent-color: var(--x-accent);
+}
+.pdfx-sign__id span,
+.pdfx-sign__tsa span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pdfx-sign__id b,
+.pdfx-sign__tsa b {
+  font-weight: 600;
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdfx-sign__id em,
+.pdfx-sign__tsa em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--x-mute);
+}
+.pdfx-sign__anchors {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--x-mute);
+}
 .pdfx-sign__anchors > div {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 84px; padding: 4px;
-  border: 1px solid var(--x-line); border-radius: 4px; background: var(--el-surface-3);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: 84px;
+  padding: 4px;
+  border: 1px solid var(--x-line);
+  border-radius: 4px;
+  background: var(--el-surface-3);
 }
-.pdfx-sign__anchor { height: 26px; border: 1px solid transparent; border-radius: 3px; background: transparent; cursor: pointer; position: relative; }
-.pdfx-sign__anchor i { position: absolute; width: 14px; height: 8px; border-radius: 2px; background: var(--x-line); }
-.pdfx-sign__anchor--top-left i { top: 3px; left: 3px; } .pdfx-sign__anchor--top-right i { top: 3px; right: 3px; }
-.pdfx-sign__anchor--bottom-left i { bottom: 3px; left: 3px; } .pdfx-sign__anchor--bottom-right i { bottom: 3px; right: 3px; }
-.pdfx-sign__anchor.is-on { border-color: var(--x-accent); }
-.pdfx-sign__anchor.is-on i { background: var(--x-accent); }
-.pdfx-sign__anchor:focus-visible { outline: 2px solid var(--x-accent); outline-offset: 1px; }
-.pdfx-sign__more { border-top: 1px solid var(--x-line); padding-top: 10px; }
-.pdfx-sign__more > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--x-mute); margin-bottom: 8px; }
-.pdfx-sign__more[open] > summary { color: var(--x-text); }
-.pdfx-sign__more > * + * { margin-top: 8px; }
-.pdfx-signpad { display: flex; flex-direction: column; gap: 8px; }
+.pdfx-sign__anchor {
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+}
+.pdfx-sign__anchor i {
+  position: absolute;
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--x-line);
+}
+.pdfx-sign__anchor--top-left i {
+  top: 3px;
+  left: 3px;
+}
+.pdfx-sign__anchor--top-right i {
+  top: 3px;
+  right: 3px;
+}
+.pdfx-sign__anchor--bottom-left i {
+  bottom: 3px;
+  left: 3px;
+}
+.pdfx-sign__anchor--bottom-right i {
+  bottom: 3px;
+  right: 3px;
+}
+.pdfx-sign__anchor.is-on {
+  border-color: var(--x-accent);
+}
+.pdfx-sign__anchor.is-on i {
+  background: var(--x-accent);
+}
+.pdfx-sign__anchor:focus-visible {
+  outline: 2px solid var(--x-accent);
+  outline-offset: 1px;
+}
+.pdfx-sign__more {
+  border-top: 1px solid var(--x-line);
+  padding-top: 10px;
+}
+.pdfx-sign__more > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--x-mute);
+  margin-bottom: 8px;
+}
+.pdfx-sign__more[open] > summary {
+  color: var(--x-text);
+}
+.pdfx-sign__more > * + * {
+  margin-top: 8px;
+}
+.pdfx-signpad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

@@ -43,7 +43,8 @@ export const enRasterIo: Record<keyof typeof frRasterIo, string> = {
   "raster.io.export.dpi_custom_label": "Custom resolution (dpi)",
   "raster.io.export.transparent": "Transparent background",
   "raster.io.export.background": "Background colour",
-  "raster.io.export.opaque_note": "The {format} format does not support transparency: transparent areas are filled with the background colour.",
+  "raster.io.export.opaque_note":
+    "The {format} format does not support transparency: transparent areas are filled with the background colour.",
   "raster.io.export.area": "Area to export",
   "raster.io.export.area_document": "Whole document",
   "raster.io.export.area_selection": "Selection",
@@ -56,12 +57,13 @@ export const enRasterIo: Record<keyof typeof frRasterIo, string> = {
   "raster.io.export.meta_none": "No metadata in this image.",
   "raster.io.export.meta_always": "This format never keeps the original photo's metadata: it is always removed.",
   "raster.io.export.meta_keep": "The original photo's metadata will be kept in the JPEG file.",
-  "raster.io.export.meta_keep_gps": "Warning: the GPS location of the shot will be kept in the file. Anyone who receives it will be able to read it.",
+  "raster.io.export.meta_keep_gps":
+    "Warning: the GPS location of the shot will be kept in the file. Anyone who receives it will be able to read it.",
   "raster.io.export.size_invalid": "Enter an output width of at least 1 px.",
   "raster.io.export.go": "Export",
   "raster.io.export.busy": "Exporting…",
   "raster.io.export.job": "Exporting the image…",
-  "raster.io.export.done": "\"{name}\" exported ({w} × {h} px, {size}).",
+  "raster.io.export.done": '"{name}" exported ({w} × {h} px, {size}).',
   "raster.io.export.result_title": "Export complete",
   "raster.io.export.result_removed": "Metadata removed:",
   "raster.io.export.result_kept": "Metadata kept:",
@@ -78,7 +80,8 @@ export const enRasterIo: Record<keyof typeof frRasterIo, string> = {
   "raster.io.size.lock": "Keep proportions",
   "raster.io.size.dpi": "Resolution (dpi)",
   "raster.io.size.resample_note": "Bilinear resampling; when shrinking, area averaging to avoid jagged edges.",
-  "raster.io.size.canvas_note": "The canvas grows (transparent area) or shrinks (the image is cropped) according to the chosen anchor.",
+  "raster.io.size.canvas_note":
+    "The canvas grows (transparent area) or shrinks (the image is cropped) according to the chosen anchor.",
   "raster.io.size.anchor": "Anchor",
   "raster.io.size.anchor_tl": "Top left",
   "raster.io.size.anchor_tc": "Top centre",
@@ -90,7 +93,8 @@ export const enRasterIo: Record<keyof typeof frRasterIo, string> = {
   "raster.io.size.anchor_bc": "Bottom centre",
   "raster.io.size.anchor_br": "Bottom right",
   "raster.io.size.invalid": "Enter a whole width and height of at least 1 px.",
-  "raster.io.size.err_memory": "Not enough document memory for this size (maximum {max} MB of pixels): choose a smaller size or flatten the layers.",
+  "raster.io.size.err_memory":
+    "Not enough document memory for this size (maximum {max} MB of pixels): choose a smaller size or flatten the layers.",
   "raster.io.size.apply": "Apply",
   "raster.io.size.done_image": "Image resized: {w} × {h} px.",
   "raster.io.size.done_canvas": "Canvas resized: {w} × {h} px.",
@@ -114,7 +118,8 @@ export const enRasterIo: Record<keyof typeof frRasterIo, string> = {
 
   // OCR
   "raster.io.ocr.title": "Text recognition (OCR)",
-  "raster.io.ocr.intro": "Text recognition is an action you start yourself. It runs entirely on this computer: the image is not sent to any service.",
+  "raster.io.ocr.intro":
+    "Text recognition is an action you start yourself. It runs entirely on this computer: the image is not sent to any service.",
   "raster.io.ocr.language": "Text language",
   "raster.io.ocr.lang_fra": "French",
   "raster.io.ocr.lang_eng": "English",
@@ -135,6 +140,7 @@ export const enRasterIo: Record<keyof typeof frRasterIo, string> = {
   "raster.io.ocr.clear": "Clear the indexed text",
   "raster.io.ocr.cleared": "Indexed text cleared.",
   "raster.io.ocr.done": "Recognition complete.",
-  "raster.io.ocr.err_model": "The \"{lang}\" language model is not installed with the application: choose another language.",
+  "raster.io.ocr.err_model":
+    'The "{lang}" language model is not installed with the application: choose another language.',
   "raster.io.ocr.err_generic": "Recognition failed: {error}",
 };

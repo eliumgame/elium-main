@@ -12,7 +12,16 @@
 import type { VisualDoc } from "../model/doc";
 import type { ChartNode, Fill, ImageNode, Shadow, Stroke, TableNode, TextNode, VisualNode } from "../model/nodes";
 import catalog from "../../ui/font-catalog.json";
-import { layoutText, defaultMeasure, primaryFamily, sanitizeColor, FALLBACK_FAMILY, type MeasureFn, type PlacedRun, type TextLayout } from "./text-layout";
+import {
+  layoutText,
+  defaultMeasure,
+  primaryFamily,
+  sanitizeColor,
+  FALLBACK_FAMILY,
+  type MeasureFn,
+  type PlacedRun,
+  type TextLayout,
+} from "./text-layout";
 import {
   CELL_PAD_X,
   CELL_PAD_Y,
@@ -70,7 +79,19 @@ export function xmlEscape(s: string): string {
 const n = (v: number) => (Number.isFinite(v) ? String(Math.round(v * 1000) / 1000) : "0");
 
 const CATALOG_FONTS = new Set((catalog as { name: string }[]).map((f) => f.name.toLowerCase()));
-const GENERIC_FAMILIES = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "emoji", "math"]);
+const GENERIC_FAMILIES = new Set([
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+  "system-ui",
+  "ui-serif",
+  "ui-sans-serif",
+  "ui-monospace",
+  "emoji",
+  "math",
+]);
 
 /** La famille est-elle fournie par l'application (catalogue local) ou générique ? */
 export function isKnownFont(family: string): boolean {
@@ -129,9 +150,13 @@ function fillAttr(c: SC, fill: Fill, w: number, h: number): string {
     .join("");
   if (fill.type === "linear") {
     const g = linearGradientPoints(fill.angle, w, h);
-    c.defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(g.x1)}" y1="${n(g.y1)}" x2="${n(g.x2)}" y2="${n(g.y2)}">${stopsXml}</linearGradient>`);
+    c.defs.push(
+      `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(g.x1)}" y1="${n(g.y1)}" x2="${n(g.x2)}" y2="${n(g.y2)}">${stopsXml}</linearGradient>`,
+    );
   } else {
-    c.defs.push(`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(w / 2)}" cy="${n(h / 2)}" r="${n(radialGradientRadius(w, h))}">${stopsXml}</radialGradient>`);
+    c.defs.push(
+      `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(w / 2)}" cy="${n(h / 2)}" r="${n(radialGradientRadius(w, h))}">${stopsXml}</radialGradient>`,
+    );
   }
   return `fill="url(#${id})"`;
 }
@@ -186,7 +211,12 @@ function clipPathFor(c: SC, g: Geometry): string {
 // --- Filtres (ombre portée, flou) ----------------------------------------------------------------
 
 /** Filtre « flou puis ombre » en primitives SVG 1.1 (pas de feDropShadow : mal pris en charge hors navigateurs). */
-function filterXml(c: SC, blur: number, shadow: Shadow | undefined, region: { x: number; y: number; w: number; h: number }): string {
+function filterXml(
+  c: SC,
+  blur: number,
+  shadow: Shadow | undefined,
+  region: { x: number; y: number; w: number; h: number },
+): string {
   const id = uid(c, "f");
   const parts: string[] = [];
   let base = "SourceGraphic";
@@ -237,7 +267,10 @@ function tspan(c: SC, r: PlacedRun): string {
 }
 
 function layoutSvg(c: SC, layout: TextLayout, stroke?: { width: number; color: string }): string {
-  const strokeXml = stroke && stroke.width > 0 ? ` ${colorAttr("stroke", stroke.color)} stroke-width="${n(stroke.width * 2)}" stroke-linejoin="round" paint-order="stroke"` : "";
+  const strokeXml =
+    stroke && stroke.width > 0
+      ? ` ${colorAttr("stroke", stroke.color)} stroke-width="${n(stroke.width * 2)}" stroke-linejoin="round" paint-order="stroke"`
+      : "";
   const out: string[] = [];
   for (const line of layout.lines) {
     const runs = line.runs.filter((r) => r.text);
@@ -248,10 +281,18 @@ function layoutSvg(c: SC, layout: TextLayout, stroke?: { width: number; color: s
 
 function textBody(c: SC, node: TextNode): string {
   const parts: string[] = [];
-  if (node.fill && node.fill.type !== "none") parts.push(`<rect x="0" y="0" width="${n(node.w)}" height="${n(node.h)}" ${fillAttr(c, node.fill, node.w, node.h)}/>`);
+  if (node.fill && node.fill.type !== "none")
+    parts.push(
+      `<rect x="0" y="0" width="${n(node.w)}" height="${n(node.h)}" ${fillAttr(c, node.fill, node.w, node.h)}/>`,
+    );
   const layout = layoutText(node.html, node.style, { w: node.w, h: node.h }, c.measure);
   const o = node.effects?.outline;
-  const stroke = node.style.stroke && node.style.stroke.width > 0 ? node.style.stroke : o && o.width > 0 ? { width: o.width, color: o.color } : undefined;
+  const stroke =
+    node.style.stroke && node.style.stroke.width > 0
+      ? node.style.stroke
+      : o && o.width > 0
+        ? { width: o.width, color: o.color }
+        : undefined;
   let text = layoutSvg(c, layout, stroke);
   const sh = node.style.shadow;
   if (sh && text) {
@@ -277,7 +318,11 @@ function imageBody(c: SC, node: ImageNode): string {
   // Image entière placée de façon à ce que la zone source (sx…) tombe sur la zone destination (dx…).
   const kx = p.dw / p.sw;
   const ky = p.dh / p.sh;
-  const clip = node.mask ? maskGeometry(node.mask, node.w, node.h) : node.fit === "contain" && !node.crop ? null : maskGeometry(undefined, node.w, node.h);
+  const clip = node.mask
+    ? maskGeometry(node.mask, node.w, node.h)
+    : node.fit === "contain" && !node.crop
+      ? null
+      : maskGeometry(undefined, node.w, node.h);
   const clipAttr = clip ? ` clip-path="url(#${clipPathFor(c, clip)})"` : "";
   const data = `data:${mime};base64,${bytesToBase64(bytes)}`;
   return `<image x="${n(p.dx - p.sx * kx)}" y="${n(p.dy - p.sy * ky)}" width="${n(ref.width * kx)}" height="${n(ref.height * ky)}" preserveAspectRatio="none" xlink:href="${data}"${clipAttr}/>`;
@@ -286,13 +331,20 @@ function imageBody(c: SC, node: ImageNode): string {
 function tableBody(c: SC, node: TableNode): string {
   const out: string[] = [];
   for (const cell of tableCells(node)) {
-    if (cell.bg) out.push(`<rect x="${n(cell.x)}" y="${n(cell.y)}" width="${n(cell.w)}" height="${n(cell.h)}" ${colorAttr("fill", cell.bg)}/>`);
-    out.push(`<rect x="${n(cell.x + 0.5)}" y="${n(cell.y + 0.5)}" width="${n(Math.max(0, cell.w - 1))}" height="${n(Math.max(0, cell.h - 1))}" fill="none" ${colorAttr("stroke", TABLE_BORDER)} stroke-width="${n(cell.borderWidth)}"/>`);
+    if (cell.bg)
+      out.push(
+        `<rect x="${n(cell.x)}" y="${n(cell.y)}" width="${n(cell.w)}" height="${n(cell.h)}" ${colorAttr("fill", cell.bg)}/>`,
+      );
+    out.push(
+      `<rect x="${n(cell.x + 0.5)}" y="${n(cell.y + 0.5)}" width="${n(Math.max(0, cell.w - 1))}" height="${n(Math.max(0, cell.h - 1))}" fill="none" ${colorAttr("stroke", TABLE_BORDER)} stroke-width="${n(cell.borderWidth)}"/>`,
+    );
     if (!cell.text) continue;
     const layout = layoutTableCell(cell, node, c.measure);
     const text = layoutSvg(c, layout);
     if (!text) continue;
-    const clip = layout.overflow ? ` clip-path="url(#${clipPathFor(c, { kind: "rect", x: 0, y: 0, w: Math.max(1, cell.w - CELL_PAD_X * 2), h: Math.max(1, cell.h - CELL_PAD_Y * 2), r: 0 })})"` : "";
+    const clip = layout.overflow
+      ? ` clip-path="url(#${clipPathFor(c, { kind: "rect", x: 0, y: 0, w: Math.max(1, cell.w - CELL_PAD_X * 2), h: Math.max(1, cell.h - CELL_PAD_Y * 2), r: 0 })})"`
+      : "";
     out.push(`<g transform="translate(${n(cell.x + CELL_PAD_X)} ${n(cell.y + CELL_PAD_Y)})"${clip}>${text}</g>`);
   }
   return out.join("");
@@ -306,19 +358,28 @@ function chartBody(c: SC, node: ChartNode): string {
   for (const p of d.prims) {
     switch (p.k) {
       case "rect":
-        out.push(`<rect x="${n(p.x)}" y="${n(p.y)}" width="${n(p.w)}" height="${n(p.h)}"${p.rx ? ` rx="${n(p.rx)}"` : ""} ${colorAttr("fill", p.fill)}/>`);
+        out.push(
+          `<rect x="${n(p.x)}" y="${n(p.y)}" width="${n(p.w)}" height="${n(p.h)}"${p.rx ? ` rx="${n(p.rx)}"` : ""} ${colorAttr("fill", p.fill)}/>`,
+        );
         break;
       case "line": {
         const st = chartLineStyle(p);
-        out.push(`<line x1="${n(p.x1)}" y1="${n(p.y1)}" x2="${n(p.x2)}" y2="${n(p.y2)}" ${colorAttr("stroke", st.stroke)} stroke-width="${n(st.width)}"${p.dash ? ` stroke-dasharray="5 3"` : ""}/>`);
+        out.push(
+          `<line x1="${n(p.x1)}" y1="${n(p.y1)}" x2="${n(p.x2)}" y2="${n(p.y2)}" ${colorAttr("stroke", st.stroke)} stroke-width="${n(st.width)}"${p.dash ? ` stroke-dasharray="5 3"` : ""}/>`,
+        );
         break;
       }
       case "poly":
-        out.push(`<polyline fill="none" points="${p.pts.map(([x, y]) => `${n(x)},${n(y)}`).join(" ")}" ${colorAttr("stroke", p.stroke)} stroke-width="${n(p.w)}" stroke-linejoin="round"${p.dash ? ` stroke-dasharray="5 3"` : ""}/>`);
+        out.push(
+          `<polyline fill="none" points="${p.pts.map(([x, y]) => `${n(x)},${n(y)}`).join(" ")}" ${colorAttr("stroke", p.stroke)} stroke-width="${n(p.w)}" stroke-linejoin="round"${p.dash ? ` stroke-dasharray="5 3"` : ""}/>`,
+        );
         break;
       case "path": {
         const dd = transformPathData(p.d, 1, 1);
-        if (dd) out.push(`<path d="${xmlEscape(dd)}" ${colorAttr("fill", p.fill)}${p.opacity !== undefined ? ` opacity="${n(p.opacity)}"` : ""}/>`);
+        if (dd)
+          out.push(
+            `<path d="${xmlEscape(dd)}" ${colorAttr("fill", p.fill)}${p.opacity !== undefined ? ` opacity="${n(p.opacity)}"` : ""}/>`,
+          );
         break;
       }
       case "circle":
@@ -346,15 +407,21 @@ function shapeBody(c: SC, node: VisualNode & { type: "rect" | "ellipse" | "path"
   const out: string[] = [];
   const o = node.effects?.outline;
   if (o && o.width > 0) {
-    out.push(geomSvg(g, `fill="none" ${strokeAttrs({ color: o.color, width: (st?.width ?? 0) + o.width * 2, cap: st?.cap })}`));
+    out.push(
+      geomSvg(g, `fill="none" ${strokeAttrs({ color: o.color, width: (st?.width ?? 0) + o.width * 2, cap: st?.cap })}`),
+    );
   }
   if (g.kind === "line") {
     if (!st) return out.join("");
     const l = lineWithArrows(g, st);
     out.push(geomSvg({ kind: "line", x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2 }, `fill="none" ${strokeAttrs(st)}`));
     for (const head of l.heads) {
-      if (head.kind === "dot") out.push(`<circle cx="${n(head.cx)}" cy="${n(head.cy)}" r="${n(head.r)}" ${colorAttr("fill", st.color)}/>`);
-      else out.push(`<polygon points="${head.pts.map(([x, y]) => `${n(x)},${n(y)}`).join(" ")}" ${colorAttr("fill", st.color)}/>`);
+      if (head.kind === "dot")
+        out.push(`<circle cx="${n(head.cx)}" cy="${n(head.cy)}" r="${n(head.r)}" ${colorAttr("fill", st.color)}/>`);
+      else
+        out.push(
+          `<polygon points="${head.pts.map(([x, y]) => `${n(x)},${n(y)}`).join(" ")}" ${colorAttr("fill", st.color)}/>`,
+        );
     }
     return out.join("");
   }
@@ -389,16 +456,33 @@ function nodeSvg(c: SC, node: VisualNode): string {
   // Contour extérieur des nœuds non vectoriels : trait autour de la silhouette, sous le contenu.
   const o = node.effects?.outline;
   if (o && o.width > 0 && (node.type === "image" || node.type === "table" || node.type === "chart")) {
-    body = geomSvg(maskGeometry(node.mask, node.w, node.h), `fill="none" ${colorAttr("stroke", o.color)} stroke-width="${n(o.width * 2)}" stroke-linejoin="round"`) + body;
+    body =
+      geomSvg(
+        maskGeometry(node.mask, node.w, node.h),
+        `fill="none" ${colorAttr("stroke", o.color)} stroke-width="${n(o.width * 2)}" stroke-linejoin="round"`,
+      ) + body;
   }
   if (!body) return "";
   // Masque sur un nœud autre qu'image (les images portent déjà leur découpe).
-  const maskAttr = node.mask && node.type !== "image" ? ` clip-path="url(#${clipPathFor(c, maskGeometry(node.mask, node.w, node.h))})"` : "";
+  const maskAttr =
+    node.mask && node.type !== "image"
+      ? ` clip-path="url(#${clipPathFor(c, maskGeometry(node.mask, node.w, node.h))})"`
+      : "";
   const blend = node.blendMode !== "normal" ? ` style="mix-blend-mode:${node.blendMode}"` : "";
-  if (blend) c.warnings.add(`Le mode de fusion « ${node.blendMode} » de « ${node.name} » est exprimé en CSS (mix-blend-mode) : certains logiciels de dessin l'ignorent.`);
+  if (blend)
+    c.warnings.add(
+      `Le mode de fusion « ${node.blendMode} » de « ${node.name} » est exprimé en CSS (mix-blend-mode) : certains logiciels de dessin l'ignorent.`,
+    );
   const opacity = node.opacity < 1 ? ` opacity="${n(Math.max(0, node.opacity))}"` : "";
   const label = ` data-name="${xmlEscape(node.name)}"`;
-  const a11y = node.type === "image" ? (node.decorative ? ` aria-hidden="true"` : node.alt ? ` role="img" aria-label="${xmlEscape(node.alt)}"` : "") : "";
+  const a11y =
+    node.type === "image"
+      ? node.decorative
+        ? ` aria-hidden="true"`
+        : node.alt
+          ? ` role="img" aria-label="${xmlEscape(node.alt)}"`
+          : ""
+      : "";
   const fx = node.effects;
   const blur = fx?.blur && fx.blur > 0 ? fx.blur : 0;
   const inner = `<g transform="${nodeTransform(node)}"${maskAttr}>${body}</g>`;
@@ -430,7 +514,10 @@ export function pageToSvg(doc: VisualDoc, pageIndex: number, opts: SvgOptions = 
   const body = page.layers.map((node) => nodeSvg(c, node)).join("");
 
   for (const f of c.fonts) {
-    if (!isKnownFont(f)) c.warnings.add(`La police « ${f} » n'est pas fournie par l'application : elle n'est pas embarquée dans le SVG, le rendu dépendra des polices installées sur l'ordinateur qui l'ouvrira.`);
+    if (!isKnownFont(f))
+      c.warnings.add(
+        `La police « ${f} » n'est pas fournie par l'application : elle n'est pas embarquée dans le SVG, le rendu dépendra des polices installées sur l'ordinateur qui l'ouvrira.`,
+      );
   }
 
   const { artboard } = doc;

@@ -212,7 +212,12 @@ describe("pinceau, gomme, clonage, correcteur", () => {
     const id = s.doc.layers[0]!.id;
     s.gridOf(id).writeRect({ x: 10, y: 10, w: 10, h: 10 }, createPixmap(10, 10, [0, 128, 0, 255]));
     const off = { x: 10 - 60, y: 10 - 60 }; // source (10,10) ↔ destination (60,60)
-    const c = new BrushStroke(s, id, { size: 8, hardness: 1, color: [0, 0, 0] }, { source: cloneSource(s, id, off, false) });
+    const c = new BrushStroke(
+      s,
+      id,
+      { size: 8, hardness: 1, color: [0, 0, 0] },
+      { source: cloneSource(s, id, off, false) },
+    );
     c.begin(65, 65);
     c.end();
     expect(s.gridOf(id).getPixel(65, 65)).toEqual([0, 128, 0, 255]);
@@ -245,7 +250,13 @@ describe("remplissages, formes, géométrie", () => {
     bucketFill(s, id, 5, 5, [255, 0, 0], { tolerance: 0, contiguous: true, opacity: 1 });
     expect(s.gridOf(id).getPixel(5, 5)).toEqual([255, 0, 0, 255]);
     expect(s.gridOf(id).getPixel(50, 5)).toEqual([255, 255, 255, 255]); // de l'autre côté du mur
-    gradientFill(s, id, { type: "linear", from: { x: 0, y: 0 }, to: { x: 64, y: 0 }, color1: [0, 0, 0], color2: [255, 255, 255] });
+    gradientFill(s, id, {
+      type: "linear",
+      from: { x: 0, y: 0 },
+      to: { x: 64, y: 0 },
+      color1: [0, 0, 0],
+      color2: [255, 255, 255],
+    });
     expect(s.gridOf(id).getPixel(1, 10)[0]).toBeLessThan(10);
     expect(s.gridOf(id).getPixel(62, 10)[0]).toBeGreaterThan(245);
     s.setSelection(selectEllipse(64, 64, { x: 16, y: 16, w: 32, h: 32 }));
@@ -264,7 +275,13 @@ describe("remplissages, formes, géométrie", () => {
     expect(s.gridOf(id).getPixel(50, 40)[3]).toBe(0); // intérieur creux
     drawShape(s, id, { kind: "arrow", from: { x: 10, y: 90 }, to: { x: 90, y: 90 }, color: [0, 0, 255], stroke: 3 });
     expect(s.gridOf(id).getPixel(50, 90)[3]).toBeGreaterThan(200);
-    drawShape(s, id, { kind: "highlight", from: { x: 20, y: 70 }, to: { x: 60, y: 80 }, color: [255, 255, 0], stroke: 1 });
+    drawShape(s, id, {
+      kind: "highlight",
+      from: { x: 20, y: 70 },
+      to: { x: 60, y: 80 },
+      color: [255, 255, 0],
+      stroke: 1,
+    });
     const hl = s.gridOf(id).getPixel(40, 75);
     expect(hl[3]).toBeGreaterThan(70);
     expect(hl[3]).toBeLessThan(110);

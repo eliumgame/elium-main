@@ -36,7 +36,14 @@ describe("Retouche dans un .elium chiffré, scellé, corrompu", () => {
     const s = build();
     const { doc, store } = await snapshot(s);
     const file = await visualToEliumFile(doc, "Retouche test", store);
-    const encrypted = { ...file, manifest: { ...file.manifest, profile: "encrypted" as const, protection: { ...file.manifest.protection, encrypted: true, locked: false, metadataEncrypted: true } } };
+    const encrypted = {
+      ...file,
+      manifest: {
+        ...file.manifest,
+        profile: "encrypted" as const,
+        protection: { ...file.manifest.protection, encrypted: true, locked: false, metadataEncrypted: true },
+      },
+    };
     const id = await generateIdentity();
     const bytes = await writeEliumPackage(encrypted, { password: PWD, sealPrivateKeyHex: id.privateKeyHex });
 
@@ -95,9 +102,21 @@ describe("Retouche dans un .elium chiffré, scellé, corrompu", () => {
 describe("cache d'affichage", () => {
   // Environnement Node : pas d'ImageData.
   (globalThis as { ImageData?: unknown }).ImageData ??= class {
-    constructor(public data: Uint8ClampedArray, public width: number, public height: number) {}
+    constructor(
+      public data: Uint8ClampedArray,
+      public width: number,
+      public height: number,
+    ) {}
   };
-  const fakeCanvas = (w: number, h: number) => ({ canvas: { width: w, height: h } as unknown as HTMLCanvasElement, ctx: { putImageData() {}, clearRect() {}, drawImage() {}, createImageData: (a: number, b: number) => ({ data: new Uint8ClampedArray(a * b * 4), width: a, height: b }) } as unknown as CanvasRenderingContext2D });
+  const fakeCanvas = (w: number, h: number) => ({
+    canvas: { width: w, height: h } as unknown as HTMLCanvasElement,
+    ctx: {
+      putImageData() {},
+      clearRect() {},
+      drawImage() {},
+      createImageData: (a: number, b: number) => ({ data: new Uint8ClampedArray(a * b * 4), width: a, height: b }),
+    } as unknown as CanvasRenderingContext2D,
+  });
 
   it("une tuile est calculée une fois, recalculée seulement après modification, et le budget est respecté", () => {
     const s = RasterSession.create({ width: 1100, height: 600, background: WHITE });

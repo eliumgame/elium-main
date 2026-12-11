@@ -141,7 +141,9 @@ const effectiveSize = (s: RunStyle) => (s.script ? s.fontSize * SCRIPT_SCALE : s
 const runFont = (s: RunStyle) => fontShorthand({ ...s, fontSize: effectiveSize(s) });
 
 /** Style d'exécution de base d'une boîte de texte. */
-export function baseRunStyle(style: Pick<TextBoxStyle, "fontFamily" | "fontSize" | "color"> & Partial<TextBoxStyle>): RunStyle {
+export function baseRunStyle(
+  style: Pick<TextBoxStyle, "fontFamily" | "fontSize" | "color"> & Partial<TextBoxStyle>,
+): RunStyle {
   return {
     fontFamily: sanitizeFontFamily(style.fontFamily),
     fontSize: Math.min(2000, Math.max(1, style.fontSize || 16)),
@@ -161,7 +163,8 @@ let sharedCtx: MeasureCtx | null | undefined;
 function getSharedCtx(): MeasureCtx | null {
   if (sharedCtx !== undefined) return sharedCtx;
   try {
-    if (typeof OffscreenCanvas !== "undefined") sharedCtx = new OffscreenCanvas(1, 1).getContext("2d") as MeasureCtx | null;
+    if (typeof OffscreenCanvas !== "undefined")
+      sharedCtx = new OffscreenCanvas(1, 1).getContext("2d") as MeasureCtx | null;
     else if (typeof document !== "undefined") sharedCtx = document.createElement("canvas").getContext("2d");
     else sharedCtx = null;
   } catch {
@@ -211,7 +214,16 @@ export function parseFontSize(v: string, parent: number, root: number): number |
   if (!m) return undefined;
   const n = parseFloat(m[1]!);
   const unit = (m[2] ?? "px").toLowerCase();
-  const px = unit === "pt" ? (n * 4) / 3 : unit === "em" ? n * parent : unit === "rem" ? n * root : unit === "%" ? (n / 100) * parent : n;
+  const px =
+    unit === "pt"
+      ? (n * 4) / 3
+      : unit === "em"
+        ? n * parent
+        : unit === "rem"
+          ? n * root
+          : unit === "%"
+            ? (n / 100) * parent
+            : n;
   return px > 0 ? Math.min(2000, Math.max(1, px)) : undefined;
 }
 
@@ -458,8 +470,16 @@ export function markerText(l: ListInfo): string {
   return l.ordered ? `${l.index}.` : (BULLETS[(l.depth - 1) % BULLETS.length] ?? "•");
 }
 
-function mkRun(t: { text: string; style: RunStyle }, x: number, baseline: number, width: number, ls: number, marker = false): PlacedRun {
-  const shift = t.style.script === "sup" ? -0.35 * t.style.fontSize : t.style.script === "sub" ? 0.15 * t.style.fontSize : 0;
+function mkRun(
+  t: { text: string; style: RunStyle },
+  x: number,
+  baseline: number,
+  width: number,
+  ls: number,
+  marker = false,
+): PlacedRun {
+  const shift =
+    t.style.script === "sup" ? -0.35 * t.style.fontSize : t.style.script === "sub" ? 0.15 * t.style.fontSize : 0;
   return {
     text: t.text,
     x,
@@ -529,13 +549,16 @@ export function layoutParagraphs(
       let extraPerGap = 0;
       if (style.align === "center") startX += (avail - wContent) / 2;
       else if (style.align === "right") startX += avail - wContent;
-      else if (style.align === "justify" && !rl.hardEnd && gaps > 0 && wContent < avail) extraPerGap = (avail - wContent) / gaps;
+      else if (style.align === "justify" && !rl.hardEnd && gaps > 0 && wContent < avail)
+        extraPerGap = (avail - wContent) / gaps;
       const runs: PlacedRun[] = [];
       if (li === 0 && para.list) {
         const mText = markerText(para.list);
         const mw = measureToken(mText, markerStyle, ls, measure);
         const gap = markerStyle.fontSize * 0.35;
-        runs.push(mkRun({ text: mText, style: markerStyle }, Math.max(0, textIndent - gap - mw), baseline, mw, ls, true));
+        runs.push(
+          mkRun({ text: mText, style: markerStyle }, Math.max(0, textIndent - gap - mw), baseline, mw, ls, true),
+        );
       }
       let x = startX;
       for (const t of toks) {
@@ -578,7 +601,10 @@ export function layoutText(
 }
 
 /** Polices (shorthand canevas) distinctes utilisées par un HTML riche — pour les précharger. */
-export function collectTextFonts(html: string, style: TextBoxStyle): { font: string; family: string; sample: string }[] {
+export function collectTextFonts(
+  html: string,
+  style: TextBoxStyle,
+): { font: string; family: string; sample: string }[] {
   const base = baseRunStyle(style);
   const out = new Map<string, { font: string; family: string; sample: string }>();
   const add = (s: RunStyle, text: string) => {

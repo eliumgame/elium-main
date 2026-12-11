@@ -47,7 +47,8 @@ export const frRasterAdjust = {
   "raster.adjust.curves_label": "Éditeur de courbes",
   "raster.adjust.curves_point": "Point {n} sur {total}",
   "raster.adjust.curves_point_value": "entrée {x}, sortie {y}",
-  "raster.adjust.curves_hint": "Cliquez pour ajouter un point, glissez pour le déplacer, double-clic ou Suppr pour le retirer, flèches pour l'ajuster au clavier. Une courbe par calque : ajoutez un autre calque de courbes pour un autre canal.",
+  "raster.adjust.curves_hint":
+    "Cliquez pour ajouter un point, glissez pour le déplacer, double-clic ou Suppr pour le retirer, flèches pour l'ajuster au clavier. Une courbe par calque : ajoutez un autre calque de courbes pour un autre canal.",
   "raster.adjust.preview_hide": "Masquer l'aperçu",
   "raster.adjust.preview_show": "Afficher l'aperçu",
   "raster.adjust.keep": "Garder comme calque de réglage",
@@ -57,7 +58,8 @@ export const frRasterAdjust = {
   "raster.adjust.applied": "Réglage appliqué aux pixels de « {name} ».",
   "raster.adjust.err_locked": "Le calque « {name} » est verrouillé : déverrouillez-le d'abord.",
   "raster.adjust.err_no_target": "Aucun calque d'image sous ce réglage : rien à modifier.",
-  "raster.adjust.err_not_raster": "Sélectionnez un calque d'image : les calques de réglage ne contiennent pas de pixels.",
+  "raster.adjust.err_not_raster":
+    "Sélectionnez un calque d'image : les calques de réglage ne contiennent pas de pixels.",
   "raster.adjust.err_missing_layer": "Le calque n'existe plus.",
 
   // Filtres
@@ -110,7 +112,8 @@ export const frRasterAdjust = {
   "raster.adjust.speck_area": "Taille maximale des taches",
   "raster.adjust.speck_apply": "Supprimer les taches",
   "raster.adjust.sec_perspective": "Perspective",
-  "raster.adjust.perspective_hint": "Placez les quatre coins sur les angles du document ; flèches du clavier pour les déplacer (Maj = grands pas). La correction s'applique à tous les calques et le document prend la taille du résultat.",
+  "raster.adjust.perspective_hint":
+    "Placez les quatre coins sur les angles du document ; flèches du clavier pour les déplacer (Maj = grands pas). La correction s'applique à tous les calques et le document prend la taille du résultat.",
   "raster.adjust.perspective_area": "Aperçu du document et coins de la correction",
   "raster.adjust.corner_tl": "Coin haut gauche",
   "raster.adjust.corner_tr": "Coin haut droit",
@@ -121,7 +124,8 @@ export const frRasterAdjust = {
   "raster.adjust.perspective_invalid": "Quadrilatère invalide : les coins ne doivent pas être alignés.",
   "raster.adjust.perspective_apply": "Corriger la perspective",
   "raster.adjust.sec_redact": "Caviardage irréversible",
-  "raster.adjust.redact_warning": "Les pixels de la zone sont remplacés par du noir sur tous les calques, l'historique est purgé et le document est enregistré aussitôt : ce n'est pas annulable.",
+  "raster.adjust.redact_warning":
+    "Les pixels de la zone sont remplacés par du noir sur tous les calques, l'historique est purgé et le document est enregistré aussitôt : ce n'est pas annulable.",
   "raster.adjust.redact_zone": "Zone à caviarder",
   "raster.adjust.redact_selection": "Sélection courante ({w} × {h} px)",
   "raster.adjust.redact_selection_none": "Sélection courante (aucune sélection)",

@@ -193,7 +193,14 @@ export function newShape(shape: ShapeKind, x: number, y: number, w: number, h: n
   return node;
 }
 
-export function newText(x: number, y: number, w: number, h: number, html = "<p>Votre texte</p>", style?: Partial<TextBoxStyle>): TextNode {
+export function newText(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  html = "<p>Votre texte</p>",
+  style?: Partial<TextBoxStyle>,
+): TextNode {
   return { ...base("Texte", x, y, w, h), type: "text", html: sanitizeRichHtml(html), style: baseTextStyle(style) };
 }
 
@@ -211,7 +218,13 @@ export function newTable(x: number, y: number, rows = 3, cols = 3): TableNode {
   return {
     ...base("Tableau", x, y, cols * 140, rows * 44),
     type: "table",
-    table: { rows, cols, cells: Array.from({ length: rows }, () => Array.from({ length: cols }, () => "")), style: "banded", headerRow: true },
+    table: {
+      rows,
+      cols,
+      cells: Array.from({ length: rows }, () => Array.from({ length: cols }, () => "")),
+      style: "banded",
+      headerRow: true,
+    },
     fontSize: 16,
     color: "#0f172a",
     fontFamily: DEFAULT_FONT,
@@ -249,8 +262,12 @@ function normalizeFill(raw: unknown, fallback: Fill): Fill {
   if (f.type === "none") return { type: "none" };
   if (f.type === "solid") return { type: "solid", color: str(f.color, "#000000", 64) };
   if ((f.type === "linear" || f.type === "radial") && Array.isArray(f.stops) && f.stops.length >= 2) {
-    const stops = f.stops.slice(0, 12).map((s) => ({ offset: num(s?.offset, 0, 0, 1), color: str(s?.color, "#000000", 64) }));
-    return f.type === "linear" ? { type: "linear", angle: num((f as { angle?: number }).angle, 90, -360, 360), stops } : { type: "radial", stops };
+    const stops = f.stops
+      .slice(0, 12)
+      .map((s) => ({ offset: num(s?.offset, 0, 0, 1), color: str(s?.color, "#000000", 64) }));
+    return f.type === "linear"
+      ? { type: "linear", angle: num((f as { angle?: number }).angle, 90, -360, 360), stops }
+      : { type: "radial", stops };
   }
   return fallback;
 }
@@ -280,9 +297,20 @@ function normalizeNode(raw: unknown): VisualNode | null {
     case "group":
       return { ...common, type: "group", ...(n.collapsed ? { collapsed: true } : {}) };
     case "rect":
-      return { ...common, type: "rect", fill: normalizeFill(n.fill, solid("#bfdbfe")), ...(n.stroke ? { stroke: n.stroke as RectNode["stroke"] } : {}), radius: num(n.radius, 0, 0, 1e4) };
+      return {
+        ...common,
+        type: "rect",
+        fill: normalizeFill(n.fill, solid("#bfdbfe")),
+        ...(n.stroke ? { stroke: n.stroke as RectNode["stroke"] } : {}),
+        radius: num(n.radius, 0, 0, 1e4),
+      };
     case "ellipse":
-      return { ...common, type: "ellipse", fill: normalizeFill(n.fill, solid("#bfdbfe")), ...(n.stroke ? { stroke: n.stroke as EllipseNode["stroke"] } : {}) };
+      return {
+        ...common,
+        type: "ellipse",
+        fill: normalizeFill(n.fill, solid("#bfdbfe")),
+        ...(n.stroke ? { stroke: n.stroke as EllipseNode["stroke"] } : {}),
+      };
     case "path":
       return {
         ...common,
@@ -296,7 +324,13 @@ function normalizeNode(raw: unknown): VisualNode | null {
       };
     case "text": {
       const style = { ...baseTextStyle(), ...((n.style as object) ?? {}) } as TextBoxStyle;
-      return { ...common, type: "text", html: sanitizeRichHtml(str(n.html, "", 200_000)), style, ...(n.fill ? { fill: normalizeFill(n.fill, { type: "none" }) } : {}) };
+      return {
+        ...common,
+        type: "text",
+        html: sanitizeRichHtml(str(n.html, "", 200_000)),
+        style,
+        ...(n.fill ? { fill: normalizeFill(n.fill, { type: "none" }) } : {}),
+      };
     }
     case "image": {
       const assetId = str(n.assetId, "", 64);
@@ -311,7 +345,14 @@ function normalizeNode(raw: unknown): VisualNode | null {
       };
     }
     case "table":
-      return { ...common, type: "table", table: n.table as TableNode["table"], fontSize: num(n.fontSize, 16, 4, 400), color: str(n.color, "#0f172a", 64), fontFamily: str(n.fontFamily, DEFAULT_FONT, 200) };
+      return {
+        ...common,
+        type: "table",
+        table: n.table as TableNode["table"],
+        fontSize: num(n.fontSize, 16, 4, 400),
+        color: str(n.color, "#0f172a", 64),
+        fontFamily: str(n.fontFamily, DEFAULT_FONT, 200),
+      };
     case "chart":
       return { ...common, type: "chart", chart: n.chart as ChartNode["chart"] };
   }
@@ -323,7 +364,9 @@ export function validateVisualDoc(raw: unknown): VisualDoc {
   const d = raw as Partial<VisualDoc> | null;
   if (!d || typeof d !== "object") throw new VisualDocError("Visuel illisible : structure inattendue.");
   if (d.version !== VISUAL_DOC_VERSION)
-    throw new VisualDocError(`Version de visuel non prise en charge : ${String((d as { version?: unknown }).version)}.`);
+    throw new VisualDocError(
+      `Version de visuel non prise en charge : ${String((d as { version?: unknown }).version)}.`,
+    );
   const ab = d.artboard as Partial<Artboard> | undefined;
   if (!ab || typeof ab !== "object") throw new VisualDocError("Visuel illisible : artboard manquant.");
   const unit: Unit = ab.unit === "mm" ? "mm" : "px";
@@ -347,12 +390,26 @@ export function validateVisualDoc(raw: unknown): VisualDoc {
       seen.add(node.id);
       layers.push(node);
     }
-    return { id: str(p?.id, newId("p"), 80), name: str(p?.name, `Page ${i + 1}`, 200), layers, ...(typeof p?.background === "string" ? { background: p.background } : {}) };
+    return {
+      id: str(p?.id, newId("p"), 80),
+      name: str(p?.name, `Page ${i + 1}`, 200),
+      layers,
+      ...(typeof p?.background === "string" ? { background: p.background } : {}),
+    };
   });
   const assets: AssetRef[] = (Array.isArray(d.assets) ? d.assets : [])
     .filter((a): a is AssetRef => !!a && typeof a.id === "string" && /^[0-9a-f]{64}$/.test(a.id))
     .slice(0, 1000)
-    .map((a) => ({ id: a.id, name: str(a.name, "image", 200), mime: str(a.mime, "application/octet-stream", 100), size: num(a.size, 0, 0, 1e10), width: num(a.width, 1, 1, 1e5), height: num(a.height, 1, 1, 1e5), kind: "image", ...(a.alt ? { alt: str(a.alt, "", 500) } : {}) }));
+    .map((a) => ({
+      id: a.id,
+      name: str(a.name, "image", 200),
+      mime: str(a.mime, "application/octet-stream", 100),
+      size: num(a.size, 0, 0, 1e10),
+      width: num(a.width, 1, 1, 1e5),
+      height: num(a.height, 1, 1, 1e5),
+      kind: "image",
+      ...(a.alt ? { alt: str(a.alt, "", 500) } : {}),
+    }));
   return {
     version: VISUAL_DOC_VERSION,
     mode: d.mode === "retouch" ? "retouch" : "design",
@@ -373,7 +430,9 @@ export function usedAssetIds(doc: VisualDoc): Set<string> {
   // Mode Retouche : pixels des calques et masques (voir raster/model/doc.ts, lecture défensive).
   const layers = (doc.raster as { layers?: Array<{ assetId?: unknown; maskAssetId?: unknown }> } | undefined)?.layers;
   if (Array.isArray(layers))
-    for (const l of layers) for (const id of [l?.assetId, l?.maskAssetId]) if (typeof id === "string" && /^[0-9a-f]{64}$/.test(id)) ids.add(id);
+    for (const l of layers)
+      for (const id of [l?.assetId, l?.maskAssetId])
+        if (typeof id === "string" && /^[0-9a-f]{64}$/.test(id)) ids.add(id);
   return ids;
 }
 

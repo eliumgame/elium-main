@@ -72,7 +72,13 @@ function machine(secret?: VaultSecret) {
     new FileMirror({
       backend,
       catalog,
-      contents: { drive: io("drive"), sheets: io("sheets"), slides: io("slides"), pdfs: io("pdfs"), visuals: io("visuals") },
+      contents: {
+        drive: io("drive"),
+        sheets: io("sheets"),
+        slides: io("slides"),
+        pdfs: io("pdfs"),
+        visuals: io("visuals"),
+      },
       getSecret: () => ref.current,
       storage: { get: (k) => kv.get(k) ?? null, set: (k, v) => void kv.set(k, v) },
       now: () => new Date(T),
@@ -417,7 +423,13 @@ describe("miroir en fichiers : cloisonnement par compte", () => {
     return new FileMirror({
       backend,
       catalog: m.catalog,
-      contents: { drive: io("drive"), sheets: io("sheets"), slides: io("slides"), pdfs: io("pdfs"), visuals: io("visuals") },
+      contents: {
+        drive: io("drive"),
+        sheets: io("sheets"),
+        slides: io("slides"),
+        pdfs: io("pdfs"),
+        visuals: io("visuals"),
+      },
       getSecret: () => undefined,
       storage: { get: (k) => kv.get(k) ?? null, set: (k, v) => void kv.set(k, v) },
       now: () => new Date(T),

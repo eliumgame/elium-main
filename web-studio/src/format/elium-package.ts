@@ -30,12 +30,7 @@ import { createSeal, verifySeal, type SealVerdict } from "../sign/seal";
 import { sha256Hex, nowIso } from "./canonical";
 import { PROFILES, profileOf } from "./profiles";
 import { emptyJournal } from "./journal";
-import {
-  openSealedResources,
-  parseSealedResources,
-  sealResources,
-  type SealedResources,
-} from "./resources-crypto";
+import { openSealedResources, parseSealedResources, sealResources, type SealedResources } from "./resources-crypto";
 import {
   ELIUM_FORMAT,
   ELIUM_FORMAT_VERSION,
@@ -554,9 +549,8 @@ export async function readEliumPackage(blob: Uint8Array, opts: WriteOptions = {}
   // Ressources chiffrées (elium-res/1) : l'enveloppe fait foi, l'index clair est ignoré (il pourrait
   // avoir été injecté après coup : le sceau ne couvre pas les ressources).
   const sealedRes = envelope?.resources;
-  let resourceIndex: EliumResource[] = !sealedRes && entries[ENTRY.resIndex]
-    ? safeJsonParse(entries[ENTRY.resIndex], "index des ressources")
-    : [];
+  let resourceIndex: EliumResource[] =
+    !sealedRes && entries[ENTRY.resIndex] ? safeJsonParse(entries[ENTRY.resIndex], "index des ressources") : [];
 
   // Ressources content-addressed : l'`id` DOIT valoir sha256(octets). Une
   // ressource dont le hash ne correspond pas a été substituée/corrompue — on ne

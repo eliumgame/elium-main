@@ -56,19 +56,45 @@ export default function RasterHistoryPanel() {
   return (
     <section className="rp-panel" aria-label={t(key("history_title"))}>
       <div className="rp-group" role="toolbar" aria-label={t(key("history_title"))}>
-        <button type="button" className="rp-ib" aria-label={t(key("history_undo"))} title={`${t(key("history_undo"))} (Ctrl+Z)`} disabled={!history.canUndo} onClick={() => history.undo()}>
+        <button
+          type="button"
+          className="rp-ib"
+          aria-label={t(key("history_undo"))}
+          title={`${t(key("history_undo"))} (Ctrl+Z)`}
+          disabled={!history.canUndo}
+          onClick={() => history.undo()}
+        >
           <Undo2 size={15} />
         </button>
-        <button type="button" className="rp-ib" aria-label={t(key("history_redo"))} title={`${t(key("history_redo"))} (Ctrl+Maj+Z)`} disabled={!history.canRedo} onClick={() => history.redo()}>
+        <button
+          type="button"
+          className="rp-ib"
+          aria-label={t(key("history_redo"))}
+          title={`${t(key("history_redo"))} (Ctrl+Maj+Z)`}
+          disabled={!history.canRedo}
+          onClick={() => history.redo()}
+        >
           <Redo2 size={15} />
         </button>
-        <button type="button" className="rp-ib" aria-label={t(key("history_clear"))} title={t(key("history_clear"))} disabled={history.length === 0} onClick={() => setConfirmClear(true)}>
+        <button
+          type="button"
+          className="rp-ib"
+          aria-label={t(key("history_clear"))}
+          title={t(key("history_clear"))}
+          disabled={history.length === 0}
+          onClick={() => setConfirmClear(true)}
+        >
           <Trash2 size={15} />
         </button>
       </div>
 
       {confirmClear && (
-        <div className="rp-confirm" role="alertdialog" aria-label={t(key("history_clear"))} aria-describedby={`${uid}-clear`}>
+        <div
+          className="rp-confirm"
+          role="alertdialog"
+          aria-label={t(key("history_clear"))}
+          aria-describedby={`${uid}-clear`}
+        >
           <p id={`${uid}-clear`}>{t(key("history_clear_confirm"))}</p>
           <div className="rp-confirm__actions">
             <button type="button" className="rp-btn" autoFocus onClick={() => setConfirmClear(false)}>
@@ -108,9 +134,18 @@ export default function RasterHistoryPanel() {
         <label htmlFor={`${uid}-mem`} className="rp-hint">
           {t(key("history_memory"))}
         </label>
-        <meter id={`${uid}-mem`} min={0} max={max} low={max * 0.7} high={max * 0.9} optimum={0} value={Math.min(used, max)} />
+        <meter
+          id={`${uid}-mem`}
+          min={0}
+          max={max}
+          low={max * 0.7}
+          high={max * 0.9}
+          optimum={0}
+          value={Math.min(used, max)}
+        />
         <span className="rp-meter__value">
-          {t(key("history_memory_value"), { used: fmt.bytes(used), max: fmt.bytes(max) })} · {tn("raster.panels.history_steps" as PluralKey, history.length, { n: history.length })}
+          {t(key("history_memory_value"), { used: fmt.bytes(used), max: fmt.bytes(max) })} ·{" "}
+          {tn("raster.panels.history_steps" as PluralKey, history.length, { n: history.length })}
         </span>
       </div>
     </section>

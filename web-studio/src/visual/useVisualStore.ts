@@ -317,7 +317,10 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
     return loaderRef.current!.url(hash, mime);
   }, []);
 
-  const storedAssetHashes = useCallback(async () => (persistId ? assetHashes(persistId) : [...memoryAssets.current.keys()]), [persistId]);
+  const storedAssetHashes = useCallback(
+    async () => (persistId ? assetHashes(persistId) : [...memoryAssets.current.keys()]),
+    [persistId],
+  );
 
   /** Remplace tout le document (gabarit, import) en un seul pas d'historique. */
   const replaceDoc = useCallback((next: VisualDoc) => u.set(next), [u]);

@@ -38,11 +38,12 @@ interface ExifLocation {
 
 function findExif(bytes: Uint8Array): ExifLocation | null {
   if (!(bytes[0] === 0xff && bytes[1] === 0xd8)) return null;
-  for (let at = 2; at + 4 <= bytes.length && bytes[at] === 0xff; ) {
+  for (let at = 2; at + 4 <= bytes.length && bytes[at] === 0xff;) {
     const marker = bytes[at + 1]!;
     if (marker === 0xda || marker === 0xd9) break;
     const len = be16(bytes, at + 2);
-    if (marker === 0xe1 && String.fromCharCode(...bytes.subarray(at + 4, at + 8)) === "Exif") return { segment: bytes.subarray(at, at + 2 + len), tiff: 10 };
+    if (marker === 0xe1 && String.fromCharCode(...bytes.subarray(at + 4, at + 8)) === "Exif")
+      return { segment: bytes.subarray(at, at + 2 + len), tiff: 10 };
     at += 2 + len;
   }
   return null;
@@ -50,11 +51,15 @@ function findExif(bytes: Uint8Array): ExifLocation | null {
 
 function hasXmp(bytes: Uint8Array): boolean {
   if (!(bytes[0] === 0xff && bytes[1] === 0xd8)) return false;
-  for (let at = 2; at + 4 <= bytes.length && bytes[at] === 0xff; ) {
+  for (let at = 2; at + 4 <= bytes.length && bytes[at] === 0xff;) {
     const marker = bytes[at + 1]!;
     if (marker === 0xda || marker === 0xd9) break;
     const len = be16(bytes, at + 2);
-    if (marker === 0xe1 && String.fromCharCode(...bytes.subarray(at + 4, at + 4 + 28)).startsWith("http://ns.adobe.com/xap")) return true;
+    if (
+      marker === 0xe1 &&
+      String.fromCharCode(...bytes.subarray(at + 4, at + 4 + 28)).startsWith("http://ns.adobe.com/xap")
+    )
+      return true;
     at += 2 + len;
   }
   return false;
@@ -70,12 +75,19 @@ export function inspectMetadata(bytes: Uint8Array): MetadataSummary {
   if (t.length < 8) return out;
   const le = t[0] === 0x49;
   const u16 = (i: number) => (le ? t[i]! | (t[i + 1]! << 8) : be16(t, i));
-  const u32 = (i: number) => (le ? (t[i]! | (t[i + 1]! << 8) | (t[i + 2]! << 16) | (t[i + 3]! << 24)) >>> 0 : ((t[i]! << 24) | (t[i + 1]! << 16) | (t[i + 2]! << 8) | t[i + 3]!) >>> 0);
+  const u32 = (i: number) =>
+    le
+      ? (t[i]! | (t[i + 1]! << 8) | (t[i + 2]! << 16) | (t[i + 3]! << 24)) >>> 0
+      : ((t[i]! << 24) | (t[i + 1]! << 16) | (t[i + 2]! << 8) | t[i + 3]!) >>> 0;
   const text = (e: number) => {
     const n = u32(e + 4);
     const off = n <= 4 ? e + 8 : u32(e + 8);
     if (off + n > t.length) return undefined;
-    return String.fromCharCode(...t.subarray(off, off + n)).replace(/\0.*$/s, "").trim() || undefined;
+    return (
+      String.fromCharCode(...t.subarray(off, off + n))
+        .replace(/\0.*$/s, "")
+        .trim() || undefined
+    );
   };
   const walk = (ifd: number, depth: number) => {
     if (ifd + 2 > t.length || depth > 2) return;
@@ -106,7 +118,9 @@ export function exifSegmentUpright(bytes: Uint8Array): Uint8Array | undefined {
   if (t.length >= 8) {
     const le = t[0] === 0x49;
     const u16 = (i: number) => (le ? t[i]! | (t[i + 1]! << 8) : be16(t, i));
-    const ifd = le ? (t[4]! | (t[5]! << 8) | (t[6]! << 16) | (t[7]! << 24)) >>> 0 : ((t[4]! << 24) | (t[5]! << 16) | (t[6]! << 8) | t[7]!) >>> 0;
+    const ifd = le
+      ? (t[4]! | (t[5]! << 8) | (t[6]! << 16) | (t[7]! << 24)) >>> 0
+      : ((t[4]! << 24) | (t[5]! << 16) | (t[6]! << 8) | t[7]!) >>> 0;
     if (ifd + 2 <= t.length) {
       const n = Math.min(u16(ifd), 200);
       for (let i = 0; i < n; i++) {
@@ -114,12 +128,12 @@ export function exifSegmentUpright(bytes: Uint8Array): Uint8Array | undefined {
         if (e + 12 > t.length) break;
         if (u16(e) === 0x0112) {
           if (le) {
-      t[e + 8] = 1;
-      t[e + 9] = 0;
-    }          else {
-      t[e + 8] = 0;
-      t[e + 9] = 1;
-    }
+            t[e + 8] = 1;
+            t[e + 9] = 0;
+          } else {
+            t[e + 8] = 0;
+            t[e + 9] = 1;
+          }
         }
       }
     }

@@ -66,17 +66,20 @@ describe("rotatePixmap", () => {
     const out = rotatePixmap(src, 90, { background: [9, 9, 9, 255], expand: true });
     expect(out.width).toBe(4);
     expect(out.height).toBe(6);
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) expect(getPixel(out, 4 - 1 - y, x)).toEqual(getPixel(src, x, y));
+    for (let y = 0; y < 4; y++)
+      for (let x = 0; x < 6; x++) expect(getPixel(out, 4 - 1 - y, x)).toEqual(getPixel(src, x, y));
   });
 
   it("180° et 270° exacts, 0° et 360° = copie", () => {
     const src = pattern(5, 3);
     const r180 = rotatePixmap(src, 180, { background: WHITE });
-    for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) expect(getPixel(r180, 5 - 1 - x, 3 - 1 - y)).toEqual(getPixel(src, x, y));
+    for (let y = 0; y < 3; y++)
+      for (let x = 0; x < 5; x++) expect(getPixel(r180, 5 - 1 - x, 3 - 1 - y)).toEqual(getPixel(src, x, y));
     const r270 = rotatePixmap(src, 270, { background: WHITE, expand: true });
     expect([r270.width, r270.height]).toEqual([3, 5]);
     // 270° horaire : (x, y) → (y, w−1−x)
-    for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) expect(getPixel(r270, y, 5 - 1 - x)).toEqual(getPixel(src, x, y));
+    for (let y = 0; y < 3; y++)
+      for (let x = 0; x < 5; x++) expect(getPixel(r270, y, 5 - 1 - x)).toEqual(getPixel(src, x, y));
     expect(Array.from(rotatePixmap(src, 0, { background: WHITE }).data)).toEqual(Array.from(src.data));
     expect(Array.from(rotatePixmap(src, 360, { background: WHITE }).data)).toEqual(Array.from(src.data));
     expect(Array.from(rotatePixmap(src, -90, { background: WHITE, expand: true }).data)).toEqual(Array.from(r270.data));
@@ -131,7 +134,11 @@ describe("estimateSkewAngle", () => {
 describe("despeckle", () => {
   it("retire un point isolé de 2 px² mais garde un trait", () => {
     const p = createPixmap(24, 24, WHITE);
-    for (const [x, y] of [[3, 3], [4, 3]]) p.data.set([0, 0, 0, 255], (y * 24 + x) * 4);
+    for (const [x, y] of [
+      [3, 3],
+      [4, 3],
+    ])
+      p.data.set([0, 0, 0, 255], (y * 24 + x) * 4);
     for (let x = 6; x < 18; x++) p.data.set([0, 0, 0, 255], (14 * 24 + x) * 4);
     const out = despeckle(p, { maxArea: 3 });
     expect(getPixel(out, 3, 3)).toEqual(WHITE);
@@ -180,10 +187,21 @@ describe("cleanBackground", () => {
 
   it("blanchit le fond sans effacer le texte", () => {
     const out = cleanBackground(unevenPaper(), { radius: 12, strength: 100 });
-    for (const [x, y] of [[5, 5], [100, 30], [190, 95], [60, 50], [150, 10]]) {
+    for (const [x, y] of [
+      [5, 5],
+      [100, 30],
+      [190, 95],
+      [60, 50],
+      [150, 10],
+    ]) {
       expect(getPixel(out, x!, y!)[0]).toBeGreaterThanOrEqual(240);
     }
-    for (const [x, y] of [[100, 20], [40, 40], [170, 61], [30, 80]]) {
+    for (const [x, y] of [
+      [100, 20],
+      [40, 40],
+      [170, 61],
+      [30, 80],
+    ]) {
       expect(getPixel(out, x!, y!)[0]).toBeLessThan(120);
     }
     expect(getPixel(out, 5, 5)[3]).toBe(255);
@@ -216,13 +234,31 @@ describe("perspectiveWarp", () => {
 
   it("quad = tout le rectangle : redonne l'image", () => {
     const src = noisy(17, 11);
-    const out = perspectiveWarp(src, { quad: [[0, 0], [17, 0], [17, 11], [0, 11]], outWidth: 17, outHeight: 11 });
+    const out = perspectiveWarp(src, {
+      quad: [
+        [0, 0],
+        [17, 0],
+        [17, 11],
+        [0, 11],
+      ],
+      outWidth: 17,
+      outHeight: 11,
+    });
     for (let i = 0; i < src.data.length; i++) expect(Math.abs(out.data[i]! - src.data[i]!)).toBeLessThanOrEqual(1);
   });
 
   it("sous-rectangle : équivaut à un recadrage", () => {
     const src = noisy(20, 14);
-    const out = perspectiveWarp(src, { quad: [[4, 2], [12, 2], [12, 8], [4, 8]], outWidth: 8, outHeight: 6 });
+    const out = perspectiveWarp(src, {
+      quad: [
+        [4, 2],
+        [12, 2],
+        [12, 8],
+        [4, 8],
+      ],
+      outWidth: 8,
+      outHeight: 6,
+    });
     for (let y = 0; y < 6; y++) {
       for (let x = 0; x < 8; x++) {
         const a = getPixel(out, x, y);
@@ -234,13 +270,19 @@ describe("perspectiveWarp", () => {
 
   it("trapèze → rectangle : la zone rouge occupe tout le résultat", () => {
     const src = createPixmap(100, 100, [0, 0, 255, 255]);
-    const quad: [[number, number], [number, number], [number, number], [number, number]] = [[30, 20], [70, 20], [90, 80], [10, 80]];
+    const quad: [[number, number], [number, number], [number, number], [number, number]] = [
+      [30, 20],
+      [70, 20],
+      [90, 80],
+      [10, 80],
+    ];
     // remplissage du trapèze (point dans le polygone par encadrement des bords)
     for (let y = 20; y < 80; y++) {
       const t = (y + 0.5 - 20) / 60;
       const xl = 30 + (10 - 30) * t;
       const xr = 70 + (90 - 70) * t;
-      for (let x = 0; x < 100; x++) if (x + 0.5 >= xl && x + 0.5 <= xr) src.data.set([255, 0, 0, 255], (y * 100 + x) * 4);
+      for (let x = 0; x < 100; x++)
+        if (x + 0.5 >= xl && x + 0.5 <= xr) src.data.set([255, 0, 0, 255], (y * 100 + x) * 4);
     }
     const out = perspectiveWarp(src, { quad, outWidth: 40, outHeight: 30 });
     for (let y = 2; y < 28; y++) for (let x = 2; x < 38; x++) expect(getPixel(out, x, y)[0]).toBeGreaterThan(240);
@@ -249,7 +291,16 @@ describe("perspectiveWarp", () => {
   it("homographie : les coins de sortie correspondent aux coins du quad", () => {
     const src = createPixmap(100, 100, [0, 0, 0, 255]);
     src.data.set([255, 255, 255, 255], (20 * 100 + 30) * 4); // pixel (30, 20)
-    const out = perspectiveWarp(src, { quad: [[30, 20], [70, 20], [90, 80], [10, 80]], outWidth: 41, outHeight: 61 });
+    const out = perspectiveWarp(src, {
+      quad: [
+        [30, 20],
+        [70, 20],
+        [90, 80],
+        [10, 80],
+      ],
+      outWidth: 41,
+      outHeight: 61,
+    });
     // le coin haut-gauche de la sortie échantillonne autour de (30, 20) : plus clair que le reste
     expect(getPixel(out, 0, 0)[0]).toBeGreaterThan(0);
     expect(getPixel(out, 40, 60)[0]).toBe(0);
@@ -257,7 +308,18 @@ describe("perspectiveWarp", () => {
 
   it("quad dégénéré : erreur en français", () => {
     const src = createPixmap(10, 10);
-    expect(() => perspectiveWarp(src, { quad: [[0, 0], [5, 5], [10, 10], [2, 2]], outWidth: 5, outHeight: 5 })).toThrow(/invalide/);
+    expect(() =>
+      perspectiveWarp(src, {
+        quad: [
+          [0, 0],
+          [5, 5],
+          [10, 10],
+          [2, 2],
+        ],
+        outWidth: 5,
+        outHeight: 5,
+      }),
+    ).toThrow(/invalide/);
   });
 });
 
@@ -270,7 +332,22 @@ describe("annulation des opérations documentaires", () => {
     expect(() => rotatePixmap(p, 10, { background: WHITE }, job)).toThrow(JobAborted);
     expect(() => despeckle(p, { maxArea: 2 }, job)).toThrow(JobAborted);
     expect(() => cleanBackground(p, { radius: 8, strength: 100 }, job)).toThrow(JobAborted);
-    expect(() => perspectiveWarp(p, { quad: [[0, 0], [120, 0], [120, 90], [0, 90]], outWidth: 30, outHeight: 20 }, job)).toThrow(JobAborted);
+    expect(() =>
+      perspectiveWarp(
+        p,
+        {
+          quad: [
+            [0, 0],
+            [120, 0],
+            [120, 90],
+            [0, 90],
+          ],
+          outWidth: 30,
+          outHeight: 20,
+        },
+        job,
+      ),
+    ).toThrow(JobAborted);
   });
 
   it("la progression est croissante et finit à 1", () => {

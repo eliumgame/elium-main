@@ -56,7 +56,8 @@ describe("flou gaussien", () => {
       expect(getPixel(out, 32 + k, row)[0]).toBe(getPixel(out, 32 - k, row)[0]);
     }
     // profil décroissant à partir du pic
-    for (let k = 0; k < 10; k++) expect(getPixel(out, 32 + k, row)[0]).toBeGreaterThanOrEqual(getPixel(out, 33 + k, row)[0]);
+    for (let k = 0; k < 10; k++)
+      expect(getPixel(out, 32 + k, row)[0]).toBeGreaterThanOrEqual(getPixel(out, 33 + k, row)[0]);
     // l'alpha reste opaque, les canaux restent égaux
     expect(getPixel(out, 30, row)[3]).toBe(255);
     expect(getPixel(out, 30, row)[0]).toBe(getPixel(out, 30, row)[2]);
@@ -126,7 +127,8 @@ describe("flou directionnel", () => {
     expect(getPixel(out, 26, row)[0]).toBeGreaterThan(0);
     expect(getPixel(out, 34, row)[0]).toBeGreaterThan(0);
     expect(getPixel(out, 20, row)[0]).toBe(0);
-    for (let k = 1; k <= 8; k++) expect(Math.abs(getPixel(out, 30 + k, row)[0] - getPixel(out, 30 - k, row)[0])).toBeLessThanOrEqual(1);
+    for (let k = 1; k <= 8; k++)
+      expect(Math.abs(getPixel(out, 30 + k, row)[0] - getPixel(out, 30 - k, row)[0])).toBeLessThanOrEqual(1);
     expect(Math.abs(sumChannel(out, 0) - sumChannel(m, 0)) / sumChannel(m, 0)).toBeLessThan(0.02);
   });
 
@@ -138,7 +140,9 @@ describe("flou directionnel", () => {
   });
 
   it("annulation", () => {
-    expect(() => directionalBlur(createPixmap(8, 8), { angle: 0, distance: 5 }, { signal: { aborted: true } })).toThrow(JobAborted);
+    expect(() => directionalBlur(createPixmap(8, 8), { angle: 0, distance: 5 }, { signal: { aborted: true } })).toThrow(
+      JobAborted,
+    );
   });
 });
 
@@ -205,7 +209,9 @@ describe("bruit", () => {
       for (let i = 0; i < p.data.length; i += 4) s += (p.data[i]! - mean) ** 2;
       return Math.sqrt(s / 10000);
     };
-    expect(std(addNoise(gray(), { amount: 40, seed: 2 }))).toBeGreaterThan(std(addNoise(gray(), { amount: 10, seed: 2 })));
+    expect(std(addNoise(gray(), { amount: 40, seed: 2 }))).toBeGreaterThan(
+      std(addNoise(gray(), { amount: 10, seed: 2 })),
+    );
     const m = addNoise(gray(), { amount: 40, seed: 2, monochrome: true });
     for (let i = 0; i < m.data.length; i += 4) {
       expect(m.data[i]).toBe(m.data[i + 1]);

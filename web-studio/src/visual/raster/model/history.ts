@@ -87,7 +87,13 @@ export class TileTransaction {
       for (const p of pairs) area = unionRects(area, p.grid.restore(p[which]));
       return area;
     };
-    const entry: HistoryEntry = { label: this.label, at: Date.now(), bytes, undo: () => run("before"), redo: () => run("after") };
+    const entry: HistoryEntry = {
+      label: this.label,
+      at: Date.now(),
+      bytes,
+      undo: () => run("before"),
+      redo: () => run("after"),
+    };
     this.history.push(entry);
     return entry;
   }
@@ -184,7 +190,12 @@ export class RasterHistory {
   }
 
   /** Commande structurelle sans pixels. */
-  pushCommand(label: string, undo: () => Rect | null | undefined, redo: () => Rect | null | undefined, bytes = 0): void {
+  pushCommand(
+    label: string,
+    undo: () => Rect | null | undefined,
+    redo: () => Rect | null | undefined,
+    bytes = 0,
+  ): void {
     this.push({ label, at: Date.now(), bytes, undo, redo });
   }
 

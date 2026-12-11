@@ -7,7 +7,16 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRe
 import { DisplayCache } from "../engine/display";
 import type { Rect } from "../engine/pixmap";
 import type { RasterSession } from "../engine/session";
-import { selectEllipse, selectPolygon, selectRect, selectWand, selectionBounds, selectionOutline, type Selection, type SelectionMode } from "../model/selection";
+import {
+  selectEllipse,
+  selectPolygon,
+  selectRect,
+  selectWand,
+  selectionBounds,
+  selectionOutline,
+  type Selection,
+  type SelectionMode,
+} from "../model/selection";
 import { BrushStroke, cloneSource, samplePixel, spotHeal } from "../tools/brush";
 import { applySelection, bucketFill, drawShape, gradientFill } from "../tools/fill";
 import { cropCanvas } from "../tools/geometry";
@@ -54,7 +63,12 @@ const MIN_ZOOM = 0.02;
 const MAX_ZOOM = 64;
 
 const hex = (c: [number, number, number]) => `rgb(${c[0]},${c[1]},${c[2]})`;
-const norm = (a: Pt, b: Pt): Rect => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
+const norm = (a: Pt, b: Pt): Rect => ({
+  x: Math.min(a.x, b.x),
+  y: Math.min(a.y, b.y),
+  w: Math.abs(a.x - b.x),
+  h: Math.abs(a.y - b.y),
+});
 
 const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function RasterCanvas(props, ref) {
   const { session } = props;
@@ -74,7 +88,18 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
 
   // --- État des gestes ----------------------------------------------------------------------------
   const g = useRef<{
-    kind: "none" | "pan" | "brush" | "marquee" | "lasso" | "move" | "gradient" | "shape" | "crop-new" | "crop-drag" | "eyedrop";
+    kind:
+      | "none"
+      | "pan"
+      | "brush"
+      | "marquee"
+      | "lasso"
+      | "move"
+      | "gradient"
+      | "shape"
+      | "crop-new"
+      | "crop-drag"
+      | "eyedrop";
     start: Pt;
     cur: Pt;
     stroke?: BrushStroke;
@@ -165,7 +190,13 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
         const t = dc.tile(tx, ty);
         if (!t) continue;
         // +0,5 px de recouvrement évite les coutures entre tuiles quand le zoom n'est pas entier.
-        ctx.drawImage(t.canvas, v.x + t.x * v.zoom, v.y + t.y * v.zoom, t.w * v.zoom + (v.zoom % 1 ? 0.5 : 0), t.h * v.zoom + (v.zoom % 1 ? 0.5 : 0));
+        ctx.drawImage(
+          t.canvas,
+          v.x + t.x * v.zoom,
+          v.y + t.y * v.zoom,
+          t.w * v.zoom + (v.zoom % 1 ? 0.5 : 0),
+          t.h * v.zoom + (v.zoom % 1 ? 0.5 : 0),
+        );
       }
     ctx.restore();
     dc.trim();
@@ -248,7 +279,8 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
       const s0 = S({ x: r.x, y: r.y });
       dash(() => {
         ctx.beginPath();
-        if (p.tool === "ellipse") ctx.ellipse(s0.x + (r.w * z) / 2, s0.y + (r.h * z) / 2, (r.w * z) / 2, (r.h * z) / 2, 0, 0, Math.PI * 2);
+        if (p.tool === "ellipse")
+          ctx.ellipse(s0.x + (r.w * z) / 2, s0.y + (r.h * z) / 2, (r.w * z) / 2, (r.h * z) / 2, 0, 0, Math.PI * 2);
         else ctx.rect(s0.x + 0.5, s0.y + 0.5, r.w * z, r.h * z);
         ctx.stroke();
       });
@@ -268,7 +300,10 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
         ctx.stroke();
       });
     }
-    if (gs.kind === "gradient" || (gs.kind === "shape" && (p.options.shape.kind === "line" || p.options.shape.kind === "arrow"))) {
+    if (
+      gs.kind === "gradient" ||
+      (gs.kind === "shape" && (p.options.shape.kind === "line" || p.options.shape.kind === "arrow"))
+    ) {
       dash(() => {
         ctx.beginPath();
         ctx.moveTo(S(gs.start).x, S(gs.start).y);
@@ -280,7 +315,8 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
       const s0 = S({ x: r.x, y: r.y });
       dash(() => {
         ctx.beginPath();
-        if (p.options.shape.kind === "ellipse") ctx.ellipse(s0.x + (r.w * z) / 2, s0.y + (r.h * z) / 2, (r.w * z) / 2, (r.h * z) / 2, 0, 0, Math.PI * 2);
+        if (p.options.shape.kind === "ellipse")
+          ctx.ellipse(s0.x + (r.w * z) / 2, s0.y + (r.h * z) / 2, (r.w * z) / 2, (r.h * z) / 2, 0, 0, Math.PI * 2);
         else ctx.rect(s0.x + 0.5, s0.y + 0.5, r.w * z, r.h * z);
         ctx.stroke();
       });
@@ -334,7 +370,8 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
     }
     if (p.tool === "clone" && cloneSrc.current) {
       let c = cloneSrc.current;
-      if (cloneOffset.current && hv && gs.kind === "brush") c = { x: hv.x + cloneOffset.current.x, y: hv.y + cloneOffset.current.y };
+      if (cloneOffset.current && hv && gs.kind === "brush")
+        c = { x: hv.x + cloneOffset.current.x, y: hv.y + cloneOffset.current.y };
       const s = S(c);
       ctx.strokeStyle = "#ff3b30";
       ctx.lineWidth = 2;
@@ -476,7 +513,16 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
       setCrop({ x: 0, y: 0, w: d.width, h: d.height });
     }
     setTextBox(null);
-    const cls = props.tool === "hand" ? "is-hand" : props.tool === "zoom" ? "is-zoom" : props.tool === "move" ? "is-move" : ["brush", "eraser", "clone", "heal"].includes(props.tool) ? "is-brush" : "is-cross";
+    const cls =
+      props.tool === "hand"
+        ? "is-hand"
+        : props.tool === "zoom"
+          ? "is-zoom"
+          : props.tool === "move"
+            ? "is-move"
+            : ["brush", "eraser", "clone", "heal"].includes(props.tool)
+              ? "is-brush"
+              : "is-cross";
     setCursorClass(cls);
     requestOver();
   }, [props.tool]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -486,28 +532,46 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
   const paintable = (): string | null => {
     const p = P.current;
     const l = p.session.active;
-    if (l.kind !== "raster") return (p.notify("Sélectionnez un calque raster : un calque de réglage n'a pas de pixels."), null);
+    if (l.kind !== "raster")
+      return (p.notify("Sélectionnez un calque raster : un calque de réglage n'a pas de pixels."), null);
     if (l.locked) return (p.notify("Ce calque est verrouillé."), null);
     if (!l.visible) return (p.notify("Ce calque est masqué : affichez-le pour peindre dessus."), null);
-    if (p.editTarget === "mask" && !p.session.masks.has(l.id)) return (p.notify("Ce calque n'a pas de masque : ajoutez-en un depuis le panneau Calques."), null);
+    if (p.editTarget === "mask" && !p.session.masks.has(l.id))
+      return (p.notify("Ce calque n'a pas de masque : ajoutez-en un depuis le panneau Calques."), null);
     return l.id;
   };
 
   const finishPolygon = () => {
     const pts = poly.current;
     poly.current = [];
-    if (pts.length >= 3) applySelection(P.current.session, selectPolygon(P.current.session.doc.width, P.current.session.doc.height, pts), modeOf(false, false), "Lasso polygonal");
+    if (pts.length >= 3)
+      applySelection(
+        P.current.session,
+        selectPolygon(P.current.session.doc.width, P.current.session.doc.height, pts),
+        modeOf(false, false),
+        "Lasso polygonal",
+      );
     requestOver();
   };
 
-  const modeOf = (shift: boolean, alt: boolean): SelectionMode => (shift && alt ? "intersect" : shift ? "add" : alt ? "subtract" : P.current.options.selectionMode);
+  const modeOf = (shift: boolean, alt: boolean): SelectionMode =>
+    shift && alt ? "intersect" : shift ? "add" : alt ? "subtract" : P.current.options.selectionMode;
 
   const brushFor = (layerId: string, alt: boolean): BrushStroke | null => {
     const p = P.current;
     const o = p.options.brush;
     const toMask = p.editTarget === "mask";
     const lum = 0.299 * p.fg[0] + 0.587 * p.fg[1] + 0.114 * p.fg[2];
-    const base = { size: o.size, hardness: o.hardness, opacity: o.opacity, flow: o.flow, spacing: o.spacing, color: p.fg, target: toMask ? ("mask" as const) : ("layer" as const), maskValue: p.tool === "eraser" ? 255 : lum > 127 ? 255 : 0 };
+    const base = {
+      size: o.size,
+      hardness: o.hardness,
+      opacity: o.opacity,
+      flow: o.flow,
+      spacing: o.spacing,
+      color: p.fg,
+      target: toMask ? ("mask" as const) : ("layer" as const),
+      maskValue: p.tool === "eraser" ? 255 : lum > 127 ? 255 : 0,
+    };
     if (p.tool === "clone") {
       if (alt) return null;
       if (!cloneSrc.current) return (p.notify("Alt+clic pour choisir la zone à copier."), null);
@@ -560,7 +624,8 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
     }
     if (tool === "polygon") {
       const pts = poly.current;
-      if (pts.length >= 3 && Math.hypot(d.x - pts[0]!.x, d.y - pts[0]!.y) * view.current.zoom < 8) return finishPolygon();
+      if (pts.length >= 3 && Math.hypot(d.x - pts[0]!.x, d.y - pts[0]!.y) * view.current.zoom < 8)
+        return finishPolygon();
       if (e.detail >= 2) return finishPolygon();
       pts.push(d);
       requestOver();
@@ -571,19 +636,36 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
       const off = l.offset ?? { x: 0, y: 0 };
       let sel: Selection | null = null;
       if (p.options.sampleAll || l.kind !== "raster") {
-        sel = selectWand(p.session.composeAll(), Math.floor(d.x), Math.floor(d.y), p.options.wandTolerance, p.options.wandContiguous);
+        sel = selectWand(
+          p.session.composeAll(),
+          Math.floor(d.x),
+          Math.floor(d.y),
+          p.options.wandTolerance,
+          p.options.wandContiguous,
+        );
       } else {
         const gr = p.session.gridOf(l.id);
         const px = gr.toPixmap();
-        const local = selectWand(px, Math.floor(d.x) - off.x, Math.floor(d.y) - off.y, p.options.wandTolerance, p.options.wandContiguous);
+        const local = selectWand(
+          px,
+          Math.floor(d.x) - off.x,
+          Math.floor(d.y) - off.y,
+          p.options.wandTolerance,
+          p.options.wandContiguous,
+        );
         if (off.x === 0 && off.y === 0) sel = local;
         else {
-          sel = { width: p.session.doc.width, height: p.session.doc.height, mask: new Uint8Array(p.session.doc.width * p.session.doc.height) };
+          sel = {
+            width: p.session.doc.width,
+            height: p.session.doc.height,
+            mask: new Uint8Array(p.session.doc.width * p.session.doc.height),
+          };
           for (let y = 0; y < local.height; y++)
             for (let x = 0; x < local.width; x++) {
               const X = x + off.x;
               const Y = y + off.y;
-              if (X >= 0 && Y >= 0 && X < sel.width && Y < sel.height) sel.mask[Y * sel.width + X] = local.mask[y * local.width + x]!;
+              if (X >= 0 && Y >= 0 && X < sel.width && Y < sel.height)
+                sel.mask[Y * sel.width + X] = local.mask[y * local.width + x]!;
             }
         }
       }
@@ -625,8 +707,14 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
     }
     if (tool === "bucket") {
       const id = paintable();
-      if (!id || p.editTarget === "mask") return id ? p.notify("Le pot de peinture agit sur les pixels du calque.") : undefined;
-      bucketFill(p.session, id, d.x, d.y, p.fg, { tolerance: p.options.bucketTolerance, contiguous: p.options.bucketContiguous, opacity: p.options.bucketOpacity, sampleAll: p.options.sampleAll });
+      if (!id || p.editTarget === "mask")
+        return id ? p.notify("Le pot de peinture agit sur les pixels du calque.") : undefined;
+      bucketFill(p.session, id, d.x, d.y, p.fg, {
+        tolerance: p.options.bucketTolerance,
+        contiguous: p.options.bucketContiguous,
+        opacity: p.options.bucketOpacity,
+        sampleAll: p.options.sampleAll,
+      });
       return;
     }
     if (tool === "heal") {
@@ -650,7 +738,20 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
         if (!cloneSrc.current) return p.notify("Alt+clic pour choisir la zone à copier.");
         if (!cloneOffset.current) cloneOffset.current = { x: cloneSrc.current.x - d.x, y: cloneSrc.current.y - d.y };
         const o = p.options.brush;
-        stroke = new BrushStroke(p.session, id, { size: o.size, hardness: o.hardness, opacity: o.opacity, flow: o.flow, spacing: o.spacing, color: p.fg, mode: "paint" }, { source: cloneSource(p.session, id, cloneOffset.current, p.options.sampleAll) });
+        stroke = new BrushStroke(
+          p.session,
+          id,
+          {
+            size: o.size,
+            hardness: o.hardness,
+            opacity: o.opacity,
+            flow: o.flow,
+            spacing: o.spacing,
+            color: p.fg,
+            mode: "paint",
+          },
+          { source: cloneSource(p.session, id, cloneOffset.current, p.options.sampleAll) },
+        );
       } else stroke = brushFor(id, e.altKey);
       if (!stroke) return;
       gs.kind = "brush";
@@ -680,7 +781,11 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
       return;
     }
     if (gs.kind === "pan" && gs.panFrom) {
-      view.current = { ...view.current, x: gs.panFrom.vx + (e.clientX - gs.panFrom.sx), y: gs.panFrom.vy + (e.clientY - gs.panFrom.sy) };
+      view.current = {
+        ...view.current,
+        x: gs.panFrom.vx + (e.clientX - gs.panFrom.sx),
+        y: gs.panFrom.vy + (e.clientY - gs.panFrom.sy),
+      };
       requestBase();
       return;
     }
@@ -703,7 +808,10 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
       gs.pts.push(d);
     }
     if (gs.kind === "move" && gs.moveId && gs.moveBefore) {
-      p.session.moveLive(gs.moveId, { x: gs.moveBefore.x + (d.x - gs.start.x), y: gs.moveBefore.y + (d.y - gs.start.y) });
+      p.session.moveLive(gs.moveId, {
+        x: gs.moveBefore.x + (d.x - gs.start.x),
+        y: gs.moveBefore.y + (d.y - gs.start.y),
+      });
       return;
     }
     if (gs.kind === "crop-new") {
@@ -713,7 +821,17 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
       return;
     }
     if (gs.kind === "crop-drag" && gs.cropFrom && gs.cropHandle && crop.current) {
-      setCrop(dragCrop(gs.cropFrom, gs.cropHandle, d, gs.start, p.options.cropRatio, p.session.doc.width, p.session.doc.height));
+      setCrop(
+        dragCrop(
+          gs.cropFrom,
+          gs.cropHandle,
+          d,
+          gs.start,
+          p.options.cropRatio,
+          p.session.doc.width,
+          p.session.doc.height,
+        ),
+      );
       return;
     }
     gs.shift = e.shiftKey;
@@ -742,27 +860,58 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
         if (r.w < 1 && r.h < 1) {
           if (p.session.selection) p.session.setSelection(undefined, "Désélectionner");
         } else {
-          const R = { x: Math.round(r.x), y: Math.round(r.y), w: Math.max(1, Math.round(r.w)), h: Math.max(1, Math.round(r.h)) };
-          applySelection(p.session, p.tool === "ellipse" ? selectEllipse(dw, dh, R) : selectRect(dw, dh, R), gs.mode ?? "replace", p.tool === "ellipse" ? "Ellipse de sélection" : "Rectangle de sélection");
+          const R = {
+            x: Math.round(r.x),
+            y: Math.round(r.y),
+            w: Math.max(1, Math.round(r.w)),
+            h: Math.max(1, Math.round(r.h)),
+          };
+          applySelection(
+            p.session,
+            p.tool === "ellipse" ? selectEllipse(dw, dh, R) : selectRect(dw, dh, R),
+            gs.mode ?? "replace",
+            p.tool === "ellipse" ? "Ellipse de sélection" : "Rectangle de sélection",
+          );
         }
         break;
       }
       case "lasso":
-        if (gs.pts.length >= 3) applySelection(p.session, selectPolygon(p.session.doc.width, p.session.doc.height, gs.pts), gs.mode ?? "replace", "Lasso");
+        if (gs.pts.length >= 3)
+          applySelection(
+            p.session,
+            selectPolygon(p.session.doc.width, p.session.doc.height, gs.pts),
+            gs.mode ?? "replace",
+            "Lasso",
+          );
         break;
       case "move":
         if (gs.moveId && gs.moveBefore) p.session.commitMove(gs.moveId, gs.moveBefore);
         break;
       case "gradient": {
         const id = paintable();
-        if (id && p.editTarget === "layer" && Math.hypot(d.x - gs.start.x, d.y - gs.start.y) > 2) gradientFill(p.session, id, { type: p.options.gradientType, from: gs.start, to: d, color1: p.fg, color2: p.bg });
+        if (id && p.editTarget === "layer" && Math.hypot(d.x - gs.start.x, d.y - gs.start.y) > 2)
+          gradientFill(p.session, id, {
+            type: p.options.gradientType,
+            from: gs.start,
+            to: d,
+            color1: p.fg,
+            color2: p.bg,
+          });
         break;
       }
       case "shape": {
         const id = paintable();
         if (id && p.editTarget === "layer" && (Math.abs(d.x - gs.start.x) > 1 || Math.abs(d.y - gs.start.y) > 1)) {
           const s = p.options.shape;
-          drawShape(p.session, id, { kind: s.kind, from: gs.start, to: d, color: p.fg, stroke: s.stroke, fill: s.fill, ...(s.kind === "highlight" ? {} : { opacity: s.opacity }) });
+          drawShape(p.session, id, {
+            kind: s.kind,
+            from: gs.start,
+            to: d,
+            color: p.fg,
+            stroke: s.stroke,
+            fill: s.fill,
+            ...(s.kind === "highlight" ? {} : { opacity: s.opacity }),
+          });
         }
         break;
       }
@@ -779,7 +928,11 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
     if (e.ctrlKey || e.metaKey || P.current.tool === "zoom") {
       setZoomAt(view.current.zoom * Math.exp(-e.deltaY * 0.0015), { x: e.clientX - r.left, y: e.clientY - r.top });
     } else {
-      view.current = { ...view.current, x: view.current.x - (e.shiftKey ? e.deltaY : e.deltaX), y: view.current.y - (e.shiftKey ? 0 : e.deltaY) };
+      view.current = {
+        ...view.current,
+        x: view.current.x - (e.shiftKey ? e.deltaY : e.deltaX),
+        y: view.current.y - (e.shiftKey ? 0 : e.deltaY),
+      };
       requestBase();
     }
   };
@@ -792,10 +945,16 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
     }
     if (e.key === "Enter") {
       if (P.current.tool === "polygon") finishPolygon();
-      else if (P.current.tool === "crop" && crop.current) (ref as React.RefObject<RasterCanvasHandle>).current?.applyCrop();
+      else if (P.current.tool === "crop" && crop.current)
+        (ref as React.RefObject<RasterCanvasHandle>).current?.applyCrop();
     }
     if (e.key === "Escape") {
-      if (crop.current) setCrop(P.current.tool === "crop" ? { x: 0, y: 0, w: P.current.session.doc.width, h: P.current.session.doc.height } : null);
+      if (crop.current)
+        setCrop(
+          P.current.tool === "crop"
+            ? { x: 0, y: 0, w: P.current.session.doc.width, h: P.current.session.doc.height }
+            : null,
+        );
       cancelGesture();
     }
     if (e.key === "Backspace" && poly.current.length) {
@@ -848,7 +1007,13 @@ const RasterCanvas = forwardRef<RasterCanvasHandle, RasterCanvasProps>(function 
           className="rv-text-input"
           autoFocus
           aria-label="Texte à insérer"
-          style={{ left: textBox.sx, top: textBox.sy, fontSize: Math.max(10, props.options.text.size * view.current.zoom), color: hex(props.fg), fontFamily: props.options.text.family }}
+          style={{
+            left: textBox.sx,
+            top: textBox.sy,
+            fontSize: Math.max(10, props.options.text.size * view.current.zoom),
+            color: hex(props.fg),
+            fontFamily: props.options.text.family,
+          }}
           rows={1}
           onPointerDown={(e) => e.stopPropagation()}
           onKeyDown={(e) => {
@@ -886,7 +1051,12 @@ function ratioRect(a: Pt, b: Pt, ratio: number): Rect {
 function clampRect(r: Rect, W: number, H: number): Rect {
   const x = Math.max(0, Math.min(W, r.x));
   const y = Math.max(0, Math.min(H, r.y));
-  return { x, y, w: Math.max(1, Math.min(W - x, r.w + Math.min(0, r.x))), h: Math.max(1, Math.min(H - y, r.h + Math.min(0, r.y))) };
+  return {
+    x,
+    y,
+    w: Math.max(1, Math.min(W - x, r.w + Math.min(0, r.x))),
+    h: Math.max(1, Math.min(H - y, r.h + Math.min(0, r.y))),
+  };
 }
 
 function cropHandles(x: number, y: number, w: number, h: number): Array<Pt & { id: string }> {
@@ -902,7 +1072,16 @@ function cropHandles(x: number, y: number, w: number, h: number): Array<Pt & { i
   ];
 }
 
-const cropCursor = (h: string) => (h === "move" ? "move" : h === "n" || h === "s" ? "ns-resize" : h === "e" || h === "w" ? "ew-resize" : h === "nw" || h === "se" ? "nwse-resize" : "nesw-resize");
+const cropCursor = (h: string) =>
+  h === "move"
+    ? "move"
+    : h === "n" || h === "s"
+      ? "ns-resize"
+      : h === "e" || h === "w"
+        ? "ew-resize"
+        : h === "nw" || h === "se"
+          ? "nwse-resize"
+          : "nesw-resize";
 
 function dragCrop(from: Rect, handle: string, d: Pt, start: Pt, ratio: number, W: number, H: number): Rect {
   if (handle === "move") {
@@ -935,7 +1114,8 @@ function hitCrop(c: Rect, e: React.PointerEvent, view: View): string | null {
   const sx = e.clientX - host.left;
   const sy = e.clientY - host.top;
   const a = { x: c.x * view.zoom + view.x, y: c.y * view.zoom + view.y };
-  for (const hd of cropHandles(a.x, a.y, c.w * view.zoom, c.h * view.zoom)) if (Math.abs(sx - hd.x) <= 7 && Math.abs(sy - hd.y) <= 7) return hd.id;
+  for (const hd of cropHandles(a.x, a.y, c.w * view.zoom, c.h * view.zoom))
+    if (Math.abs(sx - hd.x) <= 7 && Math.abs(sy - hd.y) <= 7) return hd.id;
   if (sx >= a.x && sx <= a.x + c.w * view.zoom && sy >= a.y && sy <= a.y + c.h * view.zoom) return "move";
   return null;
 }

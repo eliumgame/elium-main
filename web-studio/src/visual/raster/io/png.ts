@@ -46,7 +46,12 @@ export interface PngEncodeOptions {
 }
 
 /** Encode des lignes RGBA en PNG. Filtre « Sub » par ligne ; rend la main à l'interface tous les ~4 Mo. */
-export async function encodePngRows(width: number, height: number, row: RowSource, opts: PngEncodeOptions = {}): Promise<Uint8Array> {
+export async function encodePngRows(
+  width: number,
+  height: number,
+  row: RowSource,
+  opts: PngEncodeOptions = {},
+): Promise<Uint8Array> {
   const stride = width * 4;
   const raw = new Uint8Array((stride + 1) * height);
   let sinceYield = 0;
@@ -63,7 +68,9 @@ export async function encodePngRows(width: number, height: number, row: RowSourc
     }
   }
   const idat = await new Promise<Uint8Array>((res, rej) =>
-    zlib(raw, { level: (opts.level ?? 3) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 }, (err, data) => (err ? rej(err) : res(data))),
+    zlib(raw, { level: (opts.level ?? 3) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 }, (err, data) =>
+      err ? rej(err) : res(data),
+    ),
   );
   const ihdr = new Uint8Array(13);
   ihdr.set(u32(width), 0);
@@ -134,12 +141,13 @@ export async function decodePng(b: Uint8Array, maxPixels = 120_000_000): Promise
   let plte: Uint8Array | null = null;
   let trns: Uint8Array | null = null;
   const idat: Uint8Array[] = [];
-  for (let at = 8; at + 12 <= b.length; ) {
+  for (let at = 8; at + 12 <= b.length;) {
     const len = dv.getUint32(at);
     const type = String.fromCharCode(b[at + 4]!, b[at + 5]!, b[at + 6]!, b[at + 7]!);
     const data = b.subarray(at + 8, at + 8 + len);
     if (at + 12 + len > b.length) throw new PngError("PNG tronqué.");
-    if (crc32(b.subarray(at + 4, at + 8), data) !== dv.getUint32(at + 8 + len)) throw new PngError("PNG corrompu (somme de contrôle invalide).");
+    if (crc32(b.subarray(at + 4, at + 8), data) !== dv.getUint32(at + 8 + len))
+      throw new PngError("PNG corrompu (somme de contrôle invalide).");
     if (type === "IHDR") {
       width = dv.getUint32(at + 8);
       height = dv.getUint32(at + 12);
@@ -166,7 +174,9 @@ export async function decodePng(b: Uint8Array, maxPixels = 120_000_000): Promise
     joined.set(p, o);
     o += p.length;
   }
-  const raw = await new Promise<Uint8Array>((res, rej) => unzlib(joined, (err, d) => (err ? rej(new PngError("Données PNG corrompues.")) : res(d))));
+  const raw = await new Promise<Uint8Array>((res, rej) =>
+    unzlib(joined, (err, d) => (err ? rej(new PngError("Données PNG corrompues.")) : res(d))),
+  );
   if (raw.length < (stride + 1) * height) throw new PngError("PNG tronqué.");
   // Défiltrage en place.
   const prior = new Uint8Array(stride);
@@ -181,7 +191,18 @@ export async function decodePng(b: Uint8Array, maxPixels = 120_000_000): Promise
       const up = prior[i]!;
       const c = i >= bpp ? prior[i - bpp]! : 0;
       const v = line[i]!;
-      cur[i] = f === 0 ? v : f === 1 ? (v + a) & 255 : f === 2 ? (v + up) & 255 : f === 3 ? (v + ((a + up) >> 1)) & 255 : f === 4 ? (v + paeth(a, up, c)) & 255 : v;
+      cur[i] =
+        f === 0
+          ? v
+          : f === 1
+            ? (v + a) & 255
+            : f === 2
+              ? (v + up) & 255
+              : f === 3
+                ? (v + ((a + up) >> 1)) & 255
+                : f === 4
+                  ? (v + paeth(a, up, c)) & 255
+                  : v;
       if (f > 4) throw new PngError("Filtre PNG inconnu.");
     }
     for (let x = 0; x < width; x++) {
@@ -191,8 +212,7 @@ export async function decodePng(b: Uint8Array, maxPixels = 120_000_000): Promise
         out.data[p + 1] = sample(x, 1);
         out.data[p + 2] = sample(x, 2);
         out.data[p + 3] = sample(x, 3);
-      }
-      else if (ctype === 2) {
+      } else if (ctype === 2) {
         out.data[p] = sample(x, 0);
         out.data[p + 1] = sample(x, 1);
         out.data[p + 2] = sample(x, 2);

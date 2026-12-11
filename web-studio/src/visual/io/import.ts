@@ -22,14 +22,26 @@ export const IMPORT_QUALITY = 0.9;
 export class ImageImportError extends Error {}
 
 /** Valeur de l'attribut `accept` d'un `<input type="file">` pour les images importables. */
-export const acceptedImageTypes = [...IMAGE_MIMES, ".png", ".jpg", ".jpeg", ".webp", ".svg", ".avif", ".tif", ".tiff"].join(",");
+export const acceptedImageTypes = [
+  ...IMAGE_MIMES,
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".svg",
+  ".avif",
+  ".tif",
+  ".tiff",
+].join(",");
 
 // --- Lecture binaire -----------------------------------------------------------------------------
 
 const be16 = (b: Uint8Array, at: number) => (b[at]! << 8) | b[at + 1]!;
-const be32 = (b: Uint8Array, at: number) => ((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0;
+const be32 = (b: Uint8Array, at: number) =>
+  ((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0;
 const le16 = (b: Uint8Array, at: number) => b[at]! | (b[at + 1]! << 8);
-const le32 = (b: Uint8Array, at: number) => (b[at]! | (b[at + 1]! << 8) | (b[at + 2]! << 16) | (b[at + 3]! << 24)) >>> 0;
+const le32 = (b: Uint8Array, at: number) =>
+  (b[at]! | (b[at + 1]! << 8) | (b[at + 2]! << 16) | (b[at + 3]! << 24)) >>> 0;
 const ascii = (b: Uint8Array, at: number, n: number) => String.fromCharCode(...b.subarray(at, at + n));
 
 function concat(parts: Uint8Array[]): Uint8Array {
@@ -44,12 +56,22 @@ function concat(parts: Uint8Array[]): Uint8Array {
 
 // --- Détection du type ---------------------------------------------------------------------------
 
-const SVG_HEAD_RE = /^﻿?\s*(?:<\?xml[\s\S]*?\?>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE[\s\S]*?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg[\s>]/i;
+const SVG_HEAD_RE =
+  /^﻿?\s*(?:<\?xml[\s\S]*?\?>\s*)?(?:<!--[\s\S]*?-->\s*)*(?:<!DOCTYPE[\s\S]*?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg[\s>]/i;
 
 /** Type MIME réel d'après les octets magiques ; null si ce n'est pas un format accepté (GIF, exécutable…). */
 export function sniffImageType(bytes: Uint8Array): string | null {
   if (bytes.length < 4) return null;
-  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a)
+  if (
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  )
     return "image/png";
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
   if (bytes.length >= 12 && ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 4) === "WEBP") return "image/webp";
@@ -112,7 +134,12 @@ function svgSize(bytes: Uint8Array): ImageSize | null {
     return m ? (m[1] ?? m[2] ?? "") : null;
   };
   const vbRaw = get("viewBox");
-  const vb = vbRaw ? vbRaw.trim().split(/[\s,]+/).map(Number) : [];
+  const vb = vbRaw
+    ? vbRaw
+        .trim()
+        .split(/[\s,]+/)
+        .map(Number)
+    : [];
   const hasVb = vb.length === 4 && vb.every(Number.isFinite) && vb[2]! > 0 && vb[3]! > 0;
   let w = svgLength(get("width"));
   let h = svgLength(get("height"));
@@ -309,7 +336,11 @@ export interface TranscodeResult {
 export type TranscodeFn = (req: TranscodeRequest) => Promise<TranscodeResult>;
 
 /** Matrice de dessin canevas (a, b, c, d, e, f) qui redresse une image `sw × sh` selon l'orientation EXIF. */
-export function orientationTransform(o: number, sw: number, sh: number): [number, number, number, number, number, number] {
+export function orientationTransform(
+  o: number,
+  sw: number,
+  sh: number,
+): [number, number, number, number, number, number] {
   switch (o) {
     case 2:
       return [-1, 0, 0, 1, sw, 0];
@@ -357,12 +388,17 @@ export const defaultTranscode: TranscodeFn = async (req) => {
     sh = page.height;
     orientation = 1;
   } else {
-    if (typeof createImageBitmap === "undefined") throw new ImageImportError("Ce navigateur ne sait pas décoder les images.");
+    if (typeof createImageBitmap === "undefined")
+      throw new ImageImportError("Ce navigateur ne sait pas décoder les images.");
     try {
-      bitmap = await createImageBitmap(new Blob([req.bytes as unknown as BlobPart], { type: req.mime }), { imageOrientation: "none" });
+      bitmap = await createImageBitmap(new Blob([req.bytes as unknown as BlobPart], { type: req.mime }), {
+        imageOrientation: "none",
+      });
     } catch {
       throw new ImageImportError(
-        req.mime === "image/avif" ? "AVIF non pris en charge par ce navigateur." : "Image illisible ou corrompue : impossible de la décoder.",
+        req.mime === "image/avif"
+          ? "AVIF non pris en charge par ce navigateur."
+          : "Image illisible ou corrompue : impossible de la décoder.",
       );
     }
     source = bitmap;
@@ -482,7 +518,9 @@ export async function importImageFile(
   const warnings: string[] = [];
   if (src.length === 0) throw new ImageImportError("Le fichier est vide.");
   if (src.length > limits.maxProjectBytes)
-    throw new ImageImportError(`Ce fichier dépasse ${Math.round(limits.maxProjectBytes / 1048576)} Mio : il est trop lourd pour être importé.`);
+    throw new ImageImportError(
+      `Ce fichier dépasse ${Math.round(limits.maxProjectBytes / 1048576)} Mio : il est trop lourd pour être importé.`,
+    );
 
   const real = sniffImageType(src);
   if (!real) {
@@ -493,9 +531,12 @@ export async function importImageFile(
         : `« ${cleanName(input.name)} » n'est pas une image reconnue. Formats acceptés : PNG, JPEG, WebP, SVG, AVIF, TIFF.`,
     );
   }
-  const declared = (input.type && IMAGE_MIMES.includes(input.type) ? input.type : undefined) ?? mimeFromName(input.name);
+  const declared =
+    (input.type && IMAGE_MIMES.includes(input.type) ? input.type : undefined) ?? mimeFromName(input.name);
   if (declared && declared !== real)
-    warnings.push(`Le fichier se présente comme ${MIME_LABEL[declared] ?? declared} mais son contenu est du ${MIME_LABEL[real]} : il a été importé comme tel.`);
+    warnings.push(
+      `Le fichier se présente comme ${MIME_LABEL[declared] ?? declared} mais son contenu est du ${MIME_LABEL[real]} : il a été importé comme tel.`,
+    );
 
   let name = cleanName(input.name);
   let stored: Uint8Array;
@@ -511,7 +552,10 @@ export async function importImageFile(
     } catch (e) {
       throw new ImageImportError(e instanceof Error ? e.message : "SVG invalide.");
     }
-    if (/<script|<foreignObject|\son[a-z]+\s*=|javascript:/i.test(text) && !/<script|<foreignObject|\son[a-z]+\s*=|javascript:/i.test(clean))
+    if (
+      /<script|<foreignObject|\son[a-z]+\s*=|javascript:/i.test(text) &&
+      !/<script|<foreignObject|\son[a-z]+\s*=|javascript:/i.test(clean)
+    )
       warnings.push("Des éléments actifs (scripts, gestionnaires d'événements) ont été retirés du SVG.");
     stored = new TextEncoder().encode(clean);
     let size = readImageSize(stored);
@@ -519,21 +563,30 @@ export async function importImageFile(
       size = { width: 300, height: 150 };
       warnings.push("Dimensions du SVG non précisées : 300 × 150 par défaut.");
     }
-    assertAssetAllowed(existing, { id: "", size: 0, ...size }, { ...limits, maxAssets: Infinity, maxProjectBytes: Infinity });
+    assertAssetAllowed(
+      existing,
+      { id: "", size: 0, ...size },
+      { ...limits, maxAssets: Infinity, maxProjectBytes: Infinity },
+    );
     width = size.width;
     height = size.height;
   } else {
     const size = readImageSize(src);
     if (!size) throw new ImageImportError("Image illisible : impossible de lire ses dimensions (fichier corrompu ?).");
     // Mégapixels vérifiés sur l'en-tête, avant tout décodage en pleine résolution.
-    assertAssetAllowed(existing, { id: "", size: 0, ...size }, { ...limits, maxAssets: Infinity, maxProjectBytes: Infinity });
+    assertAssetAllowed(
+      existing,
+      { id: "", size: 0, ...size },
+      { ...limits, maxAssets: Infinity, maxProjectBytes: Infinity },
+    );
 
     const orientation = real === "image/jpeg" ? exifOrientation(src) : 1;
     const swap = orientationSwaps(orientation);
     const upW = swap ? size.height : size.width;
     const upH = swap ? size.width : size.height;
     const tooBig = Math.max(upW, upH) > MAX_IMPORT_SIDE;
-    const transform = real === "image/avif" || real === "image/tiff" || tooBig || (real === "image/jpeg" && orientation !== 1);
+    const transform =
+      real === "image/avif" || real === "image/tiff" || tooBig || (real === "image/jpeg" && orientation !== 1);
 
     if (!transform) {
       stored = stripMetadata(real, src);
@@ -542,7 +595,15 @@ export async function importImageFile(
     } else {
       const target = tooBig ? thumbSizeFor(upW, upH, MAX_IMPORT_SIDE) : undefined;
       const outMime: TranscodeRequest["outMime"] =
-        real === "image/png" ? "image/png" : real === "image/tiff" ? (tooBig ? "image/jpeg" : "image/png") : real === "image/jpeg" ? "image/jpeg" : "image/webp";
+        real === "image/png"
+          ? "image/png"
+          : real === "image/tiff"
+            ? tooBig
+              ? "image/jpeg"
+              : "image/png"
+            : real === "image/jpeg"
+              ? "image/jpeg"
+              : "image/webp";
       const res = await decode({
         bytes: src,
         mime: real,
@@ -552,7 +613,8 @@ export async function importImageFile(
         quality: IMPORT_QUALITY,
         pngIfAlpha: real === "image/avif" || real === "image/tiff",
       });
-      if (!(res.width > 0) || !(res.height > 0) || res.bytes.length === 0) throw new ImageImportError("Le décodage de l'image a échoué.");
+      if (!(res.width > 0) || !(res.height > 0) || res.bytes.length === 0)
+        throw new ImageImportError("Le décodage de l'image a échoué.");
       stored = res.bytes;
       mime = res.mime;
       width = res.width;

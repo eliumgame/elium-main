@@ -3,12 +3,36 @@
  * réordonnancement par glisser-déposer ou Alt+↑/↓, actions de pile. Dernier calque du modèle = premier plan,
  * affiché en haut de la liste.
  */
-import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, ChevronDown, ChevronRight, Copy, Eye, EyeOff, Group, Lock, Unlock, Trash2, Ungroup } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowDownToLine,
+  ArrowUp,
+  ArrowUpToLine,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  Eye,
+  EyeOff,
+  Group,
+  Lock,
+  Unlock,
+  Trash2,
+  Ungroup,
+} from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useI18n } from "../../i18n";
 import type { VisualDoc, VisualPage } from "../model/doc";
 import type { VisualNode } from "../model/nodes";
-import { duplicateNodes, groupNodes, moveLayerTo, patchNodes, removeNodes, reorderNodes, ungroupNodes, type ZMove } from "../model/ops";
+import {
+  duplicateNodes,
+  groupNodes,
+  moveLayerTo,
+  patchNodes,
+  removeNodes,
+  reorderNodes,
+  ungroupNodes,
+  type ZMove,
+} from "../model/ops";
 import { IconButton } from "./fields";
 
 interface Row {
@@ -32,7 +56,8 @@ export function layerRows(layers: VisualNode[]): Row[] {
       const g = groups.get(n.groupId)!;
       const members = layers.filter((m) => m.groupId === g.id);
       out.push({ node: g, depth: 0, members: members.map((m) => m.id) });
-      if (!(g.type === "group" && g.collapsed)) for (let j = members.length - 1; j >= 0; j--) out.push({ node: members[j]!, depth: 1 });
+      if (!(g.type === "group" && g.collapsed))
+        for (let j = members.length - 1; j >= 0; j--) out.push({ node: members[j]!, depth: 1 });
       continue;
     }
     out.push({ node: n, depth: 0 });
@@ -95,7 +120,9 @@ export default function LayersPanel({
 
   const drop = (target: Row) => {
     if (!dragId || dragId === target.node.id) return;
-    const idx = page.layers.findIndex((n) => n.id === (target.members ? target.members[target.members.length - 1]! : target.node.id));
+    const idx = page.layers.findIndex(
+      (n) => n.id === (target.members ? target.members[target.members.length - 1]! : target.node.id),
+    );
     if (idx >= 0) applyDoc((d) => moveLayerTo(d, page.id, dragId, idx));
   };
 
@@ -114,28 +141,56 @@ export default function LayersPanel({
         <IconButton label={t("visual.layers.back")} disabled={!real.length} onClick={() => z("back")}>
           <ArrowDownToLine size={15} />
         </IconButton>
-        <IconButton label={t("visual.layers.group")} shortcut="Ctrl+G" disabled={real.length < 2} onClick={() => applyDoc((d) => groupNodes(d, page.id, real).doc)}>
+        <IconButton
+          label={t("visual.layers.group")}
+          shortcut="Ctrl+G"
+          disabled={real.length < 2}
+          onClick={() => applyDoc((d) => groupNodes(d, page.id, real).doc)}
+        >
           <Group size={15} />
         </IconButton>
         <IconButton
           label={t("visual.layers.ungroup")}
           shortcut="Ctrl+Shift+G"
           disabled={!hasGroup}
-          onClick={() => applyDoc((d) => ungroupNodes(d, page.id, [...new Set(real.map((id) => page.layers.find((n) => n.id === id)?.groupId).filter((g): g is string => !!g))]))}
+          onClick={() =>
+            applyDoc((d) =>
+              ungroupNodes(d, page.id, [
+                ...new Set(
+                  real.map((id) => page.layers.find((n) => n.id === id)?.groupId).filter((g): g is string => !!g),
+                ),
+              ]),
+            )
+          }
         >
           <Ungroup size={15} />
         </IconButton>
-        <IconButton label={t("visual.layers.duplicate")} shortcut="Ctrl+D" disabled={!real.length} onClick={() => applyDoc((d) => duplicateNodes(d, page.id, real).doc)}>
+        <IconButton
+          label={t("visual.layers.duplicate")}
+          shortcut="Ctrl+D"
+          disabled={!real.length}
+          onClick={() => applyDoc((d) => duplicateNodes(d, page.id, real).doc)}
+        >
           <Copy size={15} />
         </IconButton>
-        <IconButton label={t("visual.layers.delete")} shortcut="Suppr" disabled={!real.length} onClick={() => (applyDoc((d) => removeNodes(d, page.id, real)), onSelect([]))}>
+        <IconButton
+          label={t("visual.layers.delete")}
+          shortcut="Suppr"
+          disabled={!real.length}
+          onClick={() => (applyDoc((d) => removeNodes(d, page.id, real)), onSelect([]))}
+        >
           <Trash2 size={15} />
         </IconButton>
       </div>
       {rows.length === 0 ? (
         <p className="vs-hint">{t("visual.layers.empty")}</p>
       ) : (
-        <ul className="vs-layerlist" ref={listRef} aria-label={t("visual.panel.layers")} title={t("visual.layers.drag_hint")}>
+        <ul
+          className="vs-layerlist"
+          ref={listRef}
+          aria-label={t("visual.panel.layers")}
+          title={t("visual.layers.drag_hint")}
+        >
           {rows.map((r) => {
             const n = r.node;
             const isGroup = n.type === "group";
@@ -177,10 +232,16 @@ export default function LayersPanel({
                   <button
                     type="button"
                     className="vs-layer__twist"
-                    aria-label={t(n.type === "group" && n.collapsed ? "visual.layers.expand" : "visual.layers.collapse")}
+                    aria-label={t(
+                      n.type === "group" && n.collapsed ? "visual.layers.expand" : "visual.layers.collapse",
+                    )}
                     onClick={(e) => {
                       e.stopPropagation();
-                      applyDoc((d) => patchNodes(d, page.id, { [n.id]: { collapsed: !(n.type === "group" && n.collapsed) } as Partial<VisualNode> }));
+                      applyDoc((d) =>
+                        patchNodes(d, page.id, {
+                          [n.id]: { collapsed: !(n.type === "group" && n.collapsed) } as Partial<VisualNode>,
+                        }),
+                      );
                     }}
                   >
                     {n.type === "group" && n.collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
@@ -199,9 +260,9 @@ export default function LayersPanel({
                       const name = e.target.value.trim();
                       setEditing(null);
                       if (name && name !== n.name) {
-      if (onRename) onRename(n.id, name);
-      else patchRow(r, { name });
-    }
+                        if (onRename) onRename(n.id, name);
+                        else patchRow(r, { name });
+                      }
                     }}
                     onKeyDown={(e) => {
                       e.stopPropagation();

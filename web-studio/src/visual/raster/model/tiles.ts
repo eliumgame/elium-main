@@ -70,7 +70,12 @@ export class TileGrid {
   tileRect(key: number): Rect {
     const tx = key % this.cols;
     const ty = Math.floor(key / this.cols);
-    return { x: tx * TILE, y: ty * TILE, w: Math.min(TILE, this.width - tx * TILE), h: Math.min(TILE, this.height - ty * TILE) };
+    return {
+      x: tx * TILE,
+      y: ty * TILE,
+      w: Math.min(TILE, this.width - tx * TILE),
+      h: Math.min(TILE, this.height - ty * TILE),
+    };
   }
   /** Clés des tuiles qui recouvrent un rectangle (borné au document). */
   keysInRect(r: Rect): number[] {
@@ -104,12 +109,12 @@ export class TileGrid {
       t = new Uint8ClampedArray(r.w * r.h * 4);
       const [fr, fg, fb, fa] = this.fill;
       if (fr || fg || fb || fa)
-      for (let i = 0; i < t.length; i += 4) {
-        t[i] = fr;
-        t[i + 1] = fg;
-        t[i + 2] = fb;
-        t[i + 3] = fa;
-      }
+        for (let i = 0; i < t.length; i += 4) {
+          t[i] = fr;
+          t[i + 1] = fg;
+          t[i + 2] = fb;
+          t[i + 3] = fa;
+        }
       this.tiles.set(key, t);
     }
     return t;
@@ -160,11 +165,11 @@ export class TileGrid {
           out.data.set(t.subarray(si, si + c.w * 4), di);
         } else if (fr || fg || fb || fa) {
           for (let x = 0; x < c.w; x++, di += 4) {
-        out.data[di] = fr;
-        out.data[di + 1] = fg;
-        out.data[di + 2] = fb;
-        out.data[di + 3] = fa;
-      }
+            out.data[di] = fr;
+            out.data[di + 1] = fg;
+            out.data[di + 2] = fb;
+            out.data[di + 3] = fa;
+          }
         }
       }
     }
@@ -260,11 +265,11 @@ export class TileGrid {
       else {
         const t = this.alloc(k);
         for (let i = 0; i < t.length; i += 4) {
-      t[i] = c[0];
-      t[i + 1] = c[1];
-      t[i + 2] = c[2];
-      t[i + 3] = c[3];
-    }
+          t[i] = c[0];
+          t[i + 1] = c[1];
+          t[i + 2] = c[2];
+          t[i + 3] = c[3];
+        }
       }
       this.dirty.add(k);
     }

@@ -46,7 +46,10 @@ export function useRasterHost(): RasterHost {
 }
 
 /** Numéro de version de la session, incrémenté (au plus une fois par image) à chaque changement. */
-export function useSessionVersion(session: RasterSession, kinds: SessionEvent["kind"][] = ["pixels", "structure", "selection"]): number {
+export function useSessionVersion(
+  session: RasterSession,
+  kinds: SessionEvent["kind"][] = ["pixels", "structure", "selection"],
+): number {
   const [v, setV] = useState(0);
   useEffect(() => {
     let raf = 0;

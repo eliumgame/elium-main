@@ -276,9 +276,7 @@ export function SignDialog({
           </span>
           <div>
             <strong>Signature numérique protégée</strong>
-            <p>
-              Votre certificat scelle le document : toute modification après la signature est détectée. {placement}
-            </p>
+            <p>Votre certificat scelle le document : toute modification après la signature est détectée. {placement}</p>
           </div>
         </header>
 
@@ -387,15 +385,19 @@ export function SignDialog({
           </div>
           {appearance === "none" && (
             <p className="pdfx-form__note">
-              La signature est valide mais ne s'affiche pas sur la page. Choisissez « Texte » ou « Dessin » pour la rendre
-              visible.
+              La signature est valide mais ne s'affiche pas sur la page. Choisissez « Texte » ou « Dessin » pour la
+              rendre visible.
             </p>
           )}
           {appearance === "draw" && (
             <>
               <SignaturePad onChange={setDrawn} initialName={author} />
               <label className="pdfx-check">
-                <input type="checkbox" checked={textWithDrawing} onChange={(e) => setTextWithDrawing(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={textWithDrawing}
+                  onChange={(e) => setTextWithDrawing(e.target.checked)}
+                />
                 Ajouter le texte de signature à côté du dessin
               </label>
             </>
@@ -464,7 +466,9 @@ export function SignDialog({
             <span>Type</span>
             <select
               value={String(mode)}
-              onChange={(e) => setMode(e.target.value === "approve" ? "approve" : (Number(e.target.value) as 1 | 2 | 3))}
+              onChange={(e) =>
+                setMode(e.target.value === "approve" ? "approve" : (Number(e.target.value) as 1 | 2 | 3))
+              }
             >
               <option value="approve">Signature d'approbation</option>
               {canCertify && <option value="1">Certifier : aucune modification autorisée</option>}

@@ -21,7 +21,9 @@ function AssetThumb({ asset, assetUrl }: { asset: AssetRef; assetUrl: AssetUrlFn
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return setVisible(true);
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && (setVisible(true), io.disconnect()));
+    const io = new IntersectionObserver(
+      (es) => es.some((e) => e.isIntersecting) && (setVisible(true), io.disconnect()),
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -78,11 +80,22 @@ export default function AssetsPanel({
           <ul className="vs-asset-grid">
             {doc.assets.map((a) => (
               <li key={a.id} className="vs-asset">
-                <button type="button" className="vs-asset__btn" onClick={() => onInsert(a)} aria-label={t("visual.assets.use", { name: a.name })} title={a.name}>
+                <button
+                  type="button"
+                  className="vs-asset__btn"
+                  onClick={() => onInsert(a)}
+                  aria-label={t("visual.assets.use", { name: a.name })}
+                  title={a.name}
+                >
                   <AssetThumb asset={a} assetUrl={assetUrl} />
                   <span className="vs-asset__name">{a.name}</span>
                 </button>
-                <button type="button" className={`vs-chip vs-asset__logo${logos.has(a.id) ? " is-on" : ""}`} aria-pressed={logos.has(a.id)} onClick={() => onToggleLogo(a.id)}>
+                <button
+                  type="button"
+                  className={`vs-chip vs-asset__logo${logos.has(a.id) ? " is-on" : ""}`}
+                  aria-pressed={logos.has(a.id)}
+                  onClick={() => onToggleLogo(a.id)}
+                >
                   {t("visual.assets.add_logo")}
                 </button>
               </li>
@@ -94,15 +107,32 @@ export default function AssetsPanel({
       <div className="vs-brand">
         {brandColors.map((c) => (
           <span key={c} className="vs-brand__c">
-            <button type="button" className="vs-swatch vs-swatch--lg" style={{ background: c }} aria-label={t("visual.brand.apply_color", { color: c })} title={c} onClick={() => onApplyColor(c)} />
-            <button type="button" className="vs-brand__x" aria-label={t("visual.brand.remove_color", { color: c })} onClick={() => onRemoveColor(c)}>
+            <button
+              type="button"
+              className="vs-swatch vs-swatch--lg"
+              style={{ background: c }}
+              aria-label={t("visual.brand.apply_color", { color: c })}
+              title={c}
+              onClick={() => onApplyColor(c)}
+            />
+            <button
+              type="button"
+              className="vs-brand__x"
+              aria-label={t("visual.brand.remove_color", { color: c })}
+              onClick={() => onRemoveColor(c)}
+            >
               <X size={10} />
             </button>
           </span>
         ))}
       </div>
       <div className="vs-inline">
-        <input type="color" aria-label={t("visual.brand.add_color")} value={color} onChange={(e) => setColor(e.target.value)} />
+        <input
+          type="color"
+          aria-label={t("visual.brand.add_color")}
+          value={color}
+          onChange={(e) => setColor(e.target.value)}
+        />
         <button type="button" className="eb eb--sm eb--outline" onClick={() => onAddColor(color)}>
           {t("visual.brand.add_color")}
         </button>

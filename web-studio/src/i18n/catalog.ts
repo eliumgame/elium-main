@@ -22,7 +22,17 @@ import { enRasterAdjust } from "./messages/en/rasterAdjust";
 import { frRasterIo } from "./messages/fr/rasterIo";
 import { enRasterIo } from "./messages/en/rasterIo";
 
-export const fr = { ...frWorkspace, ...frShell, ...frSettings, ...frCommands, ...frVisual, ...frRaster, ...frRasterPanels, ...frRasterAdjust, ...frRasterIo } as const;
+export const fr = {
+  ...frWorkspace,
+  ...frShell,
+  ...frSettings,
+  ...frCommands,
+  ...frVisual,
+  ...frRaster,
+  ...frRasterPanels,
+  ...frRasterAdjust,
+  ...frRasterIo,
+} as const;
 
 export type MessageKey = keyof typeof fr;
 
@@ -31,6 +41,16 @@ export type PluralKey = {
   [K in MessageKey]: K extends `${infer B}_other` ? B : never;
 }[MessageKey];
 
-export const en: Record<MessageKey, string> = { ...enWorkspace, ...enShell, ...enSettings, ...enCommands, ...enVisual, ...enRaster, ...enRasterPanels, ...enRasterAdjust, ...enRasterIo };
+export const en: Record<MessageKey, string> = {
+  ...enWorkspace,
+  ...enShell,
+  ...enSettings,
+  ...enCommands,
+  ...enVisual,
+  ...enRaster,
+  ...enRasterPanels,
+  ...enRasterAdjust,
+  ...enRasterIo,
+};
 
 export const catalogs: Record<"fr" | "en", Record<string, string>> = { fr, en };

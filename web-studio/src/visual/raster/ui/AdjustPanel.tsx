@@ -12,7 +12,15 @@
  * Ce fichier exporte aussi des outils partagés par FilterDialog et DocumentTools (champ curseur, piège de focus de
  * dialogue, mélange sélection/masque, écriture annulable dans un calque, réduction d'un calque pour les aperçus).
  */
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
+} from "react";
 import { useI18n, type MessageKey } from "../../../i18n";
 import { buildCurveLut } from "../engine/color";
 import { JobAborted, createPixmap, type Pixmap, type Rect } from "../engine/pixmap";
@@ -33,7 +41,8 @@ const cloneAdj = (a: AdjustmentParams): AdjustmentParams => ({
   type: a.type,
   values: Object.fromEntries(Object.entries(a.values).map(([k, v]) => [k, Array.isArray(v) ? [...v] : v])),
 });
-const numOf = (v: Vals, key: string, def: number): number => (typeof v[key] === "number" && Number.isFinite(v[key]) ? (v[key] as number) : def);
+const numOf = (v: Vals, key: string, def: number): number =>
+  typeof v[key] === "number" && Number.isFinite(v[key]) ? (v[key] as number) : def;
 const typeKey = (type: AdjustmentType) => `raster.adjust.type.${type.replace(/-/g, "_")}` as MessageKey;
 const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
 
@@ -118,12 +127,17 @@ export function SliderField({
           }
         }}
       />
-      {unit && <span className="ra-slider__unit" aria-hidden="true">{unit}</span>}
+      {unit && (
+        <span className="ra-slider__unit" aria-hidden="true">
+          {unit}
+        </span>
+      )}
     </div>
   );
 }
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Dialogue modal : focus initial, Tab piégé, Échap ferme, le focus retourne à l'élément qui avait ouvert le dialogue.
@@ -133,7 +147,9 @@ export function useModalFocus(ref: RefObject<HTMLElement | null>, onClose: () =>
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const root = ref.current;
-    const first = (initialSelector ? root?.querySelector<HTMLElement>(initialSelector) : null) ?? root?.querySelector<HTMLElement>(FOCUSABLE);
+    const first =
+      (initialSelector ? root?.querySelector<HTMLElement>(initialSelector) : null) ??
+      root?.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus();
     return () => {
       if (opener && typeof opener.focus === "function" && document.contains(opener)) opener.focus();
@@ -147,7 +163,9 @@ export function useModalFocus(ref: RefObject<HTMLElement | null>, onClose: () =>
       return;
     }
     if (e.key !== "Tab") return;
-    const nodes = Array.from(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter((n) => !n.hasAttribute("disabled"));
+    const nodes = Array.from(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter(
+      (n) => !n.hasAttribute("disabled"),
+    );
     if (!nodes.length) return;
     const first = nodes[0]!;
     const last = nodes[nodes.length - 1]!;
@@ -218,7 +236,11 @@ export function bakeIntoLayer(session: RasterSession, layerId: string, label: st
 
 /** Options de mélange d'un calque raster : sélection courante et décalage du calque. */
 export function mixOptionsFor(session: RasterSession, layer: RasterLayer, extra: Partial<MixOptions> = {}): MixOptions {
-  return { ...(session.selection ? { selection: session.selection } : {}), ...(layer.offset ? { offset: layer.offset } : {}), ...extra };
+  return {
+    ...(session.selection ? { selection: session.selection } : {}),
+    ...(layer.offset ? { offset: layer.offset } : {}),
+    ...extra,
+  };
 }
 
 /**
@@ -244,7 +266,9 @@ export async function applyOpToLayer(
     return false;
   }
   const src = session.gridOf(layerId).toPixmap();
-  const out = await host.runJob(label, (job) => runPixelOp(op, src, params, { onProgress: job.progress, signal: job.signal }));
+  const out = await host.runJob(label, (job) =>
+    runPixelOp(op, src, params, { onProgress: job.progress, signal: job.signal }),
+  );
   if (!out) return false;
   const now = session.layer(layerId);
   if (!now || now.locked) {
@@ -385,14 +409,23 @@ const CHANNEL_KEY: Record<string, MessageKey> = {
   g: "raster.adjust.channel_g",
   b: "raster.adjust.channel_b",
 };
-const CHANNEL_COLOR: Record<string, string> = { rgb: "var(--el-text)", r: "var(--el-danger)", g: "var(--el-success)", b: "var(--el-primary)" };
+const CHANNEL_COLOR: Record<string, string> = {
+  rgb: "var(--el-text)",
+  r: "var(--el-danger)",
+  g: "var(--el-success)",
+  b: "var(--el-primary)",
+};
 
 // ------------------------------------------------------------------------------------------------------------
 // Histogramme du composite situé sous le calque de réglage (échantillonné ≤ 1 Mpx)
 // ------------------------------------------------------------------------------------------------------------
 
 /** 4 histogrammes de 256 cases à la suite : R, V, B, luminance. `null` si annulé. */
-async function sampleHistogram(session: RasterSession, until: number, signal: { aborted: boolean }): Promise<Float64Array | null> {
+async function sampleHistogram(
+  session: RasterSession,
+  until: number,
+  signal: { aborted: boolean },
+): Promise<Float64Array | null> {
   const W = session.doc.width;
   const H = session.doc.height;
   const hist = new Float64Array(1024);
@@ -525,20 +558,24 @@ function LevelsEditor({
       onPointerMove={(e) => drag.current && move(drag.current, xOf(e))}
       onPointerUp={() => {
         if (drag.current) {
-        drag.current = null;
-        onEnd();
-      }
+          drag.current = null;
+          onEnd();
+        }
       }}
       onPointerCancel={() => {
         if (drag.current) {
-        drag.current = null;
-        onEnd();
-      }
+          drag.current = null;
+          onEnd();
+        }
       }}
       onKeyUp={onEnd}
     >
       <rect className="ra-levels__bg" x="0" y="0" width="256" height="62" />
-      <path className="ra-levels__hist" d={histPath(hist, channel, 60)} style={{ fill: CHANNEL_COLOR[channel] ?? CHANNEL_COLOR.rgb }} />
+      <path
+        className="ra-levels__hist"
+        d={histPath(hist, channel, 60)}
+        style={{ fill: CHANNEL_COLOR[channel] ?? CHANNEL_COLOR.rgb }}
+      />
       <line className="ra-levels__axis" x1="0" y1="62" x2="256" y2="62" />
       {handle("black", inB, t("raster.adjust.levels_black"), inB, 0, 254, String(inB))}
       {handle("mid", midX, t("raster.adjust.levels_mid"), gamma, 0.1, 9.99, `gamma ${roundTo(gamma, 2)}`)}
@@ -555,7 +592,8 @@ const MARGIN = 10;
 
 function toPairs(flat: number[]): Array<[number, number]> {
   const pts: Array<[number, number]> = [];
-  for (let i = 0; i + 1 < flat.length; i += 2) pts.push([clamp(Math.round(flat[i]!), 0, 255), clamp(Math.round(flat[i + 1]!), 0, 255)]);
+  for (let i = 0; i + 1 < flat.length; i += 2)
+    pts.push([clamp(Math.round(flat[i]!), 0, 255), clamp(Math.round(flat[i + 1]!), 0, 255)]);
   pts.sort((a, b) => a[0] - b[0]);
   const out: Array<[number, number]> = [];
   for (const p of pts) {
@@ -563,7 +601,12 @@ function toPairs(flat: number[]): Array<[number, number]> {
     if (last && last[0] === p[0]) last[1] = p[1];
     else out.push([p[0], p[1]]);
   }
-  return out.length >= 2 ? out : [[0, 0], [255, 255]];
+  return out.length >= 2
+    ? out
+    : [
+        [0, 0],
+        [255, 255],
+      ];
 }
 const flatten = (pts: Array<[number, number]>) => pts.flatMap((p) => p);
 
@@ -642,15 +685,15 @@ function CurvesEditor({
       }}
       onPointerUp={() => {
         if (drag.current !== null) {
-        drag.current = null;
-        onEnd();
-      }
+          drag.current = null;
+          onEnd();
+        }
       }}
       onPointerCancel={() => {
         if (drag.current !== null) {
-        drag.current = null;
-        onEnd();
-      }
+          drag.current = null;
+          onEnd();
+        }
       }}
       onKeyUp={onEnd}
     >
@@ -668,7 +711,9 @@ function CurvesEditor({
           let idx = cur.findIndex((p) => Math.hypot(p[0] - x, p[1] - y) <= 8);
           if (idx < 0) idx = cur.findIndex((p) => p[0] === x);
           if (idx < 0) {
-            const next = [...cur.map((p) => [p[0], p[1]] as [number, number]), [x, y] as [number, number]].sort((a, b) => a[0] - b[0]);
+            const next = [...cur.map((p) => [p[0], p[1]] as [number, number]), [x, y] as [number, number]].sort(
+              (a, b) => a[0] - b[0],
+            );
             idx = next.findIndex((p) => p[0] === x);
             set(next);
           }
@@ -715,7 +760,12 @@ function CurvesEditor({
               return;
             }
             const step = e.shiftKey ? 10 : 1;
-            const d: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+            const d: Record<string, [number, number]> = {
+              ArrowLeft: [-step, 0],
+              ArrowRight: [step, 0],
+              ArrowUp: [0, step],
+              ArrowDown: [0, -step],
+            };
             const m = d[e.key];
             if (!m) return;
             e.preventDefault();
@@ -745,14 +795,25 @@ interface Info {
   done: boolean;
 }
 
-export default function AdjustPanel({ initialType, layerId, onClose }: { initialType?: AdjustmentType; layerId?: string; onClose?: () => void }) {
+export default function AdjustPanel({
+  initialType,
+  layerId,
+  onClose,
+}: {
+  initialType?: AdjustmentType;
+  layerId?: string;
+  onClose?: () => void;
+}) {
   const { t } = useI18n();
   const host = useRasterHost();
   const { session } = host;
   useSessionVersion(session, ["structure"]);
 
   const [id, setId] = useState<string | undefined>();
-  const [adj, setAdj] = useState<AdjustmentParams>(() => ({ type: initialType ?? "brightness", values: cloneAdj({ type: "brightness", values: DEFAULTS[initialType ?? "brightness"] }).values }));
+  const [adj, setAdj] = useState<AdjustmentParams>(() => ({
+    type: initialType ?? "brightness",
+    values: cloneAdj({ type: "brightness", values: DEFAULTS[initialType ?? "brightness"] }).values,
+  }));
   const [previewOn, setPreviewOn] = useState(true);
   const [busy, setBusy] = useState(false);
   const [hist, setHist] = useState<Float64Array | null>(null);
@@ -792,7 +853,13 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
         return;
       }
       const cur = cloneAdj(l.adjustment);
-      infoRef.current = { created: false, mine: 0, last: session.history.position, original: cloneAdj(l.adjustment), done: false };
+      infoRef.current = {
+        created: false,
+        mine: 0,
+        last: session.history.position,
+        original: cloneAdj(l.adjustment),
+        done: false,
+      };
       adjRef.current = cur;
       committedRef.current = cur;
       setAdj(cur);
@@ -844,7 +911,10 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
 
   const setLive = (patch: Vals, changed: string[] = Object.keys(patch)) => {
     const cur = adjRef.current;
-    const next: AdjustmentParams = { type: cur.type, values: constrain(cur.type, { ...cur.values, ...patch }, changed) };
+    const next: AdjustmentParams = {
+      type: cur.type,
+      values: constrain(cur.type, { ...cur.values, ...patch }, changed),
+    };
     adjRef.current = next;
     setAdj(next);
     silent({ adjustment: next });
@@ -863,7 +933,11 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
     setAdj(next);
     selfRef.current = true;
     try {
-      session.updateLayer(lid, { adjustment: next, ...(rename && auto ? { name: typeLabel(next.type) } : {}) }, "Réglage");
+      session.updateLayer(
+        lid,
+        { adjustment: next, ...(rename && auto ? { name: typeLabel(next.type) } : {}) },
+        "Réglage",
+      );
     } finally {
       selfRef.current = false;
     }
@@ -924,7 +998,9 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
   if (!layer) {
     return (
       <section className="ra-panel" aria-label={t("raster.adjust.title")}>
-        <p className="ra-note" role="status">{t("raster.adjust.err_missing_layer")}</p>
+        <p className="ra-note" role="status">
+          {t("raster.adjust.err_missing_layer")}
+        </p>
         <div className="ra-foot">
           <button type="button" className="eb eb--sm eb--outline" onClick={() => onClose?.()}>
             {t("common.close")}
@@ -979,7 +1055,14 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
     setBusy(true);
     let out: Pixmap | undefined;
     try {
-      out = await host.runJob(label, (job) => runPixelOp("adjust", src, { type: cur.type, values: cur.values }, { onProgress: job.progress, signal: job.signal }));
+      out = await host.runJob(label, (job) =>
+        runPixelOp(
+          "adjust",
+          src,
+          { type: cur.type, values: cur.values },
+          { onProgress: job.progress, signal: job.signal },
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -990,8 +1073,15 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
     restoreVisible();
     const off = tgt.offset ?? { x: 0, y: 0 };
     const mk = session.masks.get(id);
-    const maskPix = mk && adjLayer.maskEnabled !== false ? mk.readRect({ x: off.x, y: off.y, w: src.width, h: src.height }) : undefined;
-    const mixed = mixPixmaps(src, out, mixOptionsFor(session, tgt, { opacity: adjLayer.opacity, ...(maskPix ? { mask: maskPix } : {}) }));
+    const maskPix =
+      mk && adjLayer.maskEnabled !== false
+        ? mk.readRect({ x: off.x, y: off.y, w: src.width, h: src.height })
+        : undefined;
+    const mixed = mixPixmaps(
+      src,
+      out,
+      mixOptionsFor(session, tgt, { opacity: adjLayer.opacity, ...(maskPix ? { mask: maskPix } : {}) }),
+    );
     selfRef.current = true;
     try {
       session.history.group(label, () => {
@@ -1009,12 +1099,7 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
 
   const ctls = CTLS[type] ?? [];
   return (
-    <section
-      className="ra-panel"
-      aria-label={t("raster.adjust.title")}
-      onPointerUp={commit}
-      onKeyUp={commit}
-    >
+    <section className="ra-panel" aria-label={t("raster.adjust.title")} onPointerUp={commit} onKeyUp={commit}>
       <h2 className="ra-title">{t("raster.adjust.title")}</h2>
       <div className="ra-field">
         <label htmlFor="ra-type">{t("raster.adjust.type_label")}</label>
@@ -1039,7 +1124,12 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
       {(type === "levels" || type === "curves") && (
         <div className="ra-field">
           <label htmlFor="ra-channel">{t("raster.adjust.channel_label")}</label>
-          <select id="ra-channel" value={channel} disabled={busy} onChange={(e) => (setLive({ channel: e.target.value }), commit())}>
+          <select
+            id="ra-channel"
+            value={channel}
+            disabled={busy}
+            onChange={(e) => (setLive({ channel: e.target.value }), commit())}
+          >
             {CHANNELS.map((c) => (
               <option key={c} value={c}>
                 {t(CHANNEL_KEY[c]!)}
@@ -1092,12 +1182,18 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
       )}
 
       <div className="ra-row">
-        <button type="button" className="eb eb--sm eb--outline" aria-pressed={!previewOn} disabled={busy} onClick={() => {
-          const next = !previewOn;
-          previewRef.current = next;
-          setPreviewOn(next);
-          silent({ visible: next });
-        }}>
+        <button
+          type="button"
+          className="eb eb--sm eb--outline"
+          aria-pressed={!previewOn}
+          disabled={busy}
+          onClick={() => {
+            const next = !previewOn;
+            previewRef.current = next;
+            setPreviewOn(next);
+            silent({ visible: next });
+          }}
+        >
           {previewOn ? t("raster.adjust.preview_hide") : t("raster.adjust.preview_show")}
         </button>
         <button
@@ -1114,7 +1210,11 @@ export default function AdjustPanel({ initialType, layerId, onClose }: { initial
         </button>
       </div>
 
-      {busy && <p className="ra-note" role="status">{t("raster.adjust.applying")}</p>}
+      {busy && (
+        <p className="ra-note" role="status">
+          {t("raster.adjust.applying")}
+        </p>
+      )}
       <div className="ra-foot">
         <button type="button" className="eb eb--sm eb--outline" disabled={busy} onClick={cancel}>
           {t("common.cancel")}

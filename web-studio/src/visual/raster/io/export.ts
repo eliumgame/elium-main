@@ -47,8 +47,20 @@ export const DEFAULT_EXPORT: RasterExportOptions = {
   stripMetadata: true,
 };
 
-export const EXPORT_MIME: Record<ExportFormat, string> = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp", tiff: "image/tiff", pdf: "application/pdf" };
-export const EXPORT_EXT: Record<ExportFormat, string> = { png: "png", jpeg: "jpg", webp: "webp", tiff: "tif", pdf: "pdf" };
+export const EXPORT_MIME: Record<ExportFormat, string> = {
+  png: "image/png",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  tiff: "image/tiff",
+  pdf: "application/pdf",
+};
+export const EXPORT_EXT: Record<ExportFormat, string> = {
+  png: "png",
+  jpeg: "jpg",
+  webp: "webp",
+  tiff: "tif",
+  pdf: "pdf",
+};
 
 export interface ExportPlan {
   /** Zone source (coordonnées document). */
@@ -58,7 +70,10 @@ export interface ExportPlan {
 }
 
 /** Dimensions de sortie, sans rien calculer : sert à afficher la taille et à refuser avant d'allouer. */
-export function planExport(session: RasterSession, o: Pick<RasterExportOptions, "area" | "layerId" | "width">): ExportPlan {
+export function planExport(
+  session: RasterSession,
+  o: Pick<RasterExportOptions, "area" | "layerId" | "width">,
+): ExportPlan {
   let source: Rect = { x: 0, y: 0, w: session.doc.width, h: session.doc.height };
   if (o.area === "selection") {
     const b = session.selection ? selectionBounds(session.selection) : null;
@@ -98,7 +113,14 @@ export function renderExportPixels(session: RasterSession, o: RasterExportOption
   if (o.area === "layer") {
     const layer = session.layer(o.layerId ?? session.doc.activeLayerId);
     if (!layer) throw new Error("Calque introuvable.");
-    const only = { doc: { ...session.doc, layers: [{ ...layer, visible: true, opacity: 1, blendMode: "normal" as const, clipped: false }] }, grid: (id: string) => session.grids.get(id), mask: (id: string) => session.masks.get(id) };
+    const only = {
+      doc: {
+        ...session.doc,
+        layers: [{ ...layer, visible: true, opacity: 1, blendMode: "normal" as const, clipped: false }],
+      },
+      grid: (id: string) => session.grids.get(id),
+      mask: (id: string) => session.masks.get(id),
+    };
     px = composeRect(only, plan.source);
   } else {
     px = composeRect(session, plan.source);
@@ -107,7 +129,8 @@ export function renderExportPixels(session: RasterSession, o: RasterExportOption
       for (let y = 0; y < plan.source.h; y++)
         for (let x = 0; x < plan.source.w; x++) {
           const v = s.mask[(plan.source.y + y) * s.width + (plan.source.x + x)]!;
-          if (v < 255) px.data[(y * px.width + x) * 4 + 3] = Math.round((px.data[(y * px.width + x) * 4 + 3]! * v) / 255);
+          if (v < 255)
+            px.data[(y * px.width + x) * 4 + 3] = Math.round((px.data[(y * px.width + x) * 4 + 3]! * v) / 255);
         }
     }
   }
@@ -143,10 +166,14 @@ export interface ExportResult {
   kept: string[];
 }
 
-export async function exportRaster(session: RasterSession, opts: Partial<RasterExportOptions> = {}): Promise<ExportResult> {
+export async function exportRaster(
+  session: RasterSession,
+  opts: Partial<RasterExportOptions> = {},
+): Promise<ExportResult> {
   const o: RasterExportOptions = { ...DEFAULT_EXPORT, ...opts };
   const plan = planExport(session, o);
-  if (plan.width * plan.height > RASTER_LIMITS.maxMegapixels * 1_000_000) throw new Error("Image trop grande pour l'export.");
+  if (plan.width * plan.height > RASTER_LIMITS.maxMegapixels * 1_000_000)
+    throw new Error("Image trop grande pour l'export.");
   const px = renderExportPixels(session, o, plan);
   const opaque = o.format === "jpeg" || o.format === "pdf" ? true : !o.transparent;
   if (opaque) flattenOnColor(px, parseHex(o.background));
@@ -165,7 +192,14 @@ export async function exportRaster(session: RasterSession, opts: Partial<RasterE
       bytes = await canvasEncode(px, "image/webp", o.quality);
       break;
     case "tiff":
-      bytes = await writeTiff({ width: px.width, height: px.height, rgba: new Uint8Array(px.data.buffer, px.data.byteOffset, px.data.byteLength) }, o.dpi);
+      bytes = await writeTiff(
+        {
+          width: px.width,
+          height: px.height,
+          rgba: new Uint8Array(px.data.buffer, px.data.byteOffset, px.data.byteLength),
+        },
+        o.dpi,
+      );
       break;
     case "pdf": {
       const pdf = await PDFDocument.create();
@@ -190,7 +224,15 @@ export async function exportRaster(session: RasterSession, opts: Partial<RasterE
     bytes = insertExif(bytes, o.exif);
     kept = describe;
   }
-  return { bytes, mime: EXPORT_MIME[o.format], ext: EXPORT_EXT[o.format], width: px.width, height: px.height, removed, kept };
+  return {
+    bytes,
+    mime: EXPORT_MIME[o.format],
+    ext: EXPORT_EXT[o.format],
+    width: px.width,
+    height: px.height,
+    removed,
+    kept,
+  };
 }
 
 export { createPixmap };

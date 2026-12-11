@@ -51,11 +51,22 @@ afterEach(() => vi.unstubAllGlobals());
 
 async function makeVisual(id: string, secret?: VaultSecret): Promise<{ doc: VisualDoc; asset: AssetRef }> {
   const hash = await hashBytes(PIXELS);
-  const asset: AssetRef = { id: hash, name: "logo-confidentiel.png", mime: "image/png", size: PIXELS.length, width: 40, height: 40, kind: "image" };
+  const asset: AssetRef = {
+    id: hash,
+    name: "logo-confidentiel.png",
+    mime: "image/png",
+    size: PIXELS.length,
+    width: 40,
+    height: 40,
+    kind: "image",
+  };
   let doc = createVisualDoc({ presetId: "a4-landscape" });
   doc = addAsset(doc, asset);
   const pid = doc.pages[0]!.id;
-  doc = addNodes(doc, pid, [newImage(asset, 10, 10, 100, 100), newText(0, 0, 300, 60, "<p>Attestation de réussite — Mme Dupont</p>")]);
+  doc = addNodes(doc, pid, [
+    newImage(asset, 10, 10, 100, 100),
+    newText(0, 0, 300, 60, "<p>Attestation de réussite — Mme Dupont</p>"),
+  ]);
   await putAsset(id, hash, PIXELS, secret);
   await saveVisual(id, doc, secret);
   return { doc, asset };
@@ -175,9 +186,19 @@ describe("format .elium : eliumVisual + ressources", () => {
   it("un .elium chiffré contenant un visuel : aucune fuite en clair, sceau valide, relecture exacte", async () => {
     const { doc } = await makeVisual("e1");
     const { file } = await exportVisualFile("e1", doc, "Mon attestation");
-    const profile = { ...file, manifest: { ...file.manifest, profile: "encrypted" as const, protection: { ...file.manifest.protection, encrypted: true, locked: false, metadataEncrypted: true } } };
+    const profile = {
+      ...file,
+      manifest: {
+        ...file.manifest,
+        profile: "encrypted" as const,
+        protection: { ...file.manifest.protection, encrypted: true, locked: false, metadataEncrypted: true },
+      },
+    };
     const id = await generateIdentity();
-    const bytes = await writeEliumPackage(profile, { password: "pw-elium-solide-3", sealPrivateKeyHex: id.privateKeyHex });
+    const bytes = await writeEliumPackage(profile, {
+      password: "pw-elium-solide-3",
+      sealPrivateKeyHex: id.privateKeyHex,
+    });
     for (const [name, b] of Object.entries(unzipSync(bytes))) {
       expect(Buffer.from(b).includes(Buffer.from(PIXELS)), `fuite d'octets dans ${name}`).toBe(false);
       expect(Buffer.from(b).toString("latin1")).not.toMatch(/Dupont|logo-confidentiel/);
@@ -189,7 +210,9 @@ describe("format .elium : eliumVisual + ressources", () => {
     expect(opened.missing).toEqual([]);
     expect(opened.doc).toEqual(doc);
     expect(bytesOf(opened.assets.get(doc.assets[0]!.id))).toEqual(bytesOf(PIXELS));
-    expect(await sniffEliumKind(await writeEliumPackage(await visualToEliumFile(doc, "t", opened.assets)))).toBe("visual");
+    expect(await sniffEliumKind(await writeEliumPackage(await visualToEliumFile(doc, "t", opened.assets)))).toBe(
+      "visual",
+    );
   });
 
   it("un .elium corrompu : image altérée signalée (jamais chargée), JSON cassé = erreur claire", async () => {
@@ -204,7 +227,13 @@ describe("format .elium : eliumVisual + ressources", () => {
     expect(opened.missing).toEqual([doc.assets[0]!.id]);
     expect(opened.assets.size).toBe(0);
 
-    const broken = { ...file, document: { ...file.document, doc: { type: "doc", content: [{ type: "eliumVisual", attrs: { data: "{pas du json" } }] } } };
+    const broken = {
+      ...file,
+      document: {
+        ...file.document,
+        doc: { type: "doc", content: [{ type: "eliumVisual", attrs: { data: "{pas du json" } }] },
+      },
+    };
     expect(() => visualFromEliumFile(broken as typeof file)).toThrow(/illisible/);
     const wrong = { ...file, document: { ...file.document, doc: { type: "doc", content: [{ type: "paragraph" }] } } };
     expect(() => visualFromEliumFile(wrong as typeof file)).toThrow(/pas de visuel/);
@@ -267,11 +296,17 @@ describe("espace de travail : sauvegarde, restauration, Drive, corbeille, recher
   it("Drive : le fichier s'appelle « Titre [id].visuel.elium » et un orphelin se reconstruit depuis ce nom", () => {
     const name = itemFileName(item("abc-9", "Affiche A3"));
     expect(name).toBe("Affiche A3 [abc-9].visuel.elium");
-    const out = orphanItems([{ id: "n1", name, modifiedAt: "2026-12-02T00:00:00Z" }], { deleted: [] } as never, new Set());
+    const out = orphanItems(
+      [{ id: "n1", name, modifiedAt: "2026-12-02T00:00:00Z" }],
+      { deleted: [] } as never,
+      new Set(),
+    );
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ id: "abc-9", kind: "visual", contentStore: "visuals", title: "Affiche A3" });
     // une pierre tombale empêche la résurrection d'un visuel supprimé
-    expect(orphanItems([{ id: "n1", name, modifiedAt: "2026-12-02T00:00:00Z" }], { deleted: ["abc-9"] } as never, new Set())).toEqual([]);
+    expect(
+      orphanItems([{ id: "n1", name, modifiedAt: "2026-12-02T00:00:00Z" }], { deleted: ["abc-9"] } as never, new Set()),
+    ).toEqual([]);
   });
 
   it("corbeille → suppression définitive : les octets des images disparaissent aussi", async () => {

@@ -18,7 +18,11 @@ function ticks(len: number, offset: number, zoom: number, unit: Unit) {
   for (let v = first; v <= last + minor; v += minor) {
     const rounded = Math.round(v / minor) * minor;
     const major = Math.abs(rounded / step - Math.round(rounded / step)) < 1e-6;
-    out.push({ pos: offset + rounded * unitPx * zoom, major, label: major ? String(Math.round(rounded * 100) / 100) : "" });
+    out.push({
+      pos: offset + rounded * unitPx * zoom,
+      major,
+      label: major ? String(Math.round(rounded * 100) / 100) : "",
+    });
     if (out.length > 600) break;
   }
   return out;

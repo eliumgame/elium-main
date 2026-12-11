@@ -12,7 +12,17 @@ import RasterSelectionPanel from "../src/visual/raster/ui/RasterSelectionPanel";
 afterEach(() => cleanup());
 
 /** Hôte factice : une vraie session, `runJob` exécuté tout de suite, couleurs et cible d'édition en état local. */
-function Harness({ session, notify, openAdjust, children }: { session: RasterSession; notify: (m: string) => void; openAdjust?: RasterHost["openAdjust"]; children: ReactNode }) {
+function Harness({
+  session,
+  notify,
+  openAdjust,
+  children,
+}: {
+  session: RasterSession;
+  notify: (m: string) => void;
+  openAdjust?: RasterHost["openAdjust"];
+  children: ReactNode;
+}) {
   const [editTarget, setEditTarget] = useState<"layer" | "mask">("layer");
   const host: RasterHost = {
     session,
@@ -31,7 +41,11 @@ function Harness({ session, notify, openAdjust, children }: { session: RasterSes
   return <RasterHostContext.Provider value={host}>{children}</RasterHostContext.Provider>;
 }
 
-const mount = (ui: ReactNode, session = RasterSession.create({ width: 64, height: 64 }), extra: { openAdjust?: RasterHost["openAdjust"] } = {}) => {
+const mount = (
+  ui: ReactNode,
+  session = RasterSession.create({ width: 64, height: 64 }),
+  extra: { openAdjust?: RasterHost["openAdjust"] } = {},
+) => {
   const notify = vi.fn();
   render(
     <Harness session={session} notify={notify} {...extra}>
@@ -49,7 +63,9 @@ describe("panneau Calques", () => {
     fireEvent.click(btn("Nouveau calque"));
     expect(session.doc.layers).toHaveLength(2);
     expect(session.history.length).toBe(1);
-    await waitFor(() => expect(screen.getByText("Calque 2").closest("button").getAttribute("aria-current")).toBe("true"));
+    await waitFor(() =>
+      expect(screen.getByText("Calque 2").closest("button").getAttribute("aria-current")).toBe("true"),
+    );
     fireEvent.click(btn("Supprimer le calque"));
     expect(session.doc.layers).toHaveLength(1);
     expect(session.history.length).toBe(2);
@@ -207,7 +223,8 @@ describe("panneau Historique", () => {
 });
 
 describe("panneau Sélection", () => {
-  const select = (session: RasterSession) => act(() => session.setSelection(selectRect(64, 64, { x: 10, y: 10, w: 20, h: 20 }), "Test"));
+  const select = (session: RasterSession) =>
+    act(() => session.setSelection(selectRect(64, 64, { x: 10, y: 10, w: 20, h: 20 }), "Test"));
 
   it("tout sélectionner / désélectionner, avec dimensions affichées (une entrée d'historique chacun)", async () => {
     const { session } = mount(<RasterSelectionPanel />);
@@ -261,7 +278,9 @@ describe("panneau Sélection", () => {
     const { notify } = mount(<RasterSelectionPanel />, session);
     const id = session.doc.layers[0]!.id;
     select(session);
-    await waitFor(() => expect((btn("Enregistrer la sélection comme masque") as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() =>
+      expect((btn("Enregistrer la sélection comme masque") as HTMLButtonElement).disabled).toBe(false),
+    );
     const base = session.history.length;
     fireEvent.click(btn("Enregistrer la sélection comme masque"));
     expect(session.masks.has(id)).toBe(true);

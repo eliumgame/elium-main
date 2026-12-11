@@ -10,7 +10,15 @@ import { VISUAL_DOC_VERSION, newId, type VisualDoc } from "../../model/doc";
 export const RASTER_DOC_VERSION = 1;
 
 export type RasterBlendMode = "normal" | "multiply" | "screen" | "overlay" | "darken" | "lighten" | "soft-light";
-export const RASTER_BLEND_MODES: RasterBlendMode[] = ["normal", "multiply", "screen", "overlay", "darken", "lighten", "soft-light"];
+export const RASTER_BLEND_MODES: RasterBlendMode[] = [
+  "normal",
+  "multiply",
+  "screen",
+  "overlay",
+  "darken",
+  "lighten",
+  "soft-light",
+];
 
 export type AdjustmentType =
   | "brightness"
@@ -131,10 +139,16 @@ export function assertRasterSize(width: number, height: number): void {
 /** Peut-on ajouter un calque raster de plus ? Propose l'aplatissement sinon. */
 export function assertCanAddLayer(doc: RasterDoc, extraBytes = layerBytes(doc.width, doc.height)): void {
   if (doc.layers.length >= RASTER_LIMITS.maxLayers)
-    throw new RasterLimitError(`Limite de ${RASTER_LIMITS.maxLayers} calques atteinte : fusionnez ou aplatissez des calques.`, "layers");
+    throw new RasterLimitError(
+      `Limite de ${RASTER_LIMITS.maxLayers} calques atteinte : fusionnez ou aplatissez des calques.`,
+      "layers",
+    );
   const used = estimateDocBytes(doc);
   if (used + extraBytes > RASTER_LIMITS.maxDocBytes)
-    throw new RasterLimitError("Mémoire du document insuffisante : aplatissez les calques ou réduisez l'image.", "memory");
+    throw new RasterLimitError(
+      "Mémoire du document insuffisante : aplatissez les calques ou réduisez l'image.",
+      "memory",
+    );
 }
 
 /** Estimation haute de la mémoire de pixels d'un document (calques raster + masques). */
@@ -151,11 +165,29 @@ export function estimateDocBytes(doc: RasterDoc): number {
 // --- Fabriques ----------------------------------------------------------------------------------
 
 export function newRasterLayer(name: string, over: Partial<RasterLayer> = {}): RasterLayer {
-  return { id: newId("l"), name, kind: "raster", visible: true, locked: false, opacity: 1, blendMode: "normal", ...over };
+  return {
+    id: newId("l"),
+    name,
+    kind: "raster",
+    visible: true,
+    locked: false,
+    opacity: 1,
+    blendMode: "normal",
+    ...over,
+  };
 }
 
 export function newAdjustmentLayer(adj: AdjustmentParams, name: string): RasterLayer {
-  return { id: newId("l"), name, kind: "adjustment", visible: true, locked: false, opacity: 1, blendMode: "normal", adjustment: adj };
+  return {
+    id: newId("l"),
+    name,
+    kind: "adjustment",
+    visible: true,
+    locked: false,
+    opacity: 1,
+    blendMode: "normal",
+    adjustment: adj,
+  };
 }
 
 export interface NewRasterOptions {
@@ -251,7 +283,9 @@ export function validateRasterDoc(raw: unknown): RasterDoc {
       visible: l.visible !== false,
       locked: l.locked === true,
       opacity: num(l.opacity, 1, 0, 1),
-      blendMode: RASTER_BLEND_MODES.includes(l.blendMode as RasterBlendMode) ? (l.blendMode as RasterBlendMode) : "normal",
+      blendMode: RASTER_BLEND_MODES.includes(l.blendMode as RasterBlendMode)
+        ? (l.blendMode as RasterBlendMode)
+        : "normal",
     };
     if (typeof l.assetId === "string" && ID_RE.test(l.assetId)) layer.assetId = l.assetId;
     if (typeof l.maskAssetId === "string" && ID_RE.test(l.maskAssetId)) layer.maskAssetId = l.maskAssetId;
@@ -259,7 +293,8 @@ export function validateRasterDoc(raw: unknown): RasterDoc {
     if (l.clipped === true) layer.clipped = true;
     if (typeof l.colorTag === "string") layer.colorTag = str(l.colorTag, "", 32);
     const off = l.offset as { x?: unknown; y?: unknown } | undefined;
-    if (off && (isNum(off.x) || isNum(off.y))) layer.offset = { x: Math.round(num(off.x, 0, -1e5, 1e5)), y: Math.round(num(off.y, 0, -1e5, 1e5)) };
+    if (off && (isNum(off.x) || isNum(off.y)))
+      layer.offset = { x: Math.round(num(off.x, 0, -1e5, 1e5)), y: Math.round(num(off.y, 0, -1e5, 1e5)) };
     if (kind === "adjustment") {
       const a = l.adjustment as Partial<AdjustmentParams> | undefined;
       if (!a || !ADJUSTMENT_TYPES.includes(a.type as AdjustmentType)) continue; // réglage inconnu : calque écarté
@@ -274,7 +309,10 @@ export function validateRasterDoc(raw: unknown): RasterDoc {
     layers.push(layer);
   }
   if (!layers.length) throw new RasterDocError("Retouche illisible : aucun calque exploitable.");
-  const active = typeof d.activeLayerId === "string" && layers.some((l) => l.id === d.activeLayerId) ? (d.activeLayerId as string) : layers[layers.length - 1]!.id;
+  const active =
+    typeof d.activeLayerId === "string" && layers.some((l) => l.id === d.activeLayerId)
+      ? (d.activeLayerId as string)
+      : layers[layers.length - 1]!.id;
   const out: RasterDoc = {
     version: RASTER_DOC_VERSION,
     mode: "retouch",
@@ -286,7 +324,8 @@ export function validateRasterDoc(raw: unknown): RasterDoc {
     activeLayerId: active,
   };
   const ocr = d.ocr as { text?: unknown; lang?: unknown; at?: unknown } | undefined;
-  if (ocr && typeof ocr.text === "string") out.ocr = { text: ocr.text.slice(0, 2_000_000), lang: str(ocr.lang, "fra", 20), at: str(ocr.at, "", 40) };
+  if (ocr && typeof ocr.text === "string")
+    out.ocr = { text: ocr.text.slice(0, 2_000_000), lang: str(ocr.lang, "fra", 20), at: str(ocr.at, "", 40) };
   const src = d.source as { name?: unknown; mime?: unknown } | undefined;
   if (src && typeof src.name === "string") out.source = { name: str(src.name, "", 200), mime: str(src.mime, "", 100) };
   return out;

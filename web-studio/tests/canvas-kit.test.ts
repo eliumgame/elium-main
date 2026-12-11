@@ -86,10 +86,7 @@ describe("canvas-kit/geometry", () => {
 
 describe("canvas-kit/snap", () => {
   it("aimante le centre de l'objet sur le centre de la page et renvoie le guide", () => {
-    const r = snapRect(
-      { x: 46, y: 10, w: 10, h: 10 },
-      { threshold: 2, frame: { x: 0, y: 0, w: 100, h: 100 } },
-    );
+    const r = snapRect({ x: 46, y: 10, w: 10, h: 10 }, { threshold: 2, frame: { x: 0, y: 0, w: 100, h: 100 } });
     expect(r.x).toBe(45); // centre 50
     expect(r.guides).toContainEqual({ x: 50 });
   });
@@ -136,7 +133,8 @@ describe("canvas-kit/shapes + sanitize", () => {
   });
 
   it("le HTML riche est assaini (script, handlers, formulaires) et réduit en texte", () => {
-    const dirty = '<p onclick="x()">Bonjour <b>monde</b><script>alert(1)</script><img src=x onerror=alert(1)><form></form></p>';
+    const dirty =
+      '<p onclick="x()">Bonjour <b>monde</b><script>alert(1)</script><img src=x onerror=alert(1)><form></form></p>';
     const clean = sanitizeRichHtml(dirty);
     expect(clean).not.toMatch(/script|onclick|onerror|<img|<form/i);
     expect(richHtmlToText(clean)).toBe("Bonjour monde");

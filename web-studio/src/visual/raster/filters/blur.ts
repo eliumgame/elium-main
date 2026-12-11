@@ -65,7 +65,10 @@ export function gaussianBlur(src: Pixmap, params: { radius: number }, job?: Job)
     for (let y = 0; y < h; y++) {
       tick(job, (y / h) * 0.5);
       let si = y * w * 4;
-      const p0 = planes[0]!, p1 = planes[1]!, p2 = planes[2]!, p3 = planes[3]!;
+      const p0 = planes[0]!,
+        p1 = planes[1]!,
+        p2 = planes[2]!,
+        p3 = planes[3]!;
       for (let x = 0; x < w; x++, si += 4) {
         const a = sd[si + 3]!;
         p0[x] = sd[si]! * a;
@@ -148,7 +151,10 @@ export function directionalBlur(src: Pixmap, params: { angle: number; distance: 
   for (let y = 0; y < h; y++) {
     tick(job, y / h);
     for (let x = 0; x < w; x++) {
-      let ar = 0, ag = 0, ab = 0, aa = 0;
+      let ar = 0,
+        ag = 0,
+        ab = 0,
+        aa = 0;
       let px = x + startX;
       let py = y + startY;
       for (let k = 0; k < n; k++, px += stepX, py += stepY) {

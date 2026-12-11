@@ -78,14 +78,21 @@ describe("color : luminance", () => {
 
 describe("color : LUT de courbes", () => {
   it("identité avec deux points alignés ou moins de deux points", () => {
-    const lut = buildCurveLut([[0, 0], [255, 255]]);
+    const lut = buildCurveLut([
+      [0, 0],
+      [255, 255],
+    ]);
     for (let i = 0; i < 256; i++) expect(lut[i]).toBe(i);
     const lut2 = buildCurveLut([[10, 200]]);
     for (let i = 0; i < 256; i++) expect(lut2[i]).toBe(i);
   });
 
   it("passe par les points de contrôle et reste constante au-delà", () => {
-    const lut = buildCurveLut([[50, 20], [128, 160], [200, 230]]);
+    const lut = buildCurveLut([
+      [50, 20],
+      [128, 160],
+      [200, 230],
+    ]);
     expect(lut[50]).toBe(20);
     expect(lut[128]).toBe(160);
     expect(lut[200]).toBe(230);
@@ -94,7 +101,12 @@ describe("color : LUT de courbes", () => {
   });
 
   it("monotone, sans dépassement, avec des points qui forceraient un overshoot", () => {
-    const lut = buildCurveLut([[0, 0], [64, 200], [128, 210], [255, 255]]);
+    const lut = buildCurveLut([
+      [0, 0],
+      [64, 200],
+      [128, 210],
+      [255, 255],
+    ]);
     for (let i = 1; i < 256; i++) expect(lut[i]!).toBeGreaterThanOrEqual(lut[i - 1]!);
     for (let i = 0; i < 256; i++) {
       expect(lut[i]!).toBeGreaterThanOrEqual(0);
@@ -105,9 +117,17 @@ describe("color : LUT de courbes", () => {
   });
 
   it("points désordonnés, abscisses dupliquées et inversion", () => {
-    const lut = buildCurveLut([[255, 0], [0, 255]]);
+    const lut = buildCurveLut([
+      [255, 0],
+      [0, 255],
+    ]);
     for (let i = 0; i < 256; i++) expect(Math.abs(lut[i]! - (255 - i))).toBeLessThanOrEqual(1);
-    const dup = buildCurveLut([[0, 0], [100, 50], [100, 120], [255, 255]]);
+    const dup = buildCurveLut([
+      [0, 0],
+      [100, 50],
+      [100, 120],
+      [255, 255],
+    ]);
     expect(dup[100]).toBe(120);
   });
 });

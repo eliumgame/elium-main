@@ -349,8 +349,20 @@ export default function HomeView(p: HomeViewProps) {
       icon: <Presentation size={26} />,
       onClick: p.onNewSlides,
     },
-    { key: "visual", name: t("kind.visual"), desc: t("home.app.visual"), icon: <Palette size={26} />, onClick: p.onNewVisual },
-    { key: "retouch", name: t("home.tile.retouch"), desc: t("home.app.retouch"), icon: <ImageIcon size={26} />, onClick: p.onNewRetouch },
+    {
+      key: "visual",
+      name: t("kind.visual"),
+      desc: t("home.app.visual"),
+      icon: <Palette size={26} />,
+      onClick: p.onNewVisual,
+    },
+    {
+      key: "retouch",
+      name: t("home.tile.retouch"),
+      desc: t("home.app.retouch"),
+      icon: <ImageIcon size={26} />,
+      onClick: p.onNewRetouch,
+    },
     { key: "pdf", name: t("kind.pdf"), desc: t("home.app.pdf"), icon: <FileType size={26} />, onClick: p.onNewPdf },
   ];
 

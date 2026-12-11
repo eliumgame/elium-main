@@ -7,7 +7,13 @@ import { useI18n } from "../../i18n";
 import type { NewDocOptions } from "../model/doc";
 import { ARTBOARD_PRESETS, ARTBOARD_LIMITS, presetById, type Unit } from "../model/units";
 
-export default function NewVisualDialog({ onCreate, onCancel }: { onCreate: (o: NewDocOptions) => void; onCancel: () => void }) {
+export default function NewVisualDialog({
+  onCreate,
+  onCancel,
+}: {
+  onCreate: (o: NewDocOptions) => void;
+  onCancel: () => void;
+}) {
   const { t } = useI18n();
   const [presetId, setPresetId] = useState("a4-landscape");
   const [w, setW] = useState(1080);
@@ -28,7 +34,11 @@ export default function NewVisualDialog({ onCreate, onCancel }: { onCreate: (o: 
   }, [preset]);
 
   const submit = () =>
-    onCreate(custom ? { width: w, height: h, unit, dpi, bleed: bleed || undefined, background: bg } : { presetId, dpi, bleed: bleed || undefined, background: bg });
+    onCreate(
+      custom
+        ? { width: w, height: h, unit, dpi, bleed: bleed || undefined, background: bg }
+        : { presetId, dpi, bleed: bleed || undefined, background: bg },
+    );
 
   return (
     <div className="vs-modal-back" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
@@ -60,11 +70,23 @@ export default function NewVisualDialog({ onCreate, onCancel }: { onCreate: (o: 
             <div className="vs-grid3">
               <label>
                 {t("visual.new.width")}
-                <input type="number" min={ARTBOARD_LIMITS[unit].min} max={ARTBOARD_LIMITS[unit].max} value={w} onChange={(e) => setW(Number(e.target.value))} />
+                <input
+                  type="number"
+                  min={ARTBOARD_LIMITS[unit].min}
+                  max={ARTBOARD_LIMITS[unit].max}
+                  value={w}
+                  onChange={(e) => setW(Number(e.target.value))}
+                />
               </label>
               <label>
                 {t("visual.new.height")}
-                <input type="number" min={ARTBOARD_LIMITS[unit].min} max={ARTBOARD_LIMITS[unit].max} value={h} onChange={(e) => setH(Number(e.target.value))} />
+                <input
+                  type="number"
+                  min={ARTBOARD_LIMITS[unit].min}
+                  max={ARTBOARD_LIMITS[unit].max}
+                  value={h}
+                  onChange={(e) => setH(Number(e.target.value))}
+                />
               </label>
               <label>
                 {t("visual.new.unit")}
@@ -88,7 +110,14 @@ export default function NewVisualDialog({ onCreate, onCancel }: { onCreate: (o: 
             </label>
             <label>
               {t("visual.new.bleed")} ({custom ? unit : (preset?.unit ?? "px")})
-              <input type="number" min={0} max={50} step={0.5} value={bleed} onChange={(e) => setBleed(Number(e.target.value))} />
+              <input
+                type="number"
+                min={0}
+                max={50}
+                step={0.5}
+                value={bleed}
+                onChange={(e) => setBleed(Number(e.target.value))}
+              />
             </label>
             <label>
               {t("visual.new.background")}

@@ -23,8 +23,10 @@ function makeHost(session: RasterSession) {
   const host: RasterHost = {
     session,
     notify,
-    runJob: async <T,>(_label: string, fn: (job: { signal: { aborted: boolean }; progress: (f: number) => void }) => Promise<T>) =>
-      fn({ signal: { aborted: false }, progress: () => undefined }),
+    runJob: async <T,>(
+      _label: string,
+      fn: (job: { signal: { aborted: boolean }; progress: (f: number) => void }) => Promise<T>,
+    ) => fn({ signal: { aborted: false }, progress: () => undefined }),
     fg: [0, 0, 0],
     bg: [255, 255, 255],
     setFg: () => undefined,

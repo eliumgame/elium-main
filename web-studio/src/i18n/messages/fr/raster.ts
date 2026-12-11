@@ -5,8 +5,10 @@ export const frRaster = {
   "raster.view.save_failed": "L'enregistrement automatique a échoué : {error}. Votre travail reste modifiable.",
   "raster.view.job_cancelled": "Opération annulée.",
   "raster.view.job_failed": "L'opération a échoué : {error}",
-  "raster.view.missing_layers": "Pixels introuvables pour : {names}. Ces calques s'ouvrent vides ; le reste du document est intact.",
-  "raster.view.memory_tight": "La mémoire de ce document approche de sa limite. Aplatissez les calques ou réduisez l'image avant de continuer.",
+  "raster.view.missing_layers":
+    "Pixels introuvables pour : {names}. Ces calques s'ouvrent vides ; le reste du document est intact.",
+  "raster.view.memory_tight":
+    "La mémoire de ce document approche de sa limite. Aplatissez les calques ou réduisez l'image avant de continuer.",
   "raster.view.flatten": "Aplatir",
   "raster.view.reduce": "Réduire l'image",
   "raster.view.options": "Options de l'outil",
@@ -89,7 +91,8 @@ export const frRaster = {
   "raster.view.panel.adjust": "Réglages",
   "raster.view.panel.selection": "Sélection",
   "raster.view.panel.history": "Historique",
-  "raster.view.adjust_intro": "Un réglage est un calque non destructif : il s'applique à tout ce qui est dessous et reste modifiable.",
+  "raster.view.adjust_intro":
+    "Un réglage est un calque non destructif : il s'applique à tout ce qui est dessous et reste modifiable.",
   "raster.view.adj.exposure": "Exposition",
   "raster.view.adj.brightness": "Luminosité",
   "raster.view.adj.contrast": "Contraste",

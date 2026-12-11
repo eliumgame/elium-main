@@ -27,7 +27,13 @@ import {
 } from "lucide-react";
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import { useI18n, type MessageKey, type PluralKey } from "../../../i18n";
-import { ADJUSTMENT_TYPES, RASTER_BLEND_MODES, RASTER_LIMITS, RasterLimitError, type RasterBlendMode } from "../model/doc";
+import {
+  ADJUSTMENT_TYPES,
+  RASTER_BLEND_MODES,
+  RASTER_LIMITS,
+  RasterLimitError,
+  type RasterBlendMode,
+} from "../model/doc";
 import { useRasterHost, useSessionVersion } from "./host";
 import "./raster-panels.css";
 
@@ -65,7 +71,10 @@ export default function RasterLayersPanel() {
   const maskOn = active.maskEnabled !== false;
   const q = query.trim().toLocaleLowerCase();
   // Dessus en haut : on inverse l'ordre du modèle (index 0 = dessous) en gardant l'index réel de chaque calque.
-  const shown = layers.map((layer, index) => ({ layer, index })).reverse().filter(({ layer }) => !q || layer.name.toLocaleLowerCase().includes(q));
+  const shown = layers
+    .map((layer, index) => ({ layer, index }))
+    .reverse()
+    .filter(({ layer }) => !q || layer.name.toLocaleLowerCase().includes(q));
   const tabStopId = shown.some((r) => r.layer.id === active.id) ? active.id : shown[0]?.layer.id;
 
   const run = (fn: () => void) => {
@@ -117,7 +126,8 @@ export default function RasterLayersPanel() {
     setLiveOpacity(null);
     if (!live) return;
     const l = session.layer(live.id);
-    if (l && Math.round(l.opacity * 100) !== live.v) run(() => session.updateLayer(live.id, { opacity: live.v / 100 }, t(key("hist_opacity"))));
+    if (l && Math.round(l.opacity * 100) !== live.v)
+      run(() => session.updateLayer(live.id, { opacity: live.v / 100 }, t(key("hist_opacity"))));
   };
 
   // --- Actions de pile ----------------------------------------------------------------------------
@@ -184,7 +194,8 @@ export default function RasterLayersPanel() {
     if (to >= 0) run(() => session.moveLayer(from, to));
   };
 
-  const kindLabel = (k: "raster" | "adjustment") => t(key(k === "raster" ? "layer_kind_raster" : "layer_kind_adjustment"));
+  const kindLabel = (k: "raster" | "adjustment") =>
+    t(key(k === "raster" ? "layer_kind_raster" : "layer_kind_adjustment"));
 
   return (
     <section className="rp-panel" aria-label={t(key("layers_title"))}>
@@ -204,19 +215,42 @@ export default function RasterLayersPanel() {
         <IconBtn label={t(key("duplicate"))} onClick={() => run(() => void session.duplicateLayer(active.id))}>
           <Copy size={15} />
         </IconBtn>
-        <IconBtn label={t(key("delete"))} disabled={layers.length <= 1} onClick={() => run(() => void session.deleteLayer(active.id))}>
+        <IconBtn
+          label={t(key("delete"))}
+          disabled={layers.length <= 1}
+          onClick={() => run(() => void session.deleteLayer(active.id))}
+        >
           <Trash2 size={15} />
         </IconBtn>
-        <IconBtn label={t(key("merge_down"))} disabled={!canMerge} onClick={() => run(() => void session.mergeDown(active.id))}>
+        <IconBtn
+          label={t(key("merge_down"))}
+          disabled={!canMerge}
+          onClick={() => run(() => void session.mergeDown(active.id))}
+        >
           <Merge size={15} />
         </IconBtn>
-        <IconBtn label={t(key("flatten"))} disabled={!canFlatten} onClick={() => (layers.length > 1 ? setConfirmFlatten(true) : run(() => session.flatten()))}>
+        <IconBtn
+          label={t(key("flatten"))}
+          disabled={!canFlatten}
+          onClick={() => (layers.length > 1 ? setConfirmFlatten(true) : run(() => session.flatten()))}
+        >
           <Layers size={15} />
         </IconBtn>
-        <IconBtn label={t(key("clip"))} pressed={!!active.clipped} disabled={activeIndex <= 0} onClick={() => run(() => session.updateLayer(active.id, { clipped: !active.clipped }, t(key("hist_clip"))))}>
+        <IconBtn
+          label={t(key("clip"))}
+          pressed={!!active.clipped}
+          disabled={activeIndex <= 0}
+          onClick={() => run(() => session.updateLayer(active.id, { clipped: !active.clipped }, t(key("hist_clip"))))}
+        >
           <Link2 size={15} />
         </IconBtn>
-        <IconBtn ref={tagBtn} label={t(key("tag_menu"))} haspopup expanded={menu === "tag"} onClick={() => setMenu(menu === "tag" ? null : "tag")}>
+        <IconBtn
+          ref={tagBtn}
+          label={t(key("tag_menu"))}
+          haspopup
+          expanded={menu === "tag"}
+          onClick={() => setMenu(menu === "tag" ? null : "tag")}
+        >
           <Tag size={15} />
         </IconBtn>
         <IconBtn label={t(key("move_up"))} disabled={!canMoveUp} onClick={() => move(active.id, 1)}>
@@ -228,7 +262,13 @@ export default function RasterLayersPanel() {
       </div>
 
       {menu === "adjust" && (
-        <div ref={menuRef} className="rp-menu rp-menu--adjust" role="menu" aria-label={t(key("adjust_menu"))} onKeyDown={onMenuKey}>
+        <div
+          ref={menuRef}
+          className="rp-menu rp-menu--adjust"
+          role="menu"
+          aria-label={t(key("adjust_menu"))}
+          onKeyDown={onMenuKey}
+        >
           {ADJUSTMENT_TYPES.map((type) => (
             <button key={type} type="button" role="menuitem" onClick={() => chooseAdjustment(type)}>
               {t(key(`adj_${slug(type)}`))}
@@ -243,7 +283,14 @@ export default function RasterLayersPanel() {
             {t(key("tag_none"))}
           </button>
           {TAGS.map((tag) => (
-            <button key={tag} type="button" role="menuitemradio" aria-checked={active.colorTag === tag} data-tag={tag} onClick={() => setTag(tag)}>
+            <button
+              key={tag}
+              type="button"
+              role="menuitemradio"
+              aria-checked={active.colorTag === tag}
+              data-tag={tag}
+              onClick={() => setTag(tag)}
+            >
               <span className="rp-tagdot" aria-hidden="true" />
               {t(key(`tag_${tag}`))}
             </button>
@@ -368,7 +415,12 @@ export default function RasterLayersPanel() {
                 </button>
               )}
               {tag && (
-                <span className="rp-layer__badge" role="img" aria-label={t(key("layer_tag"), { tag: t(key(`tag_${tag}`)) })} title={t(key(`tag_${tag}`))}>
+                <span
+                  className="rp-layer__badge"
+                  role="img"
+                  aria-label={t(key("layer_tag"), { tag: t(key(`tag_${tag}`)) })}
+                  title={t(key(`tag_${tag}`))}
+                >
                   <span className="rp-tagdot" data-tag={tag} style={{ margin: 0 }} />
                 </span>
               )}
@@ -384,7 +436,12 @@ export default function RasterLayersPanel() {
                 </span>
               )}
               {l.clipped && index > 0 && (
-                <span className="rp-layer__badge" role="img" aria-label={t(key("layer_clipped"))} title={t(key("layer_clipped"))}>
+                <span
+                  className="rp-layer__badge"
+                  role="img"
+                  aria-label={t(key("layer_clipped"))}
+                  title={t(key("layer_clipped"))}
+                >
                   <Link2 size={13} />
                 </span>
               )}
@@ -461,7 +518,12 @@ export default function RasterLayersPanel() {
             <button type="button" className="rp-btn" onClick={() => run(() => void session.addMask(active.id))}>
               {t(key("mask_add"))}
             </button>
-            <button type="button" className="rp-btn" disabled={!session.selection} onClick={() => run(() => void session.addMask(active.id, true))}>
+            <button
+              type="button"
+              className="rp-btn"
+              disabled={!session.selection}
+              onClick={() => run(() => void session.addMask(active.id, true))}
+            >
               {t(key("mask_add_selection"))}
             </button>
           </>
@@ -471,11 +533,24 @@ export default function RasterLayersPanel() {
               type="button"
               className="rp-btn"
               aria-pressed={maskOn}
-              onClick={() => run(() => session.updateLayer(active.id, { maskEnabled: !maskOn }, t(key(maskOn ? "hist_mask_disabled" : "hist_mask_enabled"))))}
+              onClick={() =>
+                run(() =>
+                  session.updateLayer(
+                    active.id,
+                    { maskEnabled: !maskOn },
+                    t(key(maskOn ? "hist_mask_disabled" : "hist_mask_enabled")),
+                  ),
+                )
+              }
             >
               {t(key("mask_enabled"))}
             </button>
-            <button type="button" className="rp-btn" disabled={active.kind !== "raster"} onClick={() => run(() => session.applyMask(active.id))}>
+            <button
+              type="button"
+              className="rp-btn"
+              disabled={active.kind !== "raster"}
+              onClick={() => run(() => session.applyMask(active.id))}
+            >
               {t(key("mask_apply"))}
             </button>
             <button type="button" className="rp-btn" onClick={() => run(() => session.removeMask(active.id))}>
@@ -485,10 +560,21 @@ export default function RasterLayersPanel() {
         )}
       </div>
       <div className="rp-group" role="group" aria-label={t(key("edit_target"))}>
-        <button type="button" className="rp-btn" aria-pressed={editTarget === "layer"} onClick={() => setEditTarget("layer")}>
+        <button
+          type="button"
+          className="rp-btn"
+          aria-pressed={editTarget === "layer"}
+          onClick={() => setEditTarget("layer")}
+        >
           {t(key("edit_layer"))}
         </button>
-        <button type="button" className="rp-btn" aria-pressed={editTarget === "mask"} disabled={!hasMask} onClick={() => setEditTarget("mask")}>
+        <button
+          type="button"
+          className="rp-btn"
+          aria-pressed={editTarget === "mask"}
+          disabled={!hasMask}
+          onClick={() => setEditTarget("mask")}
+        >
           {t(key("edit_mask"))}
         </button>
       </div>
@@ -506,7 +592,10 @@ interface IconBtnProps {
   children: React.ReactNode;
 }
 
-function IconBtnImpl({ label, onClick, disabled, pressed, expanded, haspopup, children }: IconBtnProps, ref: React.Ref<HTMLButtonElement>) {
+function IconBtnImpl(
+  { label, onClick, disabled, pressed, expanded, haspopup, children }: IconBtnProps,
+  ref: React.Ref<HTMLButtonElement>,
+) {
   return (
     <button
       ref={ref}

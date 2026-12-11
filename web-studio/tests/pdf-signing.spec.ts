@@ -101,9 +101,7 @@ test.describe("PDF — signature avec certificat", () => {
     expect(problems).toEqual([]);
   });
 
-  test("Remplir : coche, croix, point, date", async ({
-    page,
-  }) => {
+  test("Remplir : coche, croix, point, date", async ({ page }) => {
     const problems: string[] = [];
     page.on("pageerror", (e) => problems.push(e.message));
     await open(page, await prepared());

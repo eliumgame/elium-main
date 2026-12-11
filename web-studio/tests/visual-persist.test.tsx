@@ -97,7 +97,8 @@ describe("useVisualStore — reprise, historique, coffre", () => {
 
   it("historique : 100 pas au maximum, un geste coalescé (checkpoint + setQuiet) = 1 pas", () => {
     const { result } = renderHook(() => useVisualStore({}));
-    for (let i = 0; i < 130; i++) act(() => result.current.set((d) => addNodes(d, d.pages[0]!.id, [newRect(i, 0, 10, 10)])));
+    for (let i = 0; i < 130; i++)
+      act(() => result.current.set((d) => addNodes(d, d.pages[0]!.id, [newRect(i, 0, 10, 10)])));
     let steps = 0;
     while (result.current.canUndo) {
       act(() => result.current.undo());

@@ -75,13 +75,9 @@ function ShapeSvg({ el }: { el: SlideElement }) {
     const r = kind === "roundRect" ? clamp(el.radius ?? 12, 0, 50) : 0;
     inner = <rect x="1" y="1" width="98" height="98" rx={r} ry={r} {...common} />;
   } else if (kind === "heart") {
-    inner = (
-      <path d={HEART_PATH} {...common} />
-    );
+    inner = <path d={HEART_PATH} {...common} />;
   } else if (kind === "cloud") {
-    inner = (
-      <path d={CLOUD_PATH} {...common} />
-    );
+    inner = <path d={CLOUD_PATH} {...common} />;
   } else if (pts) {
     inner = <polygon points={pts} {...common} />;
   } else {

@@ -19,7 +19,8 @@ export const hexToRgb = (hex: string): [number, number, number] => {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 /**
  * Accessibilité d'un dialogue modal : focus sur le premier champ (ou `[data-autofocus]`) à l'ouverture, Tab piégé dans
@@ -76,7 +77,8 @@ const PRESETS: Preset[] = [
   { id: "square", label: "raster.io.new.preset_square", width: 1080, height: 1080, dpi: 72 },
 ];
 const DPIS = [72, 96, 150, 300, 600];
-const ACCEPT = ".png,.jpg,.jpeg,.webp,.tif,.tiff,.avif,.heic,.heif,image/png,image/jpeg,image/webp,image/tiff,image/avif,image/heic,image/heif";
+const ACCEPT =
+  ".png,.jpg,.jpeg,.webp,.tif,.tiff,.avif,.heic,.heif,image/png,image/jpeg,image/webp,image/tiff,image/avif,image/heic,image/heif";
 
 type Bg = "white" | "transparent" | "color";
 
@@ -127,7 +129,12 @@ export default function NewRetouchDialog({
     onCreate({ width: w, height: h, dpi, background });
   };
 
-  const info = !error ? t("raster.io.new.info", { mpx: fmt.number(megapixelsOf(w, h), { maximumFractionDigits: 1 }), mem: fmt.bytes(layerBytes(w, h)) }) : undefined;
+  const info = !error
+    ? t("raster.io.new.info", {
+        mpx: fmt.number(megapixelsOf(w, h), { maximumFractionDigits: 1 }),
+        mem: fmt.bytes(layerBytes(w, h)),
+      })
+    : undefined;
 
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -146,7 +153,11 @@ export default function NewRetouchDialog({
         aria-labelledby="ri-new-title"
         onKeyDown={(e) => {
           onKeyDown(e);
-          if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT" && (e.target as HTMLInputElement).type !== "file") {
+          if (
+            e.key === "Enter" &&
+            (e.target as HTMLElement).tagName === "INPUT" &&
+            (e.target as HTMLInputElement).type !== "file"
+          ) {
             e.preventDefault();
             submit();
           }

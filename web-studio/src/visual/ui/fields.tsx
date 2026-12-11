@@ -5,7 +5,15 @@
  */
 import { useEffect, useId, useState } from "react";
 
-export function Section({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) {
+export function Section({
+  title,
+  children,
+  open = true,
+}: {
+  title: string;
+  children: React.ReactNode;
+  open?: boolean;
+}) {
   return (
     <details className="vs-sec" open={open}>
       <summary>{title}</summary>
@@ -126,7 +134,8 @@ export function RangeField({
 }
 
 /** Couleur `#rrggbb` ; les autres notations (rgba, nom) s'affichent en noir dans le sélecteur natif. */
-export const toHex = (c: string): string => (/^#[0-9a-f]{6}$/i.test(c) ? c : /^#[0-9a-f]{3}$/i.test(c) ? `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}` : "#000000");
+export const toHex = (c: string): string =>
+  /^#[0-9a-f]{6}$/i.test(c) ? c : /^#[0-9a-f]{3}$/i.test(c) ? `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}` : "#000000";
 
 export function ColorField({
   label,
@@ -143,7 +152,15 @@ export function ColorField({
 }) {
   return (
     <div className="vs-color">
-      <input type="color" aria-label={label} title={label} value={toHex(value)} onChange={(e) => onLive(e.target.value)} onBlur={onEnd} onPointerUp={onEnd} />
+      <input
+        type="color"
+        aria-label={label}
+        title={label}
+        value={toHex(value)}
+        onChange={(e) => onLive(e.target.value)}
+        onBlur={onEnd}
+        onPointerUp={onEnd}
+      />
       <span className="vs-color__hex">{toHex(value).toUpperCase()}</span>
       {swatches?.map((c) => (
         <button

@@ -56,7 +56,10 @@ function cssIsSafe(css: string): boolean {
 function hrefIsSafe(tag: string, value: string): boolean {
   const v = value.trim();
   if (v.startsWith("#")) return true;
-  if ((tag === "image" || tag === "feimage") && /^data:image\/(png|jpe?g|webp|gif|avif);base64,[a-z0-9+/=\s]*$/i.test(v))
+  if (
+    (tag === "image" || tag === "feimage") &&
+    /^data:image\/(png|jpe?g|webp|gif|avif);base64,[a-z0-9+/=\s]*$/i.test(v)
+  )
     return true;
   return false;
 }
@@ -105,7 +108,8 @@ export function sanitizeSvg(text: string): string {
   let src = text.replace(/^﻿/, "");
   // Entités XML (internes ou externes) : le DOCTYPE est supprimé ; toute déclaration restante est refusée.
   src = src.replace(/<!DOCTYPE[^>[]*(\[[\s\S]*?\]\s*)?>/gi, "");
-  if (/<!ENTITY/i.test(src)) throw new SvgImportError("Ce SVG déclare des entités XML, non prises en charge pour des raisons de sécurité.");
+  if (/<!ENTITY/i.test(src))
+    throw new SvgImportError("Ce SVG déclare des entités XML, non prises en charge pour des raisons de sécurité.");
 
   let xml: Document;
   try {
@@ -129,7 +133,8 @@ export function sanitizeSvg(text: string): string {
     RETURN_DOM: true,
   }) as unknown as HTMLElement;
   const svg = body.firstElementChild;
-  if (!svg || svg.nodeName.toLowerCase() !== "svg") throw new SvgImportError("SVG invalide : aucun contenu exploitable après assainissement.");
+  if (!svg || svg.nodeName.toLowerCase() !== "svg")
+    throw new SvgImportError("SVG invalide : aucun contenu exploitable après assainissement.");
 
   // Feuilles de style : on retire celles qui chargent des ressources ou contiennent du code.
   for (const s of Array.from(svg.getElementsByTagName("style"))) if (!cssIsSafe(s.textContent ?? "")) s.remove();
@@ -144,7 +149,17 @@ export function sanitizeSvg(text: string): string {
 
 // --- Longueurs, couleurs, matrices ---------------------------------------------------------------
 
-const UNIT_PX: Record<string, number> = { px: 1, pt: 96 / 72, pc: 16, mm: 96 / 25.4, cm: 96 / 2.54, in: 96, em: 16, ex: 8, "": 1 };
+const UNIT_PX: Record<string, number> = {
+  px: 1,
+  pt: 96 / 72,
+  pc: 16,
+  mm: 96 / 25.4,
+  cm: 96 / 2.54,
+  in: 96,
+  em: 16,
+  ex: 8,
+  "": 1,
+};
 
 /** Longueur SVG en px ; null si absente, invalide ou en pourcentage. */
 export function svgLength(v: string | null | undefined): number | null {
@@ -178,7 +193,10 @@ const mul = (m: Mat, n: Mat): Mat => [
   m[0] * n[4] + m[2] * n[5] + m[4],
   m[1] * n[4] + m[3] * n[5] + m[5],
 ];
-const apply = (m: Mat, x: number, y: number): [number, number] => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+const apply = (m: Mat, x: number, y: number): [number, number] => [
+  m[0] * x + m[2] * y + m[4],
+  m[1] * x + m[3] * y + m[5],
+];
 
 /** Matrice d'un attribut `transform` (translate, scale, rotate, matrix, skewX, skewY). */
 export function parseTransform(attr: string | null | undefined): Mat {
@@ -229,7 +247,13 @@ function decompose(m: Mat): Decomp | null {
   let rot = (Math.atan2(m[1], m[0]) * 180) / Math.PI;
   if (rot < 0) rot += 360;
   if (rot >= 360 - 1e-9) rot = 0;
-  return { sx, sy: Math.abs(sy), rotation: Math.round(rot * 1000) / 1000, k: Math.sqrt(Math.abs(det)), skewed: skew > 1e-3 };
+  return {
+    sx,
+    sy: Math.abs(sy),
+    rotation: Math.round(rot * 1000) / 1000,
+    k: Math.sqrt(Math.abs(det)),
+    skewed: skew > 1e-3,
+  };
 }
 
 interface Box {
@@ -321,11 +345,7 @@ function cssColor(c: RGBA): string {
   return `rgba(${c.r}, ${c.g}, ${c.b}, ${Math.round(c.a * 1000) / 1000})`;
 }
 
-type Paint =
-  | { t: "none" }
-  | { t: "color"; c: RGBA }
-  | { t: "raw"; css: string }
-  | { t: "grad"; fill: Fill };
+type Paint = { t: "none" } | { t: "color"; c: RGBA } | { t: "raw"; css: string } | { t: "grad"; fill: Fill };
 
 // --- Chemins -------------------------------------------------------------------------------------
 
@@ -406,7 +426,10 @@ function arcToCubics(
   const n = Math.max(1, Math.ceil(Math.abs(dth) / (Math.PI / 2) - 1e-9));
   const delta = dth / n;
   const t = (4 / 3) * Math.tan(delta / 4);
-  const map = (ux: number, uy: number): [number, number] => [cx + rx * cp * ux - ry * sp * uy, cy + rx * sp * ux + ry * cp * uy];
+  const map = (ux: number, uy: number): [number, number] => [
+    cx + rx * cp * ux - ry * sp * uy,
+    cy + rx * sp * ux + ry * cp * uy,
+  ];
   const out: number[][] = [];
   for (let i = 0; i < n; i++) {
     const a = th1 + i * delta;
@@ -645,7 +668,8 @@ function segsToD(segs: Seg[], dx: number, dy: number, precision: number): string
     if (s.c === "Z") out.push("Z");
     else {
       const nums: number[] = [];
-      for (let i = 0; i < s.p.length; i += 2) nums.push(round(s.p[i]! + dx, precision), round(s.p[i + 1]! + dy, precision));
+      for (let i = 0; i < s.p.length; i += 2)
+        nums.push(round(s.p[i]! + dx, precision), round(s.p[i + 1]! + dy, precision));
       out.push(s.c + nums.join(" "));
     }
   }
@@ -797,8 +821,12 @@ export function svgToNodes(svg: string, target: { x: number; y: number; w: numbe
   let minY = 0;
   let vw = 0;
   let vh = 0;
-  const vb = (root.getAttribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
-  if (vb.length === 4 && vb.every(Number.isFinite) && vb[2]! > 0 && vb[3]! > 0) [minX, minY, vw, vh] = vb as [number, number, number, number];
+  const vb = (root.getAttribute("viewBox") ?? "")
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  if (vb.length === 4 && vb.every(Number.isFinite) && vb[2]! > 0 && vb[3]! > 0)
+    [minX, minY, vw, vh] = vb as [number, number, number, number];
   else {
     vw = svgLength(root.getAttribute("width")) ?? 0;
     vh = svgLength(root.getAttribute("height")) ?? 0;
@@ -822,8 +850,10 @@ export function svgToNodes(svg: string, target: { x: number; y: number; w: numbe
 
   const declared = (el: Element): Record<string, string> => {
     const d: Record<string, string> = {};
-    for (const a of Array.from(el.attributes)) if (ALL_PROPS.has(a.name.toLowerCase())) d[a.name.toLowerCase()] = a.value.trim();
-    for (const r of sheet) if (selMatches(el, r.sel)) for (const [k, v] of Object.entries(r.decl)) if (ALL_PROPS.has(k)) d[k] = v;
+    for (const a of Array.from(el.attributes))
+      if (ALL_PROPS.has(a.name.toLowerCase())) d[a.name.toLowerCase()] = a.value.trim();
+    for (const r of sheet)
+      if (selMatches(el, r.sel)) for (const [k, v] of Object.entries(r.decl)) if (ALL_PROPS.has(k)) d[k] = v;
     const st = el.getAttribute("style");
     if (st) for (const [k, v] of Object.entries(parseDecls(st))) if (ALL_PROPS.has(k)) d[k] = v;
     return d;
@@ -911,7 +941,8 @@ export function svgToNodes(svg: string, target: { x: number; y: number; w: numbe
     const fillP = forceNoFill ? ({ t: "none" } as Paint) : paintOf(inh.fill, "fill", inh);
     const fa = parseFloat(inh["fill-opacity"] ?? "1");
     const { fill, fold: f1 } = toFill(fillP, Number.isFinite(fa) ? Math.max(0, Math.min(1, fa)) : 1);
-    if (inh["fill-rule"] === "evenodd") warn("La règle de remplissage « evenodd » n'est pas prise en charge (nonzero utilisé).");
+    if (inh["fill-rule"] === "evenodd")
+      warn("La règle de remplissage « evenodd » n'est pas prise en charge (nonzero utilisé).");
     let stroke: Stroke | undefined;
     let f2 = 1;
     const strokeP = paintOf(inh.stroke, "stroke", inh);
@@ -996,7 +1027,10 @@ export function svgToNodes(svg: string, target: { x: number; y: number; w: numbe
     const m = mul(ctx.m, parseTransform(el.getAttribute("transform")));
     for (const p of ["filter", "mask", "clip-path"] as const) {
       const v = own[p];
-      if (v && !/^none$/i.test(v)) warn(`Un effet « ${p === "filter" ? "filtre" : p === "mask" ? "masque" : "détourage"} » n'est pas converti : il est ignoré.`);
+      if (v && !/^none$/i.test(v))
+        warn(
+          `Un effet « ${p === "filter" ? "filtre" : p === "mask" ? "masque" : "détourage"} » n'est pas converti : il est ignoré.`,
+        );
     }
     const child: Ctx = { m, inh, opacity, depth: ctx.depth + 1 };
     const hidden = /^(hidden|collapse)$/i.test(inh.visibility ?? "");
@@ -1030,7 +1064,8 @@ export function svgToNodes(svg: string, target: { x: number; y: number; w: numbe
         if (!(w > 0) || !(h > 0)) return;
         const dec = decompose(m);
         if (!dec) return;
-        if (dec.skewed) return emitPath(polySegs([x, y, x + w, y, x + w, y + h, x, y + h], true), m, "Rectangle", el, inh, opacity);
+        if (dec.skewed)
+          return emitPath(polySegs([x, y, x + w, y, x + w, y + h, x, y + h], true), m, "Rectangle", el, inh, opacity);
         const rxA = el.getAttribute("rx");
         const ryA = el.getAttribute("ry");
         const r = Math.max(0, Math.min(len(rxA ?? ryA, vw, 0), w / 2, h / 2));
@@ -1066,7 +1101,15 @@ export function svgToNodes(svg: string, target: { x: number; y: number; w: numbe
       }
       case "line": {
         if (hidden) return;
-        return emitPath(polySegs([num("x1"), num("y1"), num("x2"), num("y2")], false), m, "Ligne", el, inh, opacity, true);
+        return emitPath(
+          polySegs([num("x1"), num("y1"), num("x2"), num("y2")], false),
+          m,
+          "Ligne",
+          el,
+          inh,
+          opacity,
+          true,
+        );
       }
       case "polyline":
       case "polygon": {
@@ -1076,7 +1119,14 @@ export function svgToNodes(svg: string, target: { x: number; y: number; w: numbe
           .split(/[\s,]+/)
           .map(Number);
         if (pts.length < 4 || pts.some((n) => !Number.isFinite(n))) return;
-        return emitPath(polySegs(pts, tag === "polygon"), m, tag === "polygon" ? "Polygone" : "Polyligne", el, inh, opacity);
+        return emitPath(
+          polySegs(pts, tag === "polygon"),
+          m,
+          tag === "polygon" ? "Polygone" : "Polyligne",
+          el,
+          inh,
+          opacity,
+        );
       }
       case "path": {
         if (hidden) return;

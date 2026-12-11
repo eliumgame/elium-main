@@ -69,18 +69,18 @@ export const renamePage = (doc: VisualDoc, pageId: string, name: string): Visual
 export const nodesOf = (doc: VisualDoc, pageId: string) => doc.pages.find((p) => p.id === pageId)?.layers ?? [];
 
 /** Fusionne un patch dans chaque nœud désigné (même objet si rien ne change). */
-export function patchNodes(
-  doc: VisualDoc,
-  pageId: string,
-  patches: Record<string, Partial<VisualNode>>,
-): VisualDoc {
+export function patchNodes(doc: VisualDoc, pageId: string, patches: Record<string, Partial<VisualNode>>): VisualDoc {
   return mapPage(doc, pageId, (p) => {
     let changed = false;
     const layers = p.layers.map((n) => {
       const patch = patches[n.id];
       if (!patch) return n;
       const next = { ...n, ...patch } as VisualNode;
-      if (Object.keys(patch).every((k) => Object.is((n as unknown as Record<string, unknown>)[k], (patch as Record<string, unknown>)[k])))
+      if (
+        Object.keys(patch).every((k) =>
+          Object.is((n as unknown as Record<string, unknown>)[k], (patch as Record<string, unknown>)[k]),
+        )
+      )
         return n;
       changed = true;
       return next;
@@ -98,7 +98,8 @@ export function addNodes(doc: VisualDoc, pageId: string, nodes: VisualNode[]): V
 export function removeNodes(doc: VisualDoc, pageId: string, ids: string[]): VisualDoc {
   const kill = new Set(ids);
   return mapPage(doc, pageId, (p) => {
-    for (const n of p.layers) if (n.type === "group" && kill.has(n.id)) for (const m of p.layers) if (m.groupId === n.id) kill.add(m.id);
+    for (const n of p.layers)
+      if (n.type === "group" && kill.has(n.id)) for (const m of p.layers) if (m.groupId === n.id) kill.add(m.id);
     let layers = p.layers.filter((n) => !kill.has(n.id));
     // Un groupe sans membre n'a plus lieu d'être.
     const alive = new Set(layers.map((n) => n.groupId).filter(Boolean));
@@ -171,7 +172,13 @@ export function scaleNodes(doc: VisualDoc, pageId: string, ids: string[], from: 
       ...p,
       layers: p.layers.map((n) =>
         sel.has(n.id) && !n.locked
-          ? { ...n, x: to.x + (n.x - from.x) * sx, y: to.y + (n.y - from.y) * sy, w: Math.max(1, n.w * sx), h: Math.max(1, n.h * sy) }
+          ? {
+              ...n,
+              x: to.x + (n.x - from.x) * sx,
+              y: to.y + (n.y - from.y) * sy,
+              w: Math.max(1, n.w * sx),
+              h: Math.max(1, n.h * sy),
+            }
           : n,
       ),
     };
@@ -287,7 +294,10 @@ export function alignNodes(doc: VisualDoc, pageId: string, ids: string[], mode: 
     if (!targets.length) return p;
     const out = alignRects(targets, mode, targets.length === 1 ? frame : undefined);
     const pos = new Map(targets.map((n, i) => [n.id, out[i]!]));
-    return { ...p, layers: p.layers.map((n) => (pos.has(n.id) ? { ...n, x: pos.get(n.id)!.x, y: pos.get(n.id)!.y } : n)) };
+    return {
+      ...p,
+      layers: p.layers.map((n) => (pos.has(n.id) ? { ...n, x: pos.get(n.id)!.x, y: pos.get(n.id)!.y } : n)),
+    };
   });
 }
 
@@ -297,7 +307,10 @@ export function distributeNodes(doc: VisualDoc, pageId: string, ids: string[], a
     if (targets.length < 3) return p;
     const out = distributeRects(targets, axis);
     const pos = new Map(targets.map((n, i) => [n.id, out[i]!]));
-    return { ...p, layers: p.layers.map((n) => (pos.has(n.id) ? { ...n, x: pos.get(n.id)!.x, y: pos.get(n.id)!.y } : n)) };
+    return {
+      ...p,
+      layers: p.layers.map((n) => (pos.has(n.id) ? { ...n, x: pos.get(n.id)!.x, y: pos.get(n.id)!.y } : n)),
+    };
   });
 }
 
@@ -310,7 +323,9 @@ export function matchSize(doc: VisualDoc, pageId: string, ids: string[], dim: "w
     return {
       ...p,
       layers: p.layers.map((n) =>
-        targets.includes(n) && n !== ref ? { ...n, ...(dim !== "h" ? { w: ref.w } : {}), ...(dim !== "w" ? { h: ref.h } : {}) } : n,
+        targets.includes(n) && n !== ref
+          ? { ...n, ...(dim !== "h" ? { w: ref.w } : {}), ...(dim !== "w" ? { h: ref.h } : {}) }
+          : n,
       ),
     };
   });

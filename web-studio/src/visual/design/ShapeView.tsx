@@ -13,7 +13,9 @@ type ShapeNode = RectNode | EllipseNode | PathNode;
 export function fillPaint(fill: Fill | undefined, id: string): { paint: string; def: React.ReactNode } {
   if (!fill || fill.type === "none") return { paint: "none", def: null };
   if (fill.type === "solid") return { paint: fill.color, def: null };
-  const stops = fill.stops.map((s, i) => <stop key={i} offset={`${Math.round(s.offset * 100)}%`} stopColor={s.color} />);
+  const stops = fill.stops.map((s, i) => (
+    <stop key={i} offset={`${Math.round(s.offset * 100)}%`} stopColor={s.color} />
+  ));
   if (fill.type === "linear") {
     const a = ((fill.angle - 90) * Math.PI) / 180; // 0° = vers le haut, comme en CSS
     const x = Math.cos(a) / 2;
@@ -38,7 +40,13 @@ export function fillPaint(fill: Fill | undefined, id: string): { paint: string; 
 }
 
 export const dashArray = (s: Stroke | undefined): string | undefined =>
-  !s ? undefined : s.dash === "dashed" ? `${s.width * 3} ${s.width * 2}` : s.dash === "dotted" ? `0 ${s.width * 2}` : undefined;
+  !s
+    ? undefined
+    : s.dash === "dashed"
+      ? `${s.width * 3} ${s.width * 2}`
+      : s.dash === "dotted"
+        ? `0 ${s.width * 2}`
+        : undefined;
 
 function ShapeViewImpl({ node }: { node: ShapeNode }) {
   const gid = `g-${node.id}`;
@@ -71,7 +79,11 @@ function ShapeViewImpl({ node }: { node: ShapeNode }) {
             markerUnits="userSpaceOnUse"
             orient={pos === "start" ? "auto-start-reverse" : "auto"}
           >
-            {kind === "arrow" ? <path d="M0,0 L10,5 L0,10 z" fill={stroke.color} /> : <circle cx="5" cy="5" r="4" fill={stroke.color} />}
+            {kind === "arrow" ? (
+              <path d="M0,0 L10,5 L0,10 z" fill={stroke.color} />
+            ) : (
+              <circle cx="5" cy="5" r="4" fill={stroke.color} />
+            )}
           </marker>
         );
       })
@@ -95,7 +107,16 @@ function ShapeViewImpl({ node }: { node: ShapeNode }) {
     const p = shapePrimitive(node.shape ?? "rect", node.radius ?? 12);
     if (p.tag === "line")
       body = (
-        <line x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} {...common} fill="none" markerStart={markerRef("start")} markerEnd={markerRef("end")} />
+        <line
+          x1={p.x1}
+          y1={p.y1}
+          x2={p.x2}
+          y2={p.y2}
+          {...common}
+          fill="none"
+          markerStart={markerRef("start")}
+          markerEnd={markerRef("end")}
+        />
       );
     else if (p.tag === "ellipse") body = <ellipse cx={p.cx} cy={p.cy} rx={p.rx} ry={p.ry} {...common} />;
     else if (p.tag === "rect") body = <rect x={p.x} y={p.y} width={p.width} height={p.height} rx={p.rx} {...common} />;

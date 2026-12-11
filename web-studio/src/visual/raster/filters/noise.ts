@@ -101,17 +101,45 @@ export function denoise(src: Pixmap, params: { strength: number }, job?: Job): P
     for (let x = 0; x < w; x++) {
       const xm = x > 0 ? x - 1 : 0;
       const xp = x < w - 1 ? x + 1 : w - 1;
-      const i0 = (ym * w + xm) * 4, i1 = (ym * w + x) * 4, i2 = (ym * w + xp) * 4;
-      const i3 = (y * w + xm) * 4, i4 = (y * w + x) * 4, i5 = (y * w + xp) * 4;
-      const i6 = (yp * w + xm) * 4, i7 = (yp * w + x) * 4, i8 = (yp * w + xp) * 4;
+      const i0 = (ym * w + xm) * 4,
+        i1 = (ym * w + x) * 4,
+        i2 = (ym * w + xp) * 4;
+      const i3 = (y * w + xm) * 4,
+        i4 = (y * w + x) * 4,
+        i5 = (y * w + xp) * 4;
+      const i6 = (yp * w + xm) * 4,
+        i7 = (yp * w + x) * 4,
+        i8 = (yp * w + xp) * 4;
       for (let c = 0; c < 3; c++) {
-        p[0] = sd[i0 + c]!; p[1] = sd[i1 + c]!; p[2] = sd[i2 + c]!;
-        p[3] = sd[i3 + c]!; p[4] = sd[i4 + c]!; p[5] = sd[i5 + c]!;
-        p[6] = sd[i6 + c]!; p[7] = sd[i7 + c]!; p[8] = sd[i8 + c]!;
+        p[0] = sd[i0 + c]!;
+        p[1] = sd[i1 + c]!;
+        p[2] = sd[i2 + c]!;
+        p[3] = sd[i3 + c]!;
+        p[4] = sd[i4 + c]!;
+        p[5] = sd[i5 + c]!;
+        p[6] = sd[i6 + c]!;
+        p[7] = sd[i7 + c]!;
+        p[8] = sd[i8 + c]!;
         // Réseau de tri optimal pour la médiane de 9 valeurs.
-        sort(1, 2); sort(4, 5); sort(7, 8); sort(0, 1); sort(3, 4); sort(6, 7);
-        sort(1, 2); sort(4, 5); sort(7, 8); sort(0, 3); sort(5, 8); sort(4, 7);
-        sort(3, 6); sort(1, 4); sort(2, 5); sort(4, 7); sort(4, 2); sort(6, 4); sort(4, 2);
+        sort(1, 2);
+        sort(4, 5);
+        sort(7, 8);
+        sort(0, 1);
+        sort(3, 4);
+        sort(6, 7);
+        sort(1, 2);
+        sort(4, 5);
+        sort(7, 8);
+        sort(0, 3);
+        sort(5, 8);
+        sort(4, 7);
+        sort(3, 6);
+        sort(1, 4);
+        sort(2, 5);
+        sort(4, 7);
+        sort(4, 2);
+        sort(6, 4);
+        sort(4, 2);
         const orig = sd[i4 + c]!;
         od[i4 + c] = orig + (p[4]! - orig) * t;
       }

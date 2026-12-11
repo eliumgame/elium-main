@@ -5,7 +5,15 @@
  */
 import { useMemo, useState } from "react";
 import { useI18n } from "../../../i18n";
-import { DEFAULT_EXPORT, EXPORT_EXT, EXPORT_MIME, exportRaster, type ExportArea, type ExportFormat, type ExportResult } from "../io/export";
+import {
+  DEFAULT_EXPORT,
+  EXPORT_EXT,
+  EXPORT_MIME,
+  exportRaster,
+  type ExportArea,
+  type ExportFormat,
+  type ExportResult,
+} from "../io/export";
 import { describeMetadata, type MetadataSummary } from "../io/metadata";
 import { RasterLimitError, assertRasterSize, megapixelsOf } from "../model/doc";
 import { selectionBounds } from "../model/selection";
@@ -30,7 +38,13 @@ const slug = (s: string) =>
     .slice(0, 60) || "image";
 
 /** Poids de sortie approximatif (octets) : sert uniquement à prévenir l'utilisateur. */
-export function estimateExportBytes(format: ExportFormat, w: number, h: number, quality: number, transparent: boolean): number {
+export function estimateExportBytes(
+  format: ExportFormat,
+  w: number,
+  h: number,
+  quality: number,
+  transparent: boolean,
+): number {
   const px = w * h;
   const q = Math.min(1, Math.max(0.01, quality));
   const jpeg = px * (0.05 + 0.35 * q * q);
@@ -80,7 +94,9 @@ export default function RasterExportDialog({
   const [quality, setQuality] = useState(Math.round(DEFAULT_EXPORT.quality * 100));
   const [area, setArea] = useState<ExportArea>("document");
   const [widthOverride, setWidthOverride] = useState<number | null>(null);
-  const [dpiChoice, setDpiChoice] = useState<string>([72, 150, 300].includes(initialDpi) ? String(initialDpi) : "custom");
+  const [dpiChoice, setDpiChoice] = useState<string>(
+    [72, 150, 300].includes(initialDpi) ? String(initialDpi) : "custom",
+  );
   const [customDpi, setCustomDpi] = useState(initialDpi);
   const [transparent, setTransparent] = useState(true);
   const [background, setBackground] = useState("#ffffff");
@@ -93,9 +109,15 @@ export default function RasterExportDialog({
   // Zone source (calculée une fois par zone : la mesure de la sélection parcourt tout le masque).
   const activeLayer = session.layer(session.doc.activeLayerId);
   const layerOk = !!activeLayer && activeLayer.kind === "raster";
-  const selBounds = useMemo(() => (session.selection ? selectionBounds(session.selection) : null), [session, session.selection]);
+  const selBounds = useMemo(
+    () => (session.selection ? selectionBounds(session.selection) : null),
+    [session, session.selection],
+  );
   const hasSelection = !!selBounds;
-  const source = area === "selection" && selBounds ? { w: selBounds.w, h: selBounds.h } : { w: session.doc.width, h: session.doc.height };
+  const source =
+    area === "selection" && selBounds
+      ? { w: selBounds.w, h: selBounds.h }
+      : { w: session.doc.width, h: session.doc.height };
 
   const outW = widthOverride ?? source.w;
   let sizeError: string | undefined;
@@ -148,7 +170,11 @@ export default function RasterExportDialog({
         job.progress(1);
         return job.signal.aborted ? undefined : r;
       } catch (e) {
-        setError(e instanceof RasterLimitError ? e.message : t("raster.io.export.error", { error: e instanceof Error ? e.message : String(e) }));
+        setError(
+          e instanceof RasterLimitError
+            ? e.message
+            : t("raster.io.export.error", { error: e instanceof Error ? e.message : String(e) }),
+        );
         return undefined;
       }
     });
@@ -168,7 +194,15 @@ export default function RasterExportDialog({
   const titleId = "ri-export-title";
   return (
     <div className="ri-back" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div ref={ref} className="ri-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-busy={busy} onKeyDown={onKeyDown}>
+      <div
+        ref={ref}
+        className="ri-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-busy={busy}
+        onKeyDown={onKeyDown}
+      >
         <h2 id={titleId}>{t("raster.io.export.title")}</h2>
         <div className="ri-form">
           <label>
@@ -185,7 +219,14 @@ export default function RasterExportDialog({
           {(format === "jpeg" || format === "webp") && (
             <label>
               {t("raster.io.export.quality", { q: quality })}
-              <input type="range" min={1} max={100} step={1} value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
+              <input
+                type="range"
+                min={1}
+                max={100}
+                step={1}
+                value={quality}
+                onChange={(e) => setQuality(Number(e.target.value))}
+              />
             </label>
           )}
 
@@ -203,7 +244,9 @@ export default function RasterExportDialog({
                 {hasSelection ? t("raster.io.export.area_selection") : t("raster.io.export.area_selection_none")}
               </option>
               <option value="layer" disabled={!layerOk}>
-                {layerOk ? t("raster.io.export.area_layer", { name: activeLayer!.name }) : t("raster.io.export.area_layer_none")}
+                {layerOk
+                  ? t("raster.io.export.area_layer", { name: activeLayer!.name })
+                  : t("raster.io.export.area_layer_none")}
               </option>
             </select>
           </label>
@@ -222,9 +265,15 @@ export default function RasterExportDialog({
           <p className="ri-hint">{t("raster.io.export.width_hint")}</p>
           {!sizeError && (
             <p className="ri-info" id="ri-export-size">
-              {t("raster.io.export.size", { w: finalW, h: outH, mpx: fmt.number(megapixelsOf(finalW, outH), { maximumFractionDigits: 1 }) })}
+              {t("raster.io.export.size", {
+                w: finalW,
+                h: outH,
+                mpx: fmt.number(megapixelsOf(finalW, outH), { maximumFractionDigits: 1 }),
+              })}
               {" · "}
-              {t("raster.io.export.weight", { mb: fmt.number(Math.max(0.1, weight / MB), { maximumFractionDigits: 1 }) })}
+              {t("raster.io.export.weight", {
+                mb: fmt.number(Math.max(0.1, weight / MB), { maximumFractionDigits: 1 }),
+              })}
             </p>
           )}
           {sizeError && (
@@ -246,14 +295,22 @@ export default function RasterExportDialog({
             {dpiChoice === "custom" && (
               <label>
                 {t("raster.io.export.dpi_custom_label")}
-                <input type="number" min={1} max={2400} value={customDpi} aria-invalid={!dpiOk} onChange={(e) => setCustomDpi(Number(e.target.value))} />
+                <input
+                  type="number"
+                  min={1}
+                  max={2400}
+                  value={customDpi}
+                  aria-invalid={!dpiOk}
+                  onChange={(e) => setCustomDpi(Number(e.target.value))}
+                />
               </label>
             )}
           </div>
 
           {!opaqueOnly && (
             <label className="ri-check">
-              <input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} /> {t("raster.io.export.transparent")}
+              <input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} />{" "}
+              {t("raster.io.export.transparent")}
             </label>
           )}
           {!effectiveTransparent && (
@@ -262,7 +319,11 @@ export default function RasterExportDialog({
               <input type="color" value={background} onChange={(e) => setBackground(e.target.value)} />
             </label>
           )}
-          {opaqueOnly && <p className="ri-hint">{t("raster.io.export.opaque_note", { format: format === "jpeg" ? "JPEG" : "PDF" })}</p>}
+          {opaqueOnly && (
+            <p className="ri-hint">
+              {t("raster.io.export.opaque_note", { format: format === "jpeg" ? "JPEG" : "PDF" })}
+            </p>
+          )}
 
           <fieldset>
             <legend>{t("raster.io.export.meta_title")}</legend>
@@ -271,7 +332,13 @@ export default function RasterExportDialog({
             ) : (
               <>
                 <label className="ri-check">
-                  <input type="checkbox" checked={effectiveStrip} disabled={!canKeep} onChange={(e) => setStrip(e.target.checked)} /> {t("raster.io.export.meta_strip")}
+                  <input
+                    type="checkbox"
+                    checked={effectiveStrip}
+                    disabled={!canKeep}
+                    onChange={(e) => setStrip(e.target.checked)}
+                  />{" "}
+                  {t("raster.io.export.meta_strip")}
                 </label>
                 {effectiveStrip && (
                   <>
@@ -301,7 +368,13 @@ export default function RasterExportDialog({
           {result && (
             <div className="ri-ok" role="status">
               <p>
-                <strong>{t("raster.io.export.result_title")}</strong> — {t("raster.io.export.done", { name: result.name, w: result.r.width, h: result.r.height, size: fmt.bytes(result.r.bytes.length) })}
+                <strong>{t("raster.io.export.result_title")}</strong> —{" "}
+                {t("raster.io.export.done", {
+                  name: result.name,
+                  w: result.r.width,
+                  h: result.r.height,
+                  size: fmt.bytes(result.r.bytes.length),
+                })}
               </p>
               {result.r.removed.length > 0 && (
                 <>
@@ -323,7 +396,9 @@ export default function RasterExportDialog({
                   </ul>
                 </>
               )}
-              {result.r.removed.length === 0 && result.r.kept.length === 0 && <p>{t("raster.io.export.result_none")}</p>}
+              {result.r.removed.length === 0 && result.r.kept.length === 0 && (
+                <p>{t("raster.io.export.result_none")}</p>
+              )}
             </div>
           )}
         </div>
@@ -331,7 +406,12 @@ export default function RasterExportDialog({
           <button type="button" className="eb eb--sm eb--ghost" onClick={onClose} disabled={busy}>
             {t("common.close")}
           </button>
-          <button type="button" className="eb eb--sm eb--primary" onClick={() => void go()} disabled={busy || !!sizeError || !dpiOk}>
+          <button
+            type="button"
+            className="eb eb--sm eb--primary"
+            onClick={() => void go()}
+            disabled={busy || !!sizeError || !dpiOk}
+          >
             {busy ? t("raster.io.export.busy") : t("raster.io.export.go")}
           </button>
         </div>

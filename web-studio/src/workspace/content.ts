@@ -32,7 +32,14 @@ import type { ContentIO } from "./backup-io";
 import { idbKv } from "./kv";
 import { isDeckPristine, isWorkbookPristine } from "./pristine";
 import { pdfStore } from "./pdf-store";
-import { copyVisual, loadVisual, reencryptVisuals, removeVisuals, saveVisual, visualStore } from "../visual/visual-store";
+import {
+  copyVisual,
+  loadVisual,
+  reencryptVisuals,
+  removeVisuals,
+  saveVisual,
+  visualStore,
+} from "../visual/visual-store";
 import { exportVisualFile, restoreAssets } from "../visual/format/resources";
 import { WorkspaceService, type ContentApi, type LegacySlot, type UntrackedDoc } from "./service";
 import type { FolderRecord, ItemKind, ItemRecord } from "./types";

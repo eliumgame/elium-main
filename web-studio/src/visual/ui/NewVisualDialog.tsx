@@ -50,7 +50,7 @@ export default function NewVisualDialog({ onCreate, onCancel }: { onCreate: (o: 
             <select value={presetId} onChange={(e) => setPresetId(e.target.value)}>
               {ARTBOARD_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {t(`visual.preset.${p.id}` as never)} — {p.width} × {p.height} {p.unit}
+                  {t(`visual.preset.${p.id.replace(/-/g, "_")}` as never)} — {p.width} × {p.height} {p.unit}
                 </option>
               ))}
               <option value="custom">{t("visual.new.custom")}</option>

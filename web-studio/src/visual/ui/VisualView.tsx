@@ -355,7 +355,7 @@ export default function VisualView({
     setPageIndex(i + 1);
   };
   const pageRemove = async (i: number) => {
-    if (doc.pages.length <= 1) return notify(t("visual.pages.last_one"));
+    if (doc.pages.length <= 1) return notify(t("visual.pages.last_min"));
     if (doc.pages[i]!.layers.length && !(await dialogs.confirm({ title: t("visual.pages.delete"), message: doc.pages[i]!.name, confirmLabel: t("visual.pages.delete") }))) return;
     commit((d) => removePage(d, d.pages[i]!.id));
     setPageIndex(Math.max(0, Math.min(i, doc.pages.length - 2)));

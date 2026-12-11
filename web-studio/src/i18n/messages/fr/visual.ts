@@ -27,15 +27,15 @@ export const frVisual = {
   "visual.error.generic": "Une erreur est survenue : {error}. Votre travail reste modifiable.",
 
   // Nouveau document
-  "visual.preset.a4-portrait": "A4 portrait",
-  "visual.preset.a4-landscape": "A4 paysage",
-  "visual.preset.a3-portrait": "A3 portrait",
-  "visual.preset.a5-portrait": "A5 portrait",
-  "visual.preset.square-1080": "Carré 1080 (Instagram)",
-  "visual.preset.story-1080": "Story 1080 × 1920",
+  "visual.preset.a4_portrait": "A4 portrait",
+  "visual.preset.a4_landscape": "A4 paysage",
+  "visual.preset.a3_portrait": "A3 portrait",
+  "visual.preset.a5_portrait": "A5 portrait",
+  "visual.preset.square_1080": "Carré 1080 (Instagram)",
+  "visual.preset.story_1080": "Story 1080 × 1920",
   "visual.preset.linkedin": "Post LinkedIn",
   "visual.preset.badge": "Badge",
-  "visual.preset.business-card": "Carte de visite",
+  "visual.preset.business_card": "Carte de visite",
   "visual.new.title": "Nouveau visuel",
   "visual.new.preset": "Format",
   "visual.new.custom": "Taille personnalisée",
@@ -245,7 +245,7 @@ export const frVisual = {
   "visual.pages.move_down": "Descendre la page",
   "visual.pages.rename": "Renommer la page",
   "visual.pages.page_n": "Page {n} sur {total}",
-  "visual.pages.last_one": "Un visuel garde au moins une page.",
+  "visual.pages.last_min": "Un visuel garde au moins une page.",
   "visual.pages.format_note": "Toutes les pages partagent le même format.",
 
   // Gabarits et marque

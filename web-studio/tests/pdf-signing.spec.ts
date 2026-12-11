@@ -86,7 +86,7 @@ test.describe("PDF — signature avec certificat", () => {
     await page.getByRole("tab", { name: "Protéger" }).click();
     await page.getByRole("button", { name: "Signer", exact: true }).first().click();
     dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("Signature invisible");
+    await expect(dialog.getByRole("radio", { name: "Invisible" })).toHaveAttribute("aria-checked", "true");
     await expect(dialog.getByRole("radio", { name: /Test Signataire/ })).toBeChecked();
     const second = await downloaded(page, () => dialog.getByRole("button", { name: "Signer", exact: true }).click());
     expect(Buffer.from(second.subarray(0, first.length)).equals(Buffer.from(first))).toBe(true);
@@ -101,7 +101,7 @@ test.describe("PDF — signature avec certificat", () => {
     expect(problems).toEqual([]);
   });
 
-  test("Remplir et signer : coche, croix, point, date, initiales mémorisées d'un document à l'autre", async ({
+  test("Remplir : coche, croix, point, date", async ({
     page,
   }) => {
     const problems: string[] = [];
@@ -117,29 +117,6 @@ test.describe("PDF — signature avec certificat", () => {
       new Date().toLocaleDateString("fr-FR"),
     );
 
-    await page.getByRole("button", { name: "Initiales", exact: true }).click();
-    let dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("Initiales");
-    await dialog.getByRole("button", { name: "Saisir" }).click();
-    await dialog.getByRole("textbox").first().fill("TS");
-    await dialog.getByRole("button", { name: "Placer sur la page" }).click();
-    await expect(marks).toHaveCount(5);
-
-    // Another session: the initials are still offered.
-    await page.reload();
-    await page.getByRole("button", { name: /^PDF/ }).click();
-    await page.setInputFiles('input[type="file"][accept*="pdf"]', {
-      name: "autre.pdf",
-      mimeType: "application/pdf",
-      buffer: await prepared(),
-    });
-    await expect(page.locator(".pdfx-canvas").first()).toBeVisible();
-    await page.getByRole("tab", { name: "Formulaires" }).click();
-    await page.getByRole("button", { name: "Initiales", exact: true }).click();
-    dialog = page.getByRole("dialog");
-    await expect(dialog.getByTitle("Utiliser")).toHaveCount(1);
-    await dialog.getByTitle("Utiliser").click();
-    await expect(page.locator("[data-annot-id]")).toHaveCount(1);
     expect(problems).toEqual([]);
   });
 });

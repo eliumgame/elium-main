@@ -11,15 +11,11 @@
  *  - Handwritten signatures and initials (pictures) for « Remplir et signer ».
  */
 
-import type { SavedSignature } from "../ops/sign";
-import { reportError } from "../../ui/crash-log";
-
 import { openMigrated } from "../../format/idb-migrate";
 import { PDF_IDS_SPEC } from "../../format/db-specs";
 import { markDirty } from "../../workspace/sync-dirty";
 const STORE = "ids";
 const TRUST = "trusted";
-const MARKS = "marks";
 
 export type DigitalId =
   | { id: string; kind: "self"; name: string; created: number; key: CryptoKey; cert: Uint8Array }
@@ -105,26 +101,6 @@ export async function removeTrusted(id: string): Promise<void> {
 export async function trustAnchors(): Promise<Uint8Array[]> {
   const [trusted, ids] = await Promise.all([listTrusted(), listIds()]);
   return [...trusted.map((t) => t.cert), ...ids.map((i) => i.cert)];
-}
-
-/** Saved handwritten signatures and initials (pictures), oldest first. */
-export async function listSavedMarks(): Promise<SavedSignature[]> {
-  try {
-    const all = await run<SavedSignature[]>(MARKS, "readonly", (s) => s.getAll() as IDBRequest<SavedSignature[]>);
-    return all.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  } catch {
-    return [];
-  }
-}
-
-export async function saveMark(mark: SavedSignature): Promise<void> {
-  await run(MARKS, "readwrite", (s) => s.put(mark)).catch((e) => reportError("pdf.marks.save", e));
-  markDirty("marques-pdf");
-}
-
-export async function removeMark(id: string): Promise<void> {
-  await run(MARKS, "readwrite", (s) => s.delete(id)).catch((e) => reportError("pdf.marks.remove", e));
-  markDirty("marques-pdf");
 }
 
 function sameBytes(a: Uint8Array, b: Uint8Array): boolean {

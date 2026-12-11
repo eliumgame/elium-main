@@ -98,7 +98,6 @@ import {
   X,
   Dot,
   CalendarDays,
-  PenLine,
   PieChart,
   Presentation,
   Archive,
@@ -540,7 +539,13 @@ export default function Ribbon(p: RibbonProps) {
                   onClick={T("note")}
                   active={p.tool === "note"}
                 />
-                <Cmd big icon={<PenTool size={19} />} label="Signer" onClick={C("signature")} />
+                <Cmd
+                  big
+                  icon={<PenSquare size={19} />}
+                  label="Signer"
+                  onClick={C("signPades")}
+                  title="Signature protégée (certificat numérique, horodatage Elium)"
+                />
                 <Cmd big icon={<TextCursorInput size={19} />} label="Modifier le texte" onClick={C("editMode")} />
               </Group>
               <Group title="Document">
@@ -868,7 +873,7 @@ export default function Ribbon(p: RibbonProps) {
                 <Cmd icon={<Ban size={17} />} onClick={C("formReset")} label="Réinitialiser" disabled={!p.hasForm} />
                 <Cmd icon={<Lock size={17} />} onClick={C("formFlatten")} label="Aplatir" disabled={!p.hasForm} />
               </Group>
-              <Group title="Remplir et signer">
+              <Group title="Remplir">
                 <Cmd
                   icon={<Type size={17} />}
                   onClick={T("typewriter")}
@@ -884,19 +889,6 @@ export default function Ribbon(p: RibbonProps) {
                   onClick={C("fsDate")}
                   label="Date"
                   title="Ajouter la date du jour"
-                />
-                <Cmd
-                  big
-                  icon={<PenTool size={19} />}
-                  label="Signer"
-                  onClick={C("signature")}
-                  title="Ajouter votre signature manuscrite"
-                />
-                <Cmd
-                  icon={<PenLine size={17} />}
-                  onClick={C("initials")}
-                  label="Initiales"
-                  title="Ajouter vos initiales"
                 />
               </Group>
               <Group title="Créer des champs">

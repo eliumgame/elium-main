@@ -18,6 +18,7 @@ import {
   type TrustedIdentity,
 } from "./identities";
 import { loadPdfPrefs, savePdfPrefs } from "./prefs";
+import { SignaturePad, type SignatureImage } from "./SignaturePad";
 
 export const SIGN_REASONS = [
   "Je suis l'auteur de ce document",
@@ -33,8 +34,15 @@ export interface SignChoice {
     PadesSignOptions,
     "reason" | "location" | "contactInfo" | "look" | "certify" | "lockDocument" | "tsaUrl"
   >;
-  /** Show the placed picture in the appearance. */
-  picture: boolean;
+  /** Apparence visible choisie dans la boîte (la position exacte est calculée par l'espace de travail). */
+  appearance: {
+    mode: "none" | "text" | "draw";
+    /** Dessin de la signature (PNG), si « Dessin ». */
+    png?: Uint8Array;
+    ratio?: number;
+    anchor: "bottom-right" | "bottom-left" | "top-right" | "top-left";
+    withText: boolean;
+  };
 }
 
 function certName(der: Uint8Array): Promise<string> {
@@ -105,22 +113,39 @@ function NewIdForm({ author, onDone }: { author: string; onDone: (id: DigitalId 
   );
 }
 
+export const ELIUM_TSA_URL = "https://tsa.nmty.fr/tsr";
+
+/** Où poser une signature visible qui n'a pas de champ préparé. */
+export type SignAnchor = "bottom-right" | "bottom-left" | "top-right" | "top-left";
+export type SignAppearanceMode = "none" | "text" | "draw";
+
+const ANCHORS: [SignAnchor, string][] = [
+  ["top-left", "Haut gauche"],
+  ["top-right", "Haut droite"],
+  ["bottom-left", "Bas gauche"],
+  ["bottom-right", "Bas droite"],
+];
+
 export function SignDialog({
   author,
   placement,
-  hasPicture,
+  hasField,
+  pageLabel,
   canCertify,
   initialCertify = false,
   onConfirm,
   onClose,
 }: {
   author: string;
-  /** Where the signature goes, in words. */
+  /** Où va la signature, en toutes lettres. */
   placement: string;
-  hasPicture: boolean;
-  /** The document has no signature yet: it may be certified. */
+  /** Un champ de signature préparé a été cliqué : la position est la sienne. */
+  hasField: boolean;
+  /** Page courante, pour la signature visible hors champ. */
+  pageLabel: string;
+  /** Le document n'a encore aucune signature : il peut être certifié. */
   canCertify: boolean;
-  /** Opened from « Certifier ». */
+  /** Ouvert depuis « Certifier ». */
   initialCertify?: boolean;
   onConfirm: (c: SignChoice) => void;
   onClose: () => void;
@@ -139,11 +164,16 @@ export function SignDialog({
   const [look, setLook] = useState<SignatureLook>(
     prefs.look ?? { name: true, date: true, reason: true, location: true, labels: true, dn: false },
   );
-  const [textShown, setTextShown] = useState(prefs.text ?? true);
-  const [picture, setPicture] = useState(hasPicture);
+  const [appearance, setAppearance] = useState<SignAppearanceMode>(hasField ? "text" : "none");
+  const [textWithDrawing, setTextWithDrawing] = useState(true);
+  const [drawn, setDrawn] = useState<SignatureImage | null>(null);
+  const [anchor, setAnchor] = useState<SignAnchor>("bottom-right");
   const [lock, setLock] = useState(false);
-  const [useTsa, setUseTsa] = useState(!!prefs.useTsa);
-  const [tsaUrl, setTsaUrl] = useState(prefs.tsaUrl ?? "https://freetsa.org/tsr");
+  const [useTsa, setUseTsa] = useState(prefs.useTsa ?? true);
+  // L'ancien défaut (freetsa.org) est remplacé par la TSA Elium ; une adresse personnalisée est conservée.
+  const [tsaUrl, setTsaUrl] = useState(
+    prefs.tsaUrl && !/freetsa\.org/i.test(prefs.tsaUrl) ? prefs.tsaUrl : ELIUM_TSA_URL,
+  );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -151,14 +181,16 @@ export function SignDialog({
   useEffect(() => {
     void listIds().then((l) => {
       setIds(l);
-      if (!l.some((i) => i.id === chosen)) setChosen(l[0]?.id ?? (l.length ? "" : "new"));
-      if (!l.length) setCreating(false);
+      if (!l.some((i) => i.id === chosen)) setChosen(l[0]?.id ?? (l.length ? "" : "file"));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const id = ids?.find((i) => i.id === chosen);
   const needsPassword = chosen === "file" ? !!file : id?.kind === "p12";
+  const elium = tsaUrl === ELIUM_TSA_URL;
+  const showText = appearance === "text" || (appearance === "draw" && textWithDrawing);
+  const needsDrawing = appearance === "draw" && !drawn;
 
   const confirm = async () => {
     if (busy) return;
@@ -183,6 +215,7 @@ export function SignDialog({
       } else {
         throw new Error("Choisissez un identifiant numérique.");
       }
+      if (appearance === "draw" && !drawn) throw new Error("Dessinez, saisissez ou importez votre signature.");
       savePdfPrefs({
         signature: {
           ...loadPdfPrefs().signature,
@@ -191,23 +224,24 @@ export function SignDialog({
           location,
           contact,
           look,
-          text: textShown,
+          text: showText,
           useTsa,
           tsaUrl,
         },
       });
+      const png = appearance === "draw" && drawn ? await pngBytes(drawn.src) : undefined;
       onConfirm({
         material,
         options: {
           reason: reason.trim() || undefined,
           location: location.trim() || undefined,
           contactInfo: contact.trim() || undefined,
-          look: textShown ? look : false,
+          look: showText ? look : false,
           certify: mode === "approve" ? undefined : mode,
           lockDocument: lock || undefined,
           tsaUrl: useTsa && tsaUrl.trim() ? tsaUrl.trim() : undefined,
         },
-        picture,
+        appearance: { mode: appearance, png, ratio: drawn?.ratio, anchor, withText: showText },
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -216,42 +250,63 @@ export function SignDialog({
   };
 
   const toggle = (k: keyof SignatureLook) => setLook((l) => ({ ...l, [k]: !l[k] }));
+  const certifying = mode !== "approve";
+  const canGo = !busy && !creating && !!ids && (!!id || (chosen === "file" && !!file)) && !needsDrawing;
 
   return (
     <Modal
-      title={mode === "approve" ? "Signer avec un certificat" : "Certifier le document"}
+      title={certifying ? "Certifier le document" : "Signature protégée"}
       onClose={onClose}
+      wide
       footer={
         <>
           <button className="eb eb--outline eb--sm" onClick={onClose}>
             Annuler
           </button>
-          <button
-            className="eb eb--primary eb--sm"
-            disabled={busy || creating || !ids || (!id && chosen !== "file") || (chosen === "file" && !file)}
-            onClick={confirm}
-          >
-            {busy ? "Signature…" : mode === "approve" ? "Signer" : "Certifier"}
+          <button className="eb eb--primary eb--sm" disabled={!canGo} onClick={confirm}>
+            <ShieldCheck size={14} /> {busy ? "Signature…" : certifying ? "Certifier" : "Signer"}
           </button>
         </>
       }
     >
-      <div className="pdfx-form">
-        <p className="pdfx-form__lead">{placement}</p>
-        <fieldset className="pdfx-form__set">
-          <legend>Identifiant numérique</legend>
+      <div className="pdfx-sign">
+        <header className="pdfx-sign__hero">
+          <span className="pdfx-sign__hero-icon" aria-hidden="true">
+            <ShieldCheck size={22} />
+          </span>
+          <div>
+            <strong>Signature numérique protégée</strong>
+            <p>
+              Votre certificat scelle le document : toute modification après la signature est détectée. {placement}
+            </p>
+          </div>
+        </header>
+
+        <section className="pdfx-sign__step" aria-labelledby="sign-s1">
+          <h3 id="sign-s1">
+            <span>1</span> Qui signe ?
+          </h3>
           {ids === null && <p className="pdfx-form__note">Chargement…</p>}
-          {ids?.map((i) => (
-            <label key={i.id} className="pdfx-radio">
-              <input type="radio" checked={chosen === i.id} onChange={() => setChosen(i.id)} />
-              <KeyRound size={14} /> {i.name}{" "}
-              <em className="pdfx-muted">{i.kind === "self" ? "auto-signé" : i.fileName}</em>
+          <div className="pdfx-sign__ids" role="radiogroup" aria-label="Identifiant numérique">
+            {ids?.map((i) => (
+              <label key={i.id} className={`pdfx-sign__id${chosen === i.id ? " is-on" : ""}`}>
+                <input type="radio" name="sign-id" checked={chosen === i.id} onChange={() => setChosen(i.id)} />
+                <KeyRound size={16} aria-hidden="true" />
+                <span>
+                  <b>{i.name}</b>
+                  <em>{i.kind === "self" ? "Identité Elium (auto-signée)" : i.fileName}</em>
+                </span>
+              </label>
+            ))}
+            <label className={`pdfx-sign__id${chosen === "file" ? " is-on" : ""}`}>
+              <input type="radio" name="sign-id" checked={chosen === "file"} onChange={() => setChosen("file")} />
+              <Upload size={16} aria-hidden="true" />
+              <span>
+                <b>Fichier de certificat</b>
+                <em>.p12 ou .pfx</em>
+              </span>
             </label>
-          ))}
-          <label className="pdfx-radio">
-            <input type="radio" checked={chosen === "file"} onChange={() => setChosen("file")} />
-            Fichier de certificat (.p12, .pfx)…
-          </label>
+          </div>
           {chosen === "file" && (
             <div className="pdfx-form__row">
               <span>{file ? file.name : "Aucun fichier"}</span>
@@ -279,7 +334,7 @@ export function SignDialog({
                 value={password}
                 autoFocus
                 onChange={(e) => setPassword(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && !busy && void confirm()}
+                onKeyDown={(e) => e.key === "Enter" && canGo && void confirm()}
               />
             </label>
           )}
@@ -302,55 +357,51 @@ export function SignDialog({
             />
           ) : (
             <button className="eb eb--ghost eb--sm" onClick={() => setCreating(true)}>
-              <Plus size={14} /> Nouvel identifiant auto-signé
+              <Plus size={14} /> Créer une identité Elium
             </button>
           )}
-        </fieldset>
+        </section>
 
-        <label className="pdfx-form__row">
-          <span>Type</span>
-          <select
-            value={String(mode)}
-            onChange={(e) => setMode(e.target.value === "approve" ? "approve" : (Number(e.target.value) as 1 | 2 | 3))}
-          >
-            <option value="approve">Signature d'approbation</option>
-            {canCertify && <option value="1">Certifier : aucune modification autorisée</option>}
-            {canCertify && <option value="2">Certifier : remplissage de formulaires et signatures</option>}
-            {canCertify && <option value="3">Certifier : formulaires, signatures et commentaires</option>}
-          </select>
-        </label>
-        <label className="pdfx-form__row">
-          <span>Motif</span>
-          <input list="pdfx-sign-reasons" value={reason} onChange={(e) => setReason(e.target.value)} />
-          <datalist id="pdfx-sign-reasons">
-            {SIGN_REASONS.map((r) => (
-              <option key={r} value={r} />
+        <section className="pdfx-sign__step" aria-labelledby="sign-s2">
+          <h3 id="sign-s2">
+            <span>2</span> Apparence sur la page
+          </h3>
+          <div className="pdfx-segment pdfx-segment--wide" role="radiogroup" aria-label="Apparence de la signature">
+            {(
+              [
+                ["none", "Invisible"],
+                ["text", "Texte"],
+                ["draw", "Dessin"],
+              ] as [SignAppearanceMode, string][]
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                role="radio"
+                aria-checked={appearance === k}
+                className={appearance === k ? "is-on" : ""}
+                onClick={() => setAppearance(k)}
+              >
+                {label}
+              </button>
             ))}
-          </datalist>
-        </label>
-        <label className="pdfx-form__row">
-          <span>Lieu</span>
-          <input value={location} onChange={(e) => setLocation(e.target.value)} />
-        </label>
-        <label className="pdfx-form__row">
-          <span>Contact</span>
-          <input value={contact} onChange={(e) => setContact(e.target.value)} />
-        </label>
-
-        <fieldset className="pdfx-form__set">
-          <legend>Apparence</legend>
-          {hasPicture && (
-            <label className="pdfx-check">
-              <input type="checkbox" checked={picture} onChange={(e) => setPicture(e.target.checked)} />
-              Image de la signature placée
-            </label>
+          </div>
+          {appearance === "none" && (
+            <p className="pdfx-form__note">
+              La signature est valide mais ne s'affiche pas sur la page. Choisissez « Texte » ou « Dessin » pour la rendre
+              visible.
+            </p>
           )}
-          <label className="pdfx-check">
-            <input type="checkbox" checked={textShown} onChange={(e) => setTextShown(e.target.checked)} />
-            Texte
-          </label>
-          {textShown && (
-            <div className="pdfx-form__inline">
+          {appearance === "draw" && (
+            <>
+              <SignaturePad onChange={setDrawn} initialName={author} />
+              <label className="pdfx-check">
+                <input type="checkbox" checked={textWithDrawing} onChange={(e) => setTextWithDrawing(e.target.checked)} />
+                Ajouter le texte de signature à côté du dessin
+              </label>
+            </>
+          )}
+          {showText && (
+            <div className="pdfx-form__inline" role="group" aria-label="Contenu du texte">
               {(
                 [
                   ["name", "Nom"],
@@ -368,23 +419,96 @@ export function SignDialog({
               ))}
             </div>
           )}
-        </fieldset>
+          {appearance !== "none" && !hasField && (
+            <div className="pdfx-sign__anchors" role="radiogroup" aria-label={`Position sur la page ${pageLabel}`}>
+              <span>Position sur la page {pageLabel}</span>
+              <div>
+                {ANCHORS.map(([k, label]) => (
+                  <button
+                    key={k}
+                    role="radio"
+                    aria-checked={anchor === k}
+                    className={`pdfx-sign__anchor pdfx-sign__anchor--${k}${anchor === k ? " is-on" : ""}`}
+                    onClick={() => setAnchor(k)}
+                    title={label}
+                    aria-label={label}
+                  >
+                    <i />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
 
-        <label className="pdfx-check">
-          <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} />
-          Verrouiller le document après la signature
-        </label>
-        <label className="pdfx-check">
-          <input type="checkbox" checked={useTsa} onChange={(e) => setUseTsa(e.target.checked)} />
-          Horodater la signature (serveur RFC 3161)
-        </label>
-        {useTsa && (
+        <section className="pdfx-sign__step" aria-labelledby="sign-s3">
+          <h3 id="sign-s3">
+            <span>3</span> Horodatage
+          </h3>
+          <label className={`pdfx-sign__tsa${useTsa ? " is-on" : ""}`}>
+            <input type="checkbox" checked={useTsa} onChange={(e) => setUseTsa(e.target.checked)} />
+            <span>
+              <b>{elium ? "Horodatage Elium" : "Horodatage personnalisé"}</b>
+              <em>
+                {useTsa
+                  ? `Date certifiée par ${tsaUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "")} (RFC 3161)`
+                  : "Désactivé : la date de signature n'est pas prouvée par un tiers"}
+              </em>
+            </span>
+          </label>
+        </section>
+
+        <details className="pdfx-sign__more">
+          <summary>Options avancées</summary>
+          <label className="pdfx-form__row">
+            <span>Type</span>
+            <select
+              value={String(mode)}
+              onChange={(e) => setMode(e.target.value === "approve" ? "approve" : (Number(e.target.value) as 1 | 2 | 3))}
+            >
+              <option value="approve">Signature d'approbation</option>
+              {canCertify && <option value="1">Certifier : aucune modification autorisée</option>}
+              {canCertify && <option value="2">Certifier : remplissage de formulaires et signatures</option>}
+              {canCertify && <option value="3">Certifier : formulaires, signatures et commentaires</option>}
+            </select>
+          </label>
+          <label className="pdfx-form__row">
+            <span>Motif</span>
+            <input list="pdfx-sign-reasons" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <datalist id="pdfx-sign-reasons">
+              {SIGN_REASONS.map((r) => (
+                <option key={r} value={r} />
+              ))}
+            </datalist>
+          </label>
+          <label className="pdfx-form__row">
+            <span>Lieu</span>
+            <input value={location} onChange={(e) => setLocation(e.target.value)} />
+          </label>
+          <label className="pdfx-form__row">
+            <span>Contact</span>
+            <input value={contact} onChange={(e) => setContact(e.target.value)} />
+          </label>
+          <label className="pdfx-check">
+            <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} />
+            Verrouiller le document après la signature
+          </label>
           <label className="pdfx-form__row">
             <span>Serveur d'horodatage</span>
-            <input value={tsaUrl} onChange={(e) => setTsaUrl(e.target.value)} placeholder="https://…" />
+            <input value={tsaUrl} onChange={(e) => setTsaUrl(e.target.value)} placeholder={ELIUM_TSA_URL} />
           </label>
+          {tsaUrl !== ELIUM_TSA_URL && (
+            <button className="eb eb--ghost eb--sm" onClick={() => setTsaUrl(ELIUM_TSA_URL)}>
+              Revenir à la TSA Elium
+            </button>
+          )}
+        </details>
+
+        {error && (
+          <p className="pdfx-form__error" role="alert">
+            {error}
+          </p>
         )}
-        {error && <p className="pdfx-form__error">{error}</p>}
         <p className="pdfx-form__note">
           La signature est ajoutée à la fin du fichier : les signatures déjà présentes restent valides. Vous choisirez
           ensuite où enregistrer le document signé.
@@ -392,6 +516,13 @@ export function SignDialog({
       </div>
     </Modal>
   );
+}
+
+/** Data URL PNG → octets. */
+async function pngBytes(dataUrl: string): Promise<Uint8Array> {
+  const m = /^data:image\/png;base64,(.+)$/.exec(dataUrl);
+  if (!m) throw new Error("Image de signature invalide.");
+  return Uint8Array.from(atob(m[1]!), (c) => c.charCodeAt(0));
 }
 
 /** Digital IDs and trusted identities. */

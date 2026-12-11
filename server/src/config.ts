@@ -149,7 +149,7 @@ export const config = {
   // Un document signé (.elium ou PDF/PAdES) tient très large sous 50 Mo.
   maxSignArtifactBytes: num("MAX_SIGN_ARTIFACT_BYTES", 50 * 1024 * 1024),
   // Exact endpoints; the anonymous relay must not become a general POST proxy.
-  tsaAllowedUrls: env("TSA_ALLOWED_URLS", "https://freetsa.org/tsr")
+  tsaAllowedUrls: env("TSA_ALLOWED_URLS", "https://tsa.nmty.fr/tsr,https://freetsa.org/tsr")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean),

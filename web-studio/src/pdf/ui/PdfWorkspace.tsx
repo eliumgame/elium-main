@@ -169,7 +169,6 @@ import {
   type OcrPageResult,
   OcrCancelled,
 } from "../ops/ocr";
-import type { SavedSignature } from "../ops/sign";
 import { resolveAnnotExtrasAsync } from "../worker/pdf-worker-client";
 import {
   buildPdfAuto as buildPdf,
@@ -230,7 +229,6 @@ import {
   SaveDialog,
   isCopyOptions,
   type SaveAsOptions,
-  SignatureDialog,
   SplitDialog,
   WatermarkDialog,
 } from "./dialogs";
@@ -274,7 +272,6 @@ type DialogId =
   | "properties"
   | "exportImages"
   | "ocr"
-  | "signature"
   | "split"
   | "crop"
   | "labels"
@@ -285,7 +282,6 @@ type DialogId =
   | "batchMarks"
   | "redactSearch"
   | "identities"
-  | "initials"
   | "print"
   | "pdfa"
   | "accessibility";
@@ -417,7 +413,6 @@ export default function PdfWorkspace({
   /** A signature being prepared: where it goes (the signing dialog is open while set). */
   const [signRequest, setSignRequest] = useState<{
     fieldName?: string;
-    target?: { visible: NonNullable<PadesSignOptions["visible"]>; annotId: string };
     placement: string;
     canCertify: boolean;
     certify: boolean;
@@ -563,7 +558,6 @@ export default function PdfWorkspace({
   const [ocConfig, setOcConfig] = useState<unknown>(undefined);
   const [filter, setFilter] = useState<CommentFilter>(EMPTY_FILTER);
   const [sort, setSort] = useState<CommentSort>("page");
-  const [signatures, setSignatures] = useState<SavedSignature[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [dialog, setDialog] = useState<DialogId>(null);
   /** Files picked for « Insérer », waiting for their position (the insert dialog). */
@@ -1074,15 +1068,6 @@ export default function PdfWorkspace({
     [openBytes],
   );
 
-  // Signatures and initials saved in this browser (Acrobat keeps them between documents).
-  useEffect(() => {
-    void import("./identities").then(({ listSavedMarks }) =>
-      listSavedMarks().then((kept) => {
-        if (kept.length) setSignatures((v) => [...kept.filter((k) => !v.some((x) => x.src === k.src)), ...v]);
-      }),
-    );
-  }, []);
-
   // A PDF handed over by the Drive: opened at once, its saves go back there.
   const sourceOpened = useRef(false);
   useEffect(() => {
@@ -1099,23 +1084,6 @@ export default function PdfWorkspace({
     restored.current = true;
     const loaded = deserialize(initial);
     for (const [name, b64] of Object.entries(loaded.fonts)) registerCustomFont(name, base64ToBytes(b64));
-    const fromElium = loaded.signatures.map((src, i) => ({
-      id: `sig_${i}`,
-      kind: "signature" as const,
-      src,
-      ratio: 3,
-      createdAt: new Date().toISOString(),
-    }));
-    setSignatures((v) => [...v, ...fromElium.filter((f) => !v.some((x) => x.src === f.src))]);
-    // The .elium keeps pictures only: their proportions come from the pictures themselves.
-    for (const f of fromElium) {
-      const img = new Image();
-      img.onload = () => {
-        const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
-        if (ratio > 0) setSignatures((v) => v.map((x) => (x.src === f.src ? { ...x, ratio } : x)));
-      };
-      img.src = f.src;
-    }
     void openBytes(loaded.bytes, loaded.name, loaded.sourcePassword, loaded.state);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initial]);
@@ -2723,35 +2691,15 @@ export default function PdfWorkspace({
   };
 
   // --- Certificate signatures (PAdES) ---------------------------------------
-  // The visible place of a signature: a prepared field clicked in the page,
-  // or the last signature picture placed with the Signature tool — which then
-  // becomes the field's appearance instead of staying a separate image.
-  const visibleSigTarget = (): { visible: NonNullable<PadesSignOptions["visible"]>; annotId: string } | undefined => {
-    const sig = [...state.annots].reverse().find((a) => a.kind === "signature" && a.src);
-    if (!sig) return undefined;
-    const page = state.pages.findIndex((p) => p.id === sig.pageId);
-    if (page < 0) return undefined;
-    let imagePng: Uint8Array | undefined;
-    const m = /^data:image\/png;base64,(.+)$/.exec(sig.src ?? "");
-    if (m) imagePng = Uint8Array.from(atob(m[1]!), (c) => c.charCodeAt(0));
-    return {
-      visible: { page, rect: { x: sig.rect.x, y: sig.rect.y, w: sig.rect.w, h: sig.rect.h }, imagePng },
-      annotId: sig.id,
-    };
-  };
+  // Une signature protégée est posée dans un champ de signature (Formulaires › Signature) cliqué dans la page,
+  // ou reste invisible. Plus de signature « image » collée : seule la signature cryptographique existe.
 
   /** Open the signing dialog; `fieldName`: a prepared signature field clicked in the page. */
   const openSignDialog = async (fieldName?: string, certify = false) => {
     if (!bytesRef.current || !engine) return;
     const info = await engine.infoReady;
-    const target = fieldName ? undefined : visibleSigTarget();
-    const pageOf = (i: number) => shownPages[i]?.label ?? String(i + 1);
-    const placement = fieldName
-      ? `Champ de signature « ${fieldName} »`
-      : target
-        ? `Signature visible à l'emplacement de la signature placée (page ${pageOf(target.visible.page)}).`
-        : "Signature invisible. Pour une signature visible, placez d'abord votre signature (outil Signature) ou un champ de signature (Préparer le formulaire).";
-    setSignRequest({ fieldName, target, placement, canCertify: !info.signed, certify });
+    const placement = fieldName ? `Champ de signature « ${fieldName} ».` : "";
+    setSignRequest({ fieldName, placement, canCertify: !info.signed, certify });
   };
 
   /**
@@ -2793,6 +2741,34 @@ export default function PdfWorkspace({
     return { bytes: res.bytes, password };
   };
 
+  /**
+   * Où et comment la signature protégée apparaît : dans le champ préparé cliqué (le dessin en devient
+   * l'apparence), ou dans un cadre posé à l'angle choisi de la page courante.
+   */
+  const signVisible = (req: NonNullable<typeof signRequest>, choice: SignChoice): PadesSignOptions["visible"] => {
+    const a = choice.appearance;
+    if (a.mode === "none") return undefined;
+    if (req.fieldName) return a.png ? { page: 0, rect: { x: 0, y: 0, w: 1, h: 1 }, imagePng: a.png } : undefined;
+    const page = currentPage();
+    if (!page) return undefined;
+    const pageIndex = Math.max(0, state.pages.findIndex((p) => p.id === page.id));
+    const size = sizeOf(page);
+    const ratio = a.ratio && a.ratio > 0 ? a.ratio : 3;
+    let w: number;
+    let h: number;
+    if (a.png) {
+      w = a.withText ? Math.min(300, size.w * 0.5) : Math.min(200, size.w * 0.35);
+      h = Math.max(a.withText ? 60 : 0, (a.withText ? w / 2 : w) / ratio);
+    } else {
+      w = Math.min(240, size.w * 0.45);
+      h = 64;
+    }
+    const margin = 40;
+    const x = a.anchor.endsWith("right") ? size.w - w - margin : margin;
+    const y = a.anchor.startsWith("bottom") ? size.h - h - margin : margin;
+    return { page: pageIndex, rect: { x, y, w, h }, imagePng: a.png };
+  };
+
   const signWith = async (req: NonNullable<typeof signRequest>, choice: SignChoice) => {
     setSignRequest(null);
     const base = fileName.replace(/\.pdf$/i, "") || "document";
@@ -2817,9 +2793,7 @@ export default function PdfWorkspace({
     setBusy(true);
     const id = toast("progress", "Signature électronique…");
     try {
-      const t = req.target;
-      // The placed picture becomes the field's appearance: not kept as an image beside it.
-      const st = t ? { ...state, annots: state.annots.filter((a) => a.id !== t.annotId) } : state;
+      const st = state;
       const built = await bytesForSigning(st);
       if (!built) {
         dismissToast(id);
@@ -2830,7 +2804,7 @@ export default function PdfWorkspace({
       const signed = await signPdfWith(bytes, choice.material, {
         ...choice.options,
         fieldName: req.fieldName,
-        visible: t ? { ...t.visible, imagePng: choice.picture ? t.visible.imagePng : undefined } : undefined,
+        visible: signVisible(req, choice),
         password,
         tsaFetch: tsaRelay,
       });
@@ -2965,7 +2939,7 @@ export default function PdfWorkspace({
     const ok = await onExportElium(
       serialize(fileName || "document.pdf", bytesRef.current, state, {
         fonts: collectFonts(),
-        signatures: signatures.map((s) => s.src),
+        signatures: [],
         sourcePassword: passwordRef.current ?? undefined,
       }),
       title.trim() || base,
@@ -3552,12 +3526,6 @@ export default function PdfWorkspace({
         setFieldHighlight((v) => !v);
         if (mode === "form" || mode === "fields") setMode("view");
         return;
-      case "signature":
-        setDialog("signature");
-        return;
-      case "initials":
-        setDialog("initials");
-        return;
       case "fsCheck":
       case "fsCross":
       case "fsDot":
@@ -3575,7 +3543,6 @@ export default function PdfWorkspace({
         setDialog("protect");
         return;
       case "signPades":
-      case "signSelfSigned":
         void openSignDialog();
         return;
       case "certify":
@@ -6967,7 +6934,8 @@ export default function PdfWorkspace({
         <SignDialog
           author={author ?? ""}
           placement={signRequest.placement}
-          hasPicture={!!signRequest.target?.visible.imagePng}
+          hasField={!!signRequest.fieldName}
+          pageLabel={shownPages[Math.max(0, state.pages.findIndex((p) => p.id === currentPage()?.id))]?.label ?? "courante"}
           canCertify={signRequest.canCertify}
           initialCertify={signRequest.certify}
           onClose={() => setSignRequest(null)}
@@ -7210,47 +7178,6 @@ export default function PdfWorkspace({
               }
               toast("danger", "La reconnaissance a échoué.", e instanceof Error ? e.message : undefined);
             }
-          }}
-        />
-      )}
-      {(dialog === "signature" || dialog === "initials") && (
-        <SignatureDialog
-          kind={dialog === "initials" ? "initials" : "signature"}
-          saved={signatures.filter(
-            (x) => (x.kind ?? "signature") === (dialog === "initials" ? "initials" : "signature"),
-          )}
-          onClose={() => setDialog(null)}
-          onDelete={(id) => {
-            setSignatures((v) => v.filter((s) => s.id !== id));
-            void import("./identities").then(({ removeMark }) => removeMark(id));
-          }}
-          onSave={(sig) => {
-            setSignatures((v) => [...v, sig]);
-            void import("./identities").then(({ saveMark }) => saveMark(sig));
-          }}
-          onUse={(sig) => {
-            const page = currentPage();
-            if (!page) return;
-            const size = sizeOf(page);
-            const w = dialog === "initials" ? Math.min(70, size.w * 0.15) : Math.min(200, size.w * 0.35);
-            const now = new Date().toISOString();
-            addAnnot({
-              id: newId("an"),
-              pageId: page.id,
-              kind: "signature",
-              rect: { x: size.w - w - 60, y: size.h - w / (sig.ratio || 3) - 90, w, h: w / (sig.ratio || 3) },
-              color: "#0f172a",
-              opacity: 1,
-              strokeWidth: 0,
-              src: sig.src,
-              author,
-              createdAt: now,
-              modifiedAt: now,
-              replies: [],
-            });
-            setDialog(null);
-            setTool("select");
-            toast("info", "Signature placée", "Faites-la glisser à l'endroit voulu.");
           }}
         />
       )}

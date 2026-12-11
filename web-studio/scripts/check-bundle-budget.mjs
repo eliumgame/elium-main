@@ -72,7 +72,10 @@ const ALTERNATIVES = [
 // 9,8 Mo → 10,0 Mo : 4.33 — éditeur de graphiques multi-séries (tableau de données, barres empilées, import/export PPTX),
 // avis de premier usage des clés publiques, parcours SSO côté client, restauration de sauvegarde plus stricte et
 // durcissements du Drive. Mesuré : 9 626 Kio (≈ 9,86 Mo) ; marge d'environ 1,5 %.
-const TOTAL_JS_BUDGET_BYTES = 10_000_000;
+// 10,0 Mo → 10,2 Mo : Elium Studio (éditeur de visuels) — chunk VisualView (~190 Kio), chargé à la demande
+// (import() dynamique depuis App.tsx), jamais au démarrage ; plus socle canvas-kit, ressources chiffrées et
+// gabarits JSON. Mesuré : 9 880 Kio (≈ 10,12 Mo) ; marge d'environ 1,5 %.
+const TOTAL_JS_BUDGET_BYTES = 10_250_000;
 
 function fmtKiB(bytes) {
   return `${(bytes / 1024).toFixed(1)} KiB`;

@@ -7,8 +7,10 @@ export const enRaster: Record<keyof typeof frRaster, string> = {
   "raster.view.save_failed": "Automatic saving failed: {error}. Your work remains editable.",
   "raster.view.job_cancelled": "Operation cancelled.",
   "raster.view.job_failed": "The operation failed: {error}",
-  "raster.view.missing_layers": "Pixels not found for: {names}. These layers open empty; the rest of the document is intact.",
-  "raster.view.memory_tight": "This document's memory is close to its limit. Flatten the layers or reduce the image before continuing.",
+  "raster.view.missing_layers":
+    "Pixels not found for: {names}. These layers open empty; the rest of the document is intact.",
+  "raster.view.memory_tight":
+    "This document's memory is close to its limit. Flatten the layers or reduce the image before continuing.",
   "raster.view.flatten": "Flatten",
   "raster.view.reduce": "Reduce image",
   "raster.view.options": "Tool options",
@@ -91,7 +93,8 @@ export const enRaster: Record<keyof typeof frRaster, string> = {
   "raster.view.panel.adjust": "Adjustments",
   "raster.view.panel.selection": "Selection",
   "raster.view.panel.history": "History",
-  "raster.view.adjust_intro": "An adjustment is a non-destructive layer: it applies to everything below it and stays editable.",
+  "raster.view.adjust_intro":
+    "An adjustment is a non-destructive layer: it applies to everything below it and stays editable.",
   "raster.view.adj.exposure": "Exposure",
   "raster.view.adj.brightness": "Brightness",
   "raster.view.adj.contrast": "Contrast",

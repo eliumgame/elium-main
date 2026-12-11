@@ -22,7 +22,12 @@ export interface RedactResult {
  */
 export function redact(session: RasterSession, rect?: Rect, purgeHistory = true): RedactResult {
   const sel = rect ? undefined : session.selection;
-  const area = intersectRect(rect ?? selectionBounds(sel!) ?? { x: 0, y: 0, w: 0, h: 0 }, { x: 0, y: 0, w: session.doc.width, h: session.doc.height });
+  const area = intersectRect(rect ?? selectionBounds(sel!) ?? { x: 0, y: 0, w: 0, h: 0 }, {
+    x: 0,
+    y: 0,
+    w: session.doc.width,
+    h: session.doc.height,
+  });
   if (!area) return { area: null, layers: 0, ocrCleared: false };
   let layers = 0;
   let touched: Rect | null = null;
@@ -30,7 +35,10 @@ export function redact(session: RasterSession, rect?: Rect, purgeHistory = true)
     if (l.kind !== "raster") continue;
     const grid = session.gridOf(l.id);
     const off = l.offset ?? { x: 0, y: 0 };
-    const local = intersectRect({ x: area.x - off.x, y: area.y - off.y, w: area.w, h: area.h }, { x: 0, y: 0, w: grid.width, h: grid.height });
+    const local = intersectRect(
+      { x: area.x - off.x, y: area.y - off.y, w: area.w, h: area.h },
+      { x: 0, y: 0, w: grid.width, h: grid.height },
+    );
     if (!local) continue;
     for (const key of grid.keysInRect(local)) {
       const tr = grid.tileRect(key);

@@ -2751,7 +2751,10 @@ export default function PdfWorkspace({
     if (req.fieldName) return a.png ? { page: 0, rect: { x: 0, y: 0, w: 1, h: 1 }, imagePng: a.png } : undefined;
     const page = currentPage();
     if (!page) return undefined;
-    const pageIndex = Math.max(0, state.pages.findIndex((p) => p.id === page.id));
+    const pageIndex = Math.max(
+      0,
+      state.pages.findIndex((p) => p.id === page.id),
+    );
     const size = sizeOf(page);
     const ratio = a.ratio && a.ratio > 0 ? a.ratio : 3;
     let w: number;
@@ -6935,7 +6938,14 @@ export default function PdfWorkspace({
           author={author ?? ""}
           placement={signRequest.placement}
           hasField={!!signRequest.fieldName}
-          pageLabel={shownPages[Math.max(0, state.pages.findIndex((p) => p.id === currentPage()?.id))]?.label ?? "courante"}
+          pageLabel={
+            shownPages[
+              Math.max(
+                0,
+                state.pages.findIndex((p) => p.id === currentPage()?.id),
+              )
+            ]?.label ?? "courante"
+          }
           canCertify={signRequest.canCertify}
           initialCertify={signRequest.certify}
           onClose={() => setSignRequest(null)}

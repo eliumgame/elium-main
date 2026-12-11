@@ -67,7 +67,9 @@ async function measureDrag(page: Page, from: { x: number; y: number }) {
 for (const n of [1000, 5000]) {
   test(`Visuel — déplacement avec ${n} objets`, async ({ page }) => {
     test.setTimeout(180_000);
-    await page.route("**/api/site/policy", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"deployed":false}' }));
+    await page.route("**/api/site/policy", (r) =>
+      r.fulfill({ status: 200, contentType: "application/json", body: '{"deployed":false}' }),
+    );
     const file = await makeFile(n);
     await page.goto("/");
     await page.locator('input[type="file"][accept*=".elium"]').setInputFiles(file);
@@ -82,15 +84,20 @@ for (const n of [1000, 5000]) {
     await target.click();
     const b = (await target.boundingBox())!;
     const solo = await measureDrag(page, { x: b.x + b.width / 2, y: b.y + b.height / 2 });
-    console.log(`[perf] ${n} objets (${count} montés) — déplacement d'un objet : ${solo.fps.toFixed(0)} images/s, pire intervalle ${solo.worst.toFixed(0)} ms`);
+    console.log(
+      `[perf] ${n} objets (${count} montés) — déplacement d'un objet : ${solo.fps.toFixed(0)} images/s, pire intervalle ${solo.worst.toFixed(0)} ms`,
+    );
 
     // Pire cas : tout sélectionner et déplacer en bloc.
     await page.keyboard.press("Control+a");
     const b2 = (await page.locator(".vs-node--rect").first().boundingBox())!;
     const all = await measureDrag(page, { x: b2.x + b2.width / 2, y: b2.y + b2.height / 2 });
-    console.log(`[perf] ${n} objets — déplacement de toute la sélection : ${all.fps.toFixed(0)} images/s, pire intervalle ${all.worst.toFixed(0)} ms`);
+    console.log(
+      `[perf] ${n} objets — déplacement de toute la sélection : ${all.fps.toFixed(0)} images/s, pire intervalle ${all.worst.toFixed(0)} ms`,
+    );
 
-    if (n <= 1000) expect(solo.fps, "1 000 objets : au moins 30 images/s pendant un déplacement").toBeGreaterThanOrEqual(30);
+    if (n <= 1000)
+      expect(solo.fps, "1 000 objets : au moins 30 images/s pendant un déplacement").toBeGreaterThanOrEqual(30);
     else expect(solo.worst, "5 000 objets : pas de gel d'une seconde").toBeLessThan(1000);
   });
 }

@@ -7,7 +7,15 @@ import type { VisualDoc } from "../model/doc";
 import { MAX_EXPORT_MP, MAX_EXPORT_SIDE, megapixels, rasterSize } from "../model/units";
 import { renderPage, pageRenderGeometry, type Ctx2D, type ImageSource, type LayerCanvas } from "./render-canvas";
 import { pageToSvg } from "./svg";
-import { FALLBACK_FAMILY, baseRunStyle, collectTextFonts, fontShorthand, measureWith, sanitizeFontFamily, type MeasureFn } from "./text-layout";
+import {
+  FALLBACK_FAMILY,
+  baseRunStyle,
+  collectTextFonts,
+  fontShorthand,
+  measureWith,
+  sanitizeFontFamily,
+  type MeasureFn,
+} from "./text-layout";
 
 /** Erreur d'export dont le message est destiné à l'utilisateur (français). */
 export class ExportError extends Error {}
@@ -45,7 +53,8 @@ export const RASTER_MIME: Record<RasterFormat, string> = { png: "image/png", jpe
 /** Fabrique de canevas par défaut. */
 export function defaultCreateCanvas(w: number, h: number): ExportCanvas {
   if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(w, h) as unknown as ExportCanvas;
-  if (typeof document === "undefined") throw new ExportError("Aucun canevas disponible dans cet environnement : export impossible.");
+  if (typeof document === "undefined")
+    throw new ExportError("Aucun canevas disponible dans cet environnement : export impossible.");
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -54,12 +63,17 @@ export function defaultCreateCanvas(w: number, h: number): ExportCanvas {
 
 /** Refuse une taille d'export vide ou excessive, AVANT toute allocation. */
 export function assertExportSize(size: { w: number; h: number }): void {
-  if (!(size.w >= 1) || !(size.h >= 1) || !Number.isFinite(size.w + size.h)) throw new ExportError("La taille d'export est invalide (zéro pixel).");
+  if (!(size.w >= 1) || !(size.h >= 1) || !Number.isFinite(size.w + size.h))
+    throw new ExportError("La taille d'export est invalide (zéro pixel).");
   const mp = megapixels(size);
   if (size.w > MAX_EXPORT_SIDE || size.h > MAX_EXPORT_SIDE)
-    throw new ExportError(`Export trop grand : ${size.w} × ${size.h} px dépasse ${MAX_EXPORT_SIDE} px sur un côté. Choisissez une échelle ou une résolution plus faible.`);
+    throw new ExportError(
+      `Export trop grand : ${size.w} × ${size.h} px dépasse ${MAX_EXPORT_SIDE} px sur un côté. Choisissez une échelle ou une résolution plus faible.`,
+    );
   if (mp > MAX_EXPORT_MP)
-    throw new ExportError(`Export trop grand : ${mp.toFixed(1)} Mpx dépasse la limite de ${MAX_EXPORT_MP} Mpx. Choisissez une échelle ou une résolution plus faible.`);
+    throw new ExportError(
+      `Export trop grand : ${mp.toFixed(1)} Mpx dépasse la limite de ${MAX_EXPORT_MP} Mpx. Choisissez une échelle ou une résolution plus faible.`,
+    );
 }
 
 /** Taille en pixels d'un export raster de la page (sans rien allouer). */
@@ -68,7 +82,8 @@ export function planRaster(doc: VisualDoc, scale: number, withBleed: boolean): {
 }
 
 function checkPage(doc: VisualDoc, pageIndex: number): void {
-  if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= doc.pages.length) throw new ExportError(`La page ${pageIndex + 1} n'existe pas dans ce visuel.`);
+  if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= doc.pages.length)
+    throw new ExportError(`La page ${pageIndex + 1} n'existe pas dans ce visuel.`);
 }
 
 /** Polices (shorthand, échantillon) utilisées par une page, pour les précharger. */
@@ -123,10 +138,12 @@ export function envMeasure(env: ExportEnv): MeasureFn | undefined {
 /** Convertit un canevas en Blob (OffscreenCanvas.convertToBlob ou HTMLCanvasElement.toBlob). */
 export async function canvasToBlob(canvas: ExportCanvas, type: string, quality?: number): Promise<Blob> {
   let blob: Blob | null = null;
-  if (typeof canvas.convertToBlob === "function") blob = await canvas.convertToBlob({ type, ...(quality !== undefined ? { quality } : {}) });
+  if (typeof canvas.convertToBlob === "function")
+    blob = await canvas.convertToBlob({ type, ...(quality !== undefined ? { quality } : {}) });
   else if (typeof canvas.toBlob === "function")
     blob = await new Promise<Blob | null>((res) => canvas.toBlob!((b) => res(b), type, quality));
-  if (!blob) throw new ExportError("Le navigateur n'a pas pu produire l'image (canevas trop grand ou mémoire insuffisante).");
+  if (!blob)
+    throw new ExportError("Le navigateur n'a pas pu produire l'image (canevas trop grand ou mémoire insuffisante).");
   return blob;
 }
 
@@ -164,7 +181,12 @@ export async function renderPageToCanvas(
  * Export raster d'une page. JPEG : jamais transparent (aplati sur `background`, sinon le fond de la page).
  * Lève `ExportError` (message français) si la taille dépasse `MAX_EXPORT_SIDE` / `MAX_EXPORT_MP`.
  */
-export async function exportRaster(doc: VisualDoc, pageIndex: number, opts: RasterOptions, env: ExportEnv): Promise<Blob> {
+export async function exportRaster(
+  doc: VisualDoc,
+  pageIndex: number,
+  opts: RasterOptions,
+  env: ExportEnv,
+): Promise<Blob> {
   checkPage(doc, pageIndex);
   const withBleed = !!opts.withBleed;
   const size = planRaster(doc, opts.scale, withBleed);
@@ -188,7 +210,12 @@ export interface SvgExportOptions {
 }
 
 /** Export SVG d'une page ; les avertissements listent polices non embarquées et dégradations. */
-export async function exportSvg(doc: VisualDoc, pageIndex: number, opts: SvgExportOptions, env: ExportEnv): Promise<{ blob: Blob; warnings: string[] }> {
+export async function exportSvg(
+  doc: VisualDoc,
+  pageIndex: number,
+  opts: SvgExportOptions,
+  env: ExportEnv,
+): Promise<{ blob: Blob; warnings: string[] }> {
   checkPage(doc, pageIndex);
   await loadPageFonts(doc, pageIndex);
   const bytes = new Map<string, Uint8Array>();

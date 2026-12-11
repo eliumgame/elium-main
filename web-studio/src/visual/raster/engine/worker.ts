@@ -32,7 +32,9 @@ self.onmessage = (e: MessageEvent<Request>) => {
       },
     });
     const outBuf = out.data.buffer as ArrayBuffer;
-    (self as unknown as Worker).postMessage({ id, done: true, width: out.width, height: out.height, buffer: outBuf }, [outBuf]);
+    (self as unknown as Worker).postMessage({ id, done: true, width: out.width, height: out.height, buffer: outBuf }, [
+      outBuf,
+    ]);
   } catch (err) {
     (self as unknown as Worker).postMessage({ id, error: err instanceof Error ? err.message : String(err) });
   }

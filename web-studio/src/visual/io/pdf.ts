@@ -76,11 +76,15 @@ export async function exportPdf(
   env: ExportEnv,
 ): Promise<{ bytes: Uint8Array; warnings: string[] }> {
   if (!pages.length) throw new ExportError("Aucune page à exporter.");
-  for (const p of pages) if (!Number.isInteger(p) || p < 0 || p >= doc.pages.length) throw new ExportError(`La page ${p + 1} n'existe pas dans ce visuel.`);
+  for (const p of pages)
+    if (!Number.isInteger(p) || p < 0 || p >= doc.pages.length)
+      throw new ExportError(`La page ${p + 1} n'existe pas dans ce visuel.`);
   const warnings = new Set<string>();
   const bleedUsable = opts.bleed && (doc.artboard.bleed ?? 0) > 0;
-  if (opts.bleed && !bleedUsable) warnings.add("Ce visuel n'a pas de fond perdu défini : le PDF est exporté à la taille finie.");
-  if (opts.cropMarks && !bleedUsable) warnings.add("Repères de coupe ignorés : ils se tracent dans la marge de fond perdu, qui est absente.");
+  if (opts.bleed && !bleedUsable)
+    warnings.add("Ce visuel n'a pas de fond perdu défini : le PDF est exporté à la taille finie.");
+  if (opts.cropMarks && !bleedUsable)
+    warnings.add("Repères de coupe ignorés : ils se tracent dans la marge de fond perdu, qui est absente.");
 
   const size = pdfRasterSize(doc, opts.dpi, bleedUsable);
   assertExportSize(size); // avant d'allouer quoi que ce soit
@@ -105,7 +109,12 @@ export async function exportPdf(
     pdfPage.drawImage(image, { x: 0, y: 0, width: wPt, height: hPt });
     if (opts.cropMarks && bleedUsable) {
       for (const s of cropMarkSegments(wPt, hPt, bleedPt)) {
-        pdfPage.drawLine({ start: { x: s.x1, y: s.y1 }, end: { x: s.x2, y: s.y2 }, thickness: 0.25, color: rgb(0, 0, 0) });
+        pdfPage.drawLine({
+          start: { x: s.x1, y: s.y1 },
+          end: { x: s.x2, y: s.y2 },
+          thickness: 0.25,
+          color: rgb(0, 0, 0),
+        });
       }
     }
   }

@@ -32,7 +32,10 @@ async function toCanvasBlob(p: Pixmap): Promise<Blob> {
 /** Reconnaît le texte de l'image composée. Enregistre le résultat dans le document et le renvoie. */
 export async function runOcr(session: RasterSession, opts: OcrRunOptions): Promise<string> {
   const missing = await missingModels([opts.language]);
-  if (missing.length) throw new Error(`Modèle de langue absent de l'application : ${OCR_LANGUAGES.find((l) => l.code === opts.language)?.label ?? opts.language}.`);
+  if (missing.length)
+    throw new Error(
+      `Modèle de langue absent de l'application : ${OCR_LANGUAGES.find((l) => l.code === opts.language)?.label ?? opts.language}.`,
+    );
   const { createWorker } = await import("tesseract.js");
   const worker = await createWorker(opts.language, 1, {
     ...tesseractPaths(),

@@ -22,7 +22,26 @@ export type RasterTool =
   | "hand"
   | "zoom";
 
-export const RASTER_TOOLS: RasterTool[] = ["move", "marquee", "ellipse", "lasso", "polygon", "wand", "crop", "eyedropper", "brush", "eraser", "clone", "heal", "gradient", "bucket", "text", "shape", "hand", "zoom"];
+export const RASTER_TOOLS: RasterTool[] = [
+  "move",
+  "marquee",
+  "ellipse",
+  "lasso",
+  "polygon",
+  "wand",
+  "crop",
+  "eyedropper",
+  "brush",
+  "eraser",
+  "clone",
+  "heal",
+  "gradient",
+  "bucket",
+  "text",
+  "shape",
+  "hand",
+  "zoom",
+];
 
 /** Raccourci principal de chaque outil (une lettre) ; plusieurs outils d'une même touche alternent à chaque appui. */
 export const TOOL_KEYS: Record<string, RasterTool[]> = {
@@ -79,4 +98,13 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
 };
 
 /** Outils qui peignent dans les pixels (exigent un calque raster visible et déverrouillé). */
-export const PAINT_TOOLS: ReadonlySet<RasterTool> = new Set(["brush", "eraser", "clone", "heal", "gradient", "bucket", "text", "shape"]);
+export const PAINT_TOOLS: ReadonlySet<RasterTool> = new Set([
+  "brush",
+  "eraser",
+  "clone",
+  "heal",
+  "gradient",
+  "bucket",
+  "text",
+  "shape",
+]);

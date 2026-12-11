@@ -103,7 +103,12 @@ export function parseColor(input: string): Rgba | null {
   m = /^#([0-9a-f]{6}|[0-9a-f]{8})$/.exec(c);
   if (m) {
     const h = m[1]!;
-    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1 };
+    return {
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4, 6), 16),
+      a: h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1,
+    };
   }
   m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/.exec(c);
   if (m) {
@@ -206,12 +211,20 @@ export function transformPathData(d: string, sx: number, sy: number, tx = 0, ty 
       if (v === null) return null;
       args.push(Y(v));
     } else if (lower === "a") {
-      const rx = num(), ry = num(), rot = num(), large = flag(), sweep = flag(), x = num(), y = num();
-      if (rx === null || ry === null || rot === null || large === null || sweep === null || x === null || y === null) return null;
+      const rx = num(),
+        ry = num(),
+        rot = num(),
+        large = flag(),
+        sweep = flag(),
+        x = num(),
+        y = num();
+      if (rx === null || ry === null || rot === null || large === null || sweep === null || x === null || y === null)
+        return null;
       args.push(Math.abs(rx * sx), Math.abs(ry * sy), rot, large, sx * sy < 0 ? 1 - sweep : sweep, X(x), Y(y));
     } else {
       for (let k = 0; k < ARG_COUNT[lower]! / 2; k++) {
-        const x = num(), y = num();
+        const x = num(),
+          y = num();
         if (x === null || y === null) return null;
         args.push(X(x), Y(y));
       }
@@ -236,7 +249,14 @@ export function geometryOf(node: VisualNode): Geometry | null {
     const iw = Math.max(0.01, w - inset * 2);
     const ih = Math.max(0.01, h - inset * 2);
     if (node.type === "ellipse") return { kind: "ellipse", cx: w / 2, cy: h / 2, rx: iw / 2, ry: ih / 2 };
-    return { kind: "rect", x: inset, y: inset, w: iw, h: ih, r: Math.max(0, Math.min(node.radius, Math.min(iw, ih) / 2)) };
+    return {
+      kind: "rect",
+      x: inset,
+      y: inset,
+      w: iw,
+      h: ih,
+      r: Math.max(0, Math.min(node.radius, Math.min(iw, ih) / 2)),
+    };
   }
   if (node.type !== "path") return null;
   if (node.d) {
@@ -254,7 +274,14 @@ export function geometryOf(node: VisualNode): Geometry | null {
     case "ellipse":
       return { kind: "ellipse", cx: p.cx * kx, cy: p.cy * ky, rx: p.rx * kx, ry: p.ry * ky };
     case "rect":
-      return { kind: "rect", x: p.x * kx, y: p.y * ky, w: p.width * kx, h: p.height * ky, r: roundedRadius(p.rx, p.width * kx, p.height * ky) };
+      return {
+        kind: "rect",
+        x: p.x * kx,
+        y: p.y * ky,
+        w: p.width * kx,
+        h: p.height * ky,
+        r: roundedRadius(p.rx, p.width * kx, p.height * ky),
+      };
     case "polygon":
       return {
         kind: "poly",
@@ -278,7 +305,11 @@ export function maskGeometry(mask: NodeMask | undefined, w: number, h: number): 
 }
 
 /** Extrémités (CSS : 0° = vers le haut, 90° = vers la droite) d'un dégradé linéaire dans une boîte. */
-export function linearGradientPoints(angleDeg: number, w: number, h: number): { x1: number; y1: number; x2: number; y2: number } {
+export function linearGradientPoints(
+  angleDeg: number,
+  w: number,
+  h: number,
+): { x1: number; y1: number; x2: number; y2: number } {
   const a = (angleDeg * Math.PI) / 180;
   const dx = Math.sin(a);
   const dy = -Math.cos(a);
@@ -294,7 +325,10 @@ export const radialGradientRadius = (w: number, h: number) => Math.max(w, h) / 2
 /** Arrêts de dégradé triés, bornés à 0…1, couleurs assainies. */
 export function gradientStops(stops: GradientStop[]): GradientStop[] {
   return stops
-    .map((s) => ({ offset: Math.min(1, Math.max(0, Number.isFinite(s.offset) ? s.offset : 0)), color: sanitizeColor(s.color) }))
+    .map((s) => ({
+      offset: Math.min(1, Math.max(0, Number.isFinite(s.offset) ? s.offset : 0)),
+      color: sanitizeColor(s.color),
+    }))
     .sort((a, b) => a.offset - b.offset);
 }
 
@@ -352,13 +386,19 @@ export function dashArray(stroke: Stroke): number[] {
   return [];
 }
 
-export type ArrowShape = { kind: "arrow"; pts: [number, number][] } | { kind: "dot"; cx: number; cy: number; r: number };
+export type ArrowShape =
+  { kind: "arrow"; pts: [number, number][] } | { kind: "dot"; cx: number; cy: number; r: number };
 
 /**
  * Tête de flèche placée à `tip`, orientée selon `dir` (vecteur unitaire, vers l'extérieur de la ligne).
  * `inset` : longueur dont il faut raccourcir la ligne pour que son extrémité ne dépasse pas de la tête.
  */
-export function arrowHead(kind: "arrow" | "dot", tip: { x: number; y: number }, dir: { x: number; y: number }, width: number): { shape: ArrowShape; inset: number } {
+export function arrowHead(
+  kind: "arrow" | "dot",
+  tip: { x: number; y: number },
+  dir: { x: number; y: number },
+  width: number,
+): { shape: ArrowShape; inset: number } {
   const w = Math.max(1, width);
   if (kind === "dot") {
     const r = Math.max(4, w * 1.8);
@@ -369,7 +409,14 @@ export function arrowHead(kind: "arrow" | "dot", tip: { x: number; y: number }, 
   const bx = tip.x - dir.x * len;
   const by = tip.y - dir.y * len;
   return {
-    shape: { kind: "arrow", pts: [[tip.x, tip.y], [bx - dir.y * half, by + dir.x * half], [bx + dir.y * half, by - dir.x * half]] },
+    shape: {
+      kind: "arrow",
+      pts: [
+        [tip.x, tip.y],
+        [bx - dir.y * half, by + dir.x * half],
+        [bx + dir.y * half, by - dir.x * half],
+      ],
+    },
     inset: len * 0.9,
   };
 }
@@ -505,13 +552,14 @@ export function chartDrawing(node: ChartNode): ChartDrawing | null {
 }
 
 /** Style des textes d'un graphique (reprend chart.css / App.css). */
-export const CHART_TEXT: Record<Extract<Prim, { k: "text" }>["cls"], { size: number; weight: number; color: string }> = {
-  label: { size: 9, weight: 400, color: "#64748b" },
-  legend: { size: 8, weight: 400, color: "#64748b" },
-  title: { size: 11, weight: 600, color: "#0f172a" },
-  "axis-title": { size: 9, weight: 400, color: "#64748b" },
-  value: { size: 8, weight: 400, color: "#0f172a" },
-};
+export const CHART_TEXT: Record<Extract<Prim, { k: "text" }>["cls"], { size: number; weight: number; color: string }> =
+  {
+    label: { size: 9, weight: 400, color: "#64748b" },
+    legend: { size: 8, weight: 400, color: "#64748b" },
+    title: { size: 11, weight: 600, color: "#0f172a" },
+    "axis-title": { size: 9, weight: 400, color: "#64748b" },
+    value: { size: 8, weight: 400, color: "#0f172a" },
+  };
 
 export const chartLineStyle = (p: Extract<Prim, { k: "line" }>): { stroke: string; width: number } =>
   p.cls === "grid"
@@ -523,7 +571,10 @@ export const chartLineStyle = (p: Extract<Prim, { k: "line" }>): { stroke: strin
 // --- Page ----------------------------------------------------------------------------------------
 
 /** Dimensions CSS de la zone rendue (fonds perdus inclus si demandé) et décalage d'origine. */
-export function pageRenderGeometry(doc: VisualDoc, withBleed: boolean): { w: number; h: number; ox: number; oy: number; bleed: number } {
+export function pageRenderGeometry(
+  doc: VisualDoc,
+  withBleed: boolean,
+): { w: number; h: number; ox: number; oy: number; bleed: number } {
   const { w, h } = artboardPx(doc.artboard);
   const b = withBleed ? bleedPx(doc.artboard) : 0;
   return { w: w + 2 * b, h: h + 2 * b, ox: b, oy: b, bleed: b };
@@ -562,7 +613,12 @@ function textLayoutOf(rc: RC, node: TextNode): TextLayout {
 }
 
 /** Dessine le fond puis tous les nœuds visibles de la page `pageIndex`. */
-export async function renderPage(ctx: Ctx2D, doc: VisualDoc, pageIndex: number, opts: RenderOptions = {}): Promise<RenderResult> {
+export async function renderPage(
+  ctx: Ctx2D,
+  doc: VisualDoc,
+  pageIndex: number,
+  opts: RenderOptions = {},
+): Promise<RenderResult> {
   const page = doc.pages[pageIndex];
   if (!page) throw new RangeError(`La page ${pageIndex + 1} n'existe pas dans ce visuel.`);
   const scale = opts.scale && opts.scale > 0 ? opts.scale : 1;
@@ -613,8 +669,10 @@ export async function renderPage(ctx: Ctx2D, doc: VisualDoc, pageIndex: number, 
 
 // --- Nœuds ---------------------------------------------------------------------------------------
 
-const hasStroke = (n: VisualNode) => (n.type === "rect" || n.type === "ellipse" || n.type === "path") && !!n.stroke && n.stroke.width > 0;
-const hasFill = (n: VisualNode) => (n.type === "rect" || n.type === "ellipse" || n.type === "path") && n.fill.type !== "none";
+const hasStroke = (n: VisualNode) =>
+  (n.type === "rect" || n.type === "ellipse" || n.type === "path") && !!n.stroke && n.stroke.width > 0;
+const hasFill = (n: VisualNode) =>
+  (n.type === "rect" || n.type === "ellipse" || n.type === "path") && n.fill.type !== "none";
 
 /** Pose la matrice du nœud : centre, rotation, miroirs (sauf texte), puis origine au coin haut-gauche. */
 function applyNodeTransform(ctx: Ctx2D, n: NodeBase & { type: string }): void {
@@ -636,7 +694,8 @@ function drawNode(ctx: Ctx2D, node: VisualNode, rc: RC): void {
   if (effects || groupOpacity) {
     const layer = drawLayered(ctx, node, rc, { blur, shadow, op });
     if (layer) return;
-    if (effects) rc.warnings.add(`Effets (ombre, flou) de « ${node.name} » simplifiés : calques intermédiaires indisponibles.`);
+    if (effects)
+      rc.warnings.add(`Effets (ombre, flou) de « ${node.name} » simplifiés : calques intermédiaires indisponibles.`);
   }
   ctx.save();
   ctx.globalAlpha = node.opacity;
@@ -647,7 +706,11 @@ function drawNode(ctx: Ctx2D, node: VisualNode, rc: RC): void {
   ctx.restore();
 }
 
-function setShadow(ctx: Ctx2D, s: { x: number; y: number; blur: number; color: string; opacity: number }, scale: number): void {
+function setShadow(
+  ctx: Ctx2D,
+  s: { x: number; y: number; blur: number; color: string; opacity: number },
+  scale: number,
+): void {
   ctx.shadowColor = withAlpha(sanitizeColor(s.color), s.opacity);
   ctx.shadowOffsetX = s.x * scale;
   ctx.shadowOffsetY = s.y * scale;
@@ -673,7 +736,12 @@ function nodeBounds(node: VisualNode, rc: RC): { x0: number; y0: number; x1: num
   const bottom = -node.h / 2 + h + pad;
   const xs: number[] = [];
   const ys: number[] = [];
-  for (const [px, py] of [[-hw, top], [hw, top], [hw, bottom], [-hw, bottom]] as const) {
+  for (const [px, py] of [
+    [-hw, top],
+    [hw, top],
+    [hw, bottom],
+    [-hw, bottom],
+  ] as const) {
     xs.push(cx + px * cos - py * sin);
     ys.push(cy + px * sin + py * cos);
   }
@@ -688,7 +756,11 @@ function drawLayered(
   ctx: Ctx2D,
   node: VisualNode,
   rc: RC,
-  fx: { blur: number; shadow: { x: number; y: number; blur: number; color: string; opacity: number } | undefined; op: GlobalCompositeOperation },
+  fx: {
+    blur: number;
+    shadow: { x: number; y: number; blur: number; color: string; opacity: number } | undefined;
+    op: GlobalCompositeOperation;
+  },
 ): boolean {
   if (!rc.createCanvas) return false;
   const s = rc.scale;
@@ -855,7 +927,11 @@ function paintShape(ctx: Ctx2D, node: VisualNode & { type: "rect" | "ellipse" | 
   const o = node.effects?.outline;
   if (o && o.width > 0) {
     ctx.save();
-    setStroke(ctx, { color: o.color, width: (st?.width ?? 0) + o.width * 2, cap: st?.cap }, (st?.width ?? 0) + o.width * 2);
+    setStroke(
+      ctx,
+      { color: o.color, width: (st?.width ?? 0) + o.width * 2, cap: st?.cap },
+      (st?.width ?? 0) + o.width * 2,
+    );
     strokeGeom(ctx, g, rc);
     ctx.restore();
   }
@@ -907,7 +983,12 @@ function fillOrStrokeRun(ctx: Ctx2D, run: PlacedRun, mode: "fill" | "stroke"): v
 function drawLayout(
   ctx: Ctx2D,
   layout: TextLayout,
-  opts: { stroke?: { width: number; color: string }; shadow?: { x: number; y: number; blur: number; color: string; opacity: number }; scale: number; color?: string },
+  opts: {
+    stroke?: { width: number; color: string };
+    shadow?: { x: number; y: number; blur: number; color: string; opacity: number };
+    scale: number;
+    color?: string;
+  },
 ): void {
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
@@ -951,12 +1032,28 @@ function paintText(ctx: Ctx2D, node: TextNode, rc: RC): void {
   const layout = textLayoutOf(rc, node);
   const o = node.effects?.outline;
   // Le contour extérieur d'un texte suit les lettres ; il s'ajoute au contour propre du style.
-  const stroke = node.style.stroke && node.style.stroke.width > 0 ? node.style.stroke : o && o.width > 0 ? { width: o.width, color: o.color } : undefined;
-  drawLayout(ctx, layout, { ...(stroke ? { stroke } : {}), ...(node.style.shadow ? { shadow: node.style.shadow } : {}), scale: rc.scale });
+  const stroke =
+    node.style.stroke && node.style.stroke.width > 0
+      ? node.style.stroke
+      : o && o.width > 0
+        ? { width: o.width, color: o.color }
+        : undefined;
+  drawLayout(ctx, layout, {
+    ...(stroke ? { stroke } : {}),
+    ...(node.style.shadow ? { shadow: node.style.shadow } : {}),
+    scale: rc.scale,
+  });
 }
 
 function imageSize(img: ImageSource): { w: number; h: number } {
-  const a = img as { naturalWidth?: number; naturalHeight?: number; displayWidth?: number; displayHeight?: number; width: number; height: number };
+  const a = img as {
+    naturalWidth?: number;
+    naturalHeight?: number;
+    displayWidth?: number;
+    displayHeight?: number;
+    width: number;
+    height: number;
+  };
   return { w: a.naturalWidth || a.displayWidth || a.width, h: a.naturalHeight || a.displayHeight || a.height };
 }
 

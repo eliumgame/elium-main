@@ -3,7 +3,15 @@
  * Aucune dépendance React : testable seul. Coordonnées de page en px CSS ; le zoom n'est qu'un facteur
  * d'affichage (transformation CSS de la scène), jamais appliqué aux coordonnées du modèle.
  */
-import { resizeRect, rotatePoint, rotatedBounds, unionRect, type HandleMode, type Rect, type ResizeBounds } from "../../canvas-kit/geometry";
+import {
+  resizeRect,
+  rotatePoint,
+  rotatedBounds,
+  unionRect,
+  type HandleMode,
+  type Rect,
+  type ResizeBounds,
+} from "../../canvas-kit/geometry";
 
 export const MIN_ZOOM = 0.05;
 export const MAX_ZOOM = 8;
@@ -33,7 +41,8 @@ export function zoomAt(v: View, factorOrZoom: number, at: { x: number; y: number
 export const screenToPage = (v: View, sx: number, sy: number) => ({ x: (sx - v.x) / v.zoom, y: (sy - v.y) / v.zoom });
 
 /** Boîte englobante (axes) d'un nœud, rotation comprise. */
-export const nodeBounds = (n: Rect & { rotation?: number }): Rect => rotatedBounds({ x: n.x, y: n.y, w: n.w, h: n.h }, n.rotation ?? 0);
+export const nodeBounds = (n: Rect & { rotation?: number }): Rect =>
+  rotatedBounds({ x: n.x, y: n.y, w: n.w, h: n.h }, n.rotation ?? 0);
 
 /** Boîte englobante d'une sélection. */
 export function selectionBounds(nodes: Array<Rect & { rotation?: number }>): Rect | undefined {
@@ -49,7 +58,16 @@ export function handleLocal(r: Rect, mode: HandleMode): { x: number; y: number }
   return { x: cx, y: cy };
 }
 
-const OPPOSITE: Record<HandleMode, HandleMode> = { nw: "se", n: "s", ne: "sw", e: "w", se: "nw", s: "n", sw: "ne", w: "e" };
+const OPPOSITE: Record<HandleMode, HandleMode> = {
+  nw: "se",
+  n: "s",
+  ne: "sw",
+  e: "w",
+  se: "nw",
+  s: "n",
+  sw: "ne",
+  w: "e",
+};
 
 /**
  * Redimensionne un nœud éventuellement pivoté par une poignée : le delta écran est ramené dans le repère du

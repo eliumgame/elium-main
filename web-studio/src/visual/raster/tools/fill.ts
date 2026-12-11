@@ -5,7 +5,14 @@
 import type { RasterSession } from "../engine/session";
 import { createPixmap, type Rect } from "../engine/pixmap";
 import { intersectRect } from "../model/tiles";
-import { selectWand, selectionAt, selectionBounds, combineSelection, type Selection, type SelectionMode } from "../model/selection";
+import {
+  selectWand,
+  selectionAt,
+  selectionBounds,
+  combineSelection,
+  type Selection,
+  type SelectionMode,
+} from "../model/selection";
 
 export type Color = [number, number, number];
 
@@ -60,12 +67,26 @@ export function paintRegion(
 }
 
 /** Remplit la sélection (ou tout le calque s'il n'y en a pas) d'une couleur. */
-export function fillSelection(session: RasterSession, layerId: string, color: Color, opacity = 1, label = "Remplir"): Rect | null {
+export function fillSelection(
+  session: RasterSession,
+  layerId: string,
+  color: Color,
+  opacity = 1,
+  label = "Remplir",
+): Rect | null {
   const off = session.layer(layerId)?.offset ?? { x: 0, y: 0 };
   const sel = session.selection;
   const b = sel ? selectionBounds(sel) : { x: 0, y: 0, w: session.doc.width, h: session.doc.height };
   if (!b) return null;
-  return paintRegion(session, layerId, { x: b.x - off.x, y: b.y - off.y, w: b.w, h: b.h }, label, () => 1, () => color, opacity);
+  return paintRegion(
+    session,
+    layerId,
+    { x: b.x - off.x, y: b.y - off.y, w: b.w, h: b.h },
+    label,
+    () => 1,
+    () => color,
+    opacity,
+  );
 }
 
 /** Pot de peinture : colorie les pixels proches de celui cliqué (contigus ou non), dans la sélection. */
@@ -82,11 +103,21 @@ export function bucketFill(
   const ly = Math.floor(y) - off.y;
   const grid = session.gridOf(layerId);
   if (lx < 0 || ly < 0 || lx >= grid.width || ly >= grid.height) return null;
-  const src = opts.sampleAll ? session.compose({ x: -off.x, y: -off.y, w: grid.width, h: grid.height }) : grid.toPixmap();
+  const src = opts.sampleAll
+    ? session.compose({ x: -off.x, y: -off.y, w: grid.width, h: grid.height })
+    : grid.toPixmap();
   const region = selectWand(src, lx, ly, opts.tolerance, opts.contiguous);
   const b = selectionBounds(region);
   if (!b) return null;
-  return paintRegion(session, layerId, b, "Pot de peinture", (px, py) => region.mask[py * region.width + px]! / 255, () => color, opts.opacity);
+  return paintRegion(
+    session,
+    layerId,
+    b,
+    "Pot de peinture",
+    (px, py) => region.mask[py * region.width + px]! / 255,
+    () => color,
+    opts.opacity,
+  );
 }
 
 export interface GradientOptions {
@@ -113,7 +144,10 @@ export function gradientFill(session: RasterSession, layerId: string, o: Gradien
   const a1 = o.alpha1 ?? 1;
   const a2 = o.alpha2 ?? 1;
   const tAt = (x: number, y: number) => {
-    const t = o.type === "linear" ? ((x + 0.5 - ax) * dx + (y + 0.5 - ay) * dy) / len2 : Math.hypot(x + 0.5 - ax, y + 0.5 - ay) / Math.sqrt(len2);
+    const t =
+      o.type === "linear"
+        ? ((x + 0.5 - ax) * dx + (y + 0.5 - ay) * dy) / len2
+        : Math.hypot(x + 0.5 - ax, y + 0.5 - ay) / Math.sqrt(len2);
     return Math.min(1, Math.max(0, t));
   };
   const sel = session.selection;
@@ -130,7 +164,11 @@ export function gradientFill(session: RasterSession, layerId: string, o: Gradien
     },
     (x, y) => {
       const t = tAt(x, y);
-      return [o.color1[0] + (o.color2[0] - o.color1[0]) * t, o.color1[1] + (o.color2[1] - o.color1[1]) * t, o.color1[2] + (o.color2[2] - o.color1[2]) * t];
+      return [
+        o.color1[0] + (o.color2[0] - o.color1[0]) * t,
+        o.color1[1] + (o.color2[1] - o.color1[1]) * t,
+        o.color1[2] + (o.color2[2] - o.color1[2]) * t,
+      ];
     },
     o.opacity ?? 1,
   );
@@ -172,7 +210,12 @@ export function drawShape(session: RasterSession, layerId: string, o: ShapeOptio
   const x1 = Math.max(ax, bx);
   const y1 = Math.max(ay, by);
   const pad = Math.ceil(half + (o.kind === "arrow" ? o.stroke * 6 : 2));
-  const bounds: Rect = { x: Math.floor(x0 - pad), y: Math.floor(y0 - pad), w: Math.ceil(x1 - x0 + pad * 2), h: Math.ceil(y1 - y0 + pad * 2) };
+  const bounds: Rect = {
+    x: Math.floor(x0 - pad),
+    y: Math.floor(y0 - pad),
+    w: Math.ceil(x1 - x0 + pad * 2),
+    h: Math.ceil(y1 - y0 + pad * 2),
+  };
   const edge = (d: number) => Math.min(1, Math.max(0, 0.5 - d)); // couverture d'un pixel à distance signée d du bord
   let cov: (x: number, y: number) => number;
   switch (o.kind) {
@@ -227,11 +270,24 @@ export function drawShape(session: RasterSession, layerId: string, o: ShapeOptio
       };
   }
   const opacity = o.kind === "highlight" ? (o.opacity ?? 0.35) : (o.opacity ?? 1);
-  return paintRegion(session, layerId, bounds, o.kind === "highlight" ? "Surlignage" : "Forme", cov, () => o.color, opacity);
+  return paintRegion(
+    session,
+    layerId,
+    bounds,
+    o.kind === "highlight" ? "Surlignage" : "Forme",
+    cov,
+    () => o.color,
+    opacity,
+  );
 }
 
 /** Remplace la sélection par une forme (ou l'ajoute, la soustrait, l'intersecte) : un seul pas d'historique. */
-export function applySelection(session: RasterSession, next: Selection, mode: SelectionMode, label = "Sélection"): void {
+export function applySelection(
+  session: RasterSession,
+  next: Selection,
+  mode: SelectionMode,
+  label = "Sélection",
+): void {
   session.setSelection(combineSelection(session.selection, next, mode), label);
 }
 

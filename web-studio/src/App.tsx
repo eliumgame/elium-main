@@ -673,7 +673,10 @@ export default function App() {
         }
         // Images : ouvertes dans Retouche (un nouveau visuel est créé, l'original n'est jamais modifié).
         if (["png", "jpg", "jpeg", "webp", "avif", "tif", "tiff", "bmp"].includes(ext)) {
-          startNewRef.current("visual", { mode: "retouch", image: { name: uploaded.name, bytes: new Uint8Array(await uploaded.arrayBuffer()) } });
+          startNewRef.current("visual", {
+            mode: "retouch",
+            image: { name: uploaded.name, bytes: new Uint8Array(await uploaded.arrayBuffer()) },
+          });
           return;
         }
         // Import text/Markdown/HTML as a new editable document.
@@ -732,7 +735,12 @@ export default function App() {
             const secret = vaultSecretRef.current;
             const { restoreAssets } = await import("./visual/format/resources");
             const { saveVisual } = await import("./visual/visual-store");
-            const { doc: visualDoc, missing } = await restoreAssets(id, result.file, result.integrity?.resourcesTampered ?? [], secret);
+            const { doc: visualDoc, missing } = await restoreAssets(
+              id,
+              result.file,
+              result.integrity?.resourcesTampered ?? [],
+              secret,
+            );
             const size = await saveVisual(id, visualDoc, secret);
             await ws.registerSaved({ id, kind: "visual", title, size });
             if (missing.length) setToast(`${missing.length} image(s) manquante(s) ou altérée(s) dans ce visuel.`);
@@ -791,9 +799,21 @@ export default function App() {
    * when cancelled or failed (the PDF workspace only then marks its session saved).
    */
   const exportAppElium = useCallback(
-    async (kind: "sheet" | "slides" | "pdf" | "visual", data: unknown, title: string, mirror = true): Promise<boolean> => {
+    async (
+      kind: "sheet" | "slides" | "pdf" | "visual",
+      data: unknown,
+      title: string,
+      mirror = true,
+    ): Promise<boolean> => {
       try {
-        const label = kind === "sheet" ? t("kind.sheet") : kind === "slides" ? t("kind.slides") : kind === "visual" ? t("kind.visual") : t("kind.pdf");
+        const label =
+          kind === "sheet"
+            ? t("kind.sheet")
+            : kind === "slides"
+              ? t("kind.slides")
+              : kind === "visual"
+                ? t("kind.visual")
+                : t("kind.pdf");
         const wantEnc = await dialogs.confirm({
           title: "Protéger le fichier ?",
           message:
@@ -805,7 +825,14 @@ export default function App() {
           ? await askSecret("Protéger le fichier (mot de passe et/ou fichier-clé)", "set", true)
           : null;
         if (wantEnc && !secret) return false; // cancelled the password dialog
-        const nodeType = kind === "sheet" ? "eliumSheet" : kind === "slides" ? "eliumSlides" : kind === "visual" ? "eliumVisual" : "eliumPdf";
+        const nodeType =
+          kind === "sheet"
+            ? "eliumSheet"
+            : kind === "slides"
+              ? "eliumSlides"
+              : kind === "visual"
+                ? "eliumVisual"
+                : "eliumPdf";
         const doc: ProseMirrorNode = {
           type: "doc",
           content: [{ type: nodeType, attrs: { data: JSON.stringify(data) } }],
@@ -814,7 +841,9 @@ export default function App() {
         let f;
         if (kind === "visual") {
           const v = data as { doc: import("./visual/model/doc").VisualDoc; assets: Map<string, Uint8Array> };
-          f = await (await import("./visual/format/eliumVisual")).visualToEliumFile(v.doc, title || label, v.assets, profile);
+          f = await (
+            await import("./visual/format/eliumVisual")
+          ).visualToEliumFile(v.doc, title || label, v.assets, profile);
         } else f = await createEliumFile({ title: title || label, profile, doc });
         const sealKey = identity ? ((await ensurePrivateKey()) ?? undefined) : undefined;
         const bytes = await writeEliumPackage(f, {
@@ -995,9 +1024,14 @@ export default function App() {
   );
 
   /** Intention transmise au Studio à l'ouverture d'un nouveau visuel : retouche vierge, ou image à retoucher. */
-  const [visualIntent, setVisualIntent] = useState<{ mode?: "retouch"; image?: { name: string; bytes: Uint8Array } }>({});
+  const [visualIntent, setVisualIntent] = useState<{ mode?: "retouch"; image?: { name: string; bytes: Uint8Array } }>(
+    {},
+  );
   const startNew = useCallback(
-    (kind: "sheet" | "slides" | "visual", intent: { mode?: "retouch"; image?: { name: string; bytes: Uint8Array } } = {}) => {
+    (
+      kind: "sheet" | "slides" | "visual",
+      intent: { mode?: "retouch"; image?: { name: string; bytes: Uint8Array } } = {},
+    ) => {
       setVisualIntent(intent);
       setAppView(null);
       setPdfSource(null);
@@ -1256,8 +1290,20 @@ export default function App() {
         keywords: "nouveau créer powerpoint diaporama",
         run: () => startNew("slides"),
       },
-      { id: "ws.new_retouch", label: t("cmd.new_retouch"), group: "workspace", keywords: "retouche photo image scan caviarder recadrer détourer photoshop", run: () => startNew("visual", { mode: "retouch" }) },
-      { id: "ws.new_visual", label: t("cmd.new_visual"), group: "workspace", keywords: "nouveau créer affiche attestation canva design visuel studio", run: () => startNew("visual") },
+      {
+        id: "ws.new_retouch",
+        label: t("cmd.new_retouch"),
+        group: "workspace",
+        keywords: "retouche photo image scan caviarder recadrer détourer photoshop",
+        run: () => startNew("visual", { mode: "retouch" }),
+      },
+      {
+        id: "ws.new_visual",
+        label: t("cmd.new_visual"),
+        group: "workspace",
+        keywords: "nouveau créer affiche attestation canva design visuel studio",
+        run: () => startNew("visual"),
+      },
       { id: "ws.new_pdf", label: t("cmd.new_pdf"), group: "workspace", keywords: "nouveau ouvrir", run: startNewPdf },
       {
         id: "file.open",

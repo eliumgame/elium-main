@@ -106,7 +106,12 @@ describe("sélections", () => {
     expect(area).toBeLessThan(Math.PI * 100 * 1.03);
     expect(selectionAt(e, 10, 10)).toBe(255);
     expect(selectionAt(e, 0, 0)).toBe(0);
-    const poly = selectPolygon(W, H, [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }]);
+    const poly = selectPolygon(W, H, [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 10 },
+      { x: 0, y: 10 },
+    ]);
     expect(selectionBounds(poly)).toEqual({ x: 0, y: 0, w: 10, h: 10 });
     expect(selectAll(W, H).mask.every((v) => v === 255)).toBe(true);
     expect(isEmptySelection(invertSelection(selectAll(W, H)))).toBe(true);
@@ -256,7 +261,11 @@ describe("historique par tuiles", () => {
     const areas: unknown[] = [];
     h.onChange((a) => areas.push(a));
     let layers = 1;
-    h.pushCommand("Nouveau calque", () => (layers--, undefined), () => (layers++, undefined));
+    h.pushCommand(
+      "Nouveau calque",
+      () => (layers--, undefined),
+      () => (layers++, undefined),
+    );
     const t = h.begin("Trait");
     t.touch(g, { x: 5, y: 5, w: 1, h: 1 });
     paint(g, 5, 5, [1, 1, 1, 255]);
@@ -298,8 +307,21 @@ describe("document raster", () => {
       height: 50,
       dpi: 99999,
       layers: [
-        { id: "a", name: "Fond", kind: "raster", opacity: 7, blendMode: "bizarre", assetId: "f".repeat(64), maskAssetId: "../etc/passwd" },
-        { id: "a", name: "Doublon", kind: "adjustment", adjustment: { type: "curves", values: { points: [0, 0, 255, 255], channel: "rgb", evil: {} } } },
+        {
+          id: "a",
+          name: "Fond",
+          kind: "raster",
+          opacity: 7,
+          blendMode: "bizarre",
+          assetId: "f".repeat(64),
+          maskAssetId: "../etc/passwd",
+        },
+        {
+          id: "a",
+          name: "Doublon",
+          kind: "adjustment",
+          adjustment: { type: "curves", values: { points: [0, 0, 255, 255], channel: "rgb", evil: {} } },
+        },
         { id: "z", kind: "adjustment", adjustment: { type: "inconnu", values: {} } },
       ],
       activeLayerId: "absent",
@@ -322,7 +344,10 @@ describe("document raster", () => {
   it("enveloppe VisualDoc : les assets du raster ne sont PAS purgés, l'OCR est indexé", () => {
     const d = createRasterDoc({ width: 10, height: 10 });
     d.layers[0]!.assetId = "a".repeat(64);
-    d.layers.push({ ...newAdjustmentLayer({ type: "exposure", values: { ev: 0.5 } }, "Expo"), maskAssetId: "b".repeat(64) });
+    d.layers.push({
+      ...newAdjustmentLayer({ type: "exposure", values: { ev: 0.5 } }, "Expo"),
+      maskAssetId: "b".repeat(64),
+    });
     d.ocr = { text: "Facture 2026-042", lang: "fra", at: "2026-01-01T00:00:00Z" };
     const v = toVisualDoc(d, []);
     expect(v.mode).toBe("retouch");

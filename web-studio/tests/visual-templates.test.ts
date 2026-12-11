@@ -36,7 +36,8 @@ function contrast(a: RGB, b: RGB): number {
   const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
-const mix = (top: RGB, bottom: RGB, alpha: number): RGB => [0, 1, 2].map((i) => top[i]! * alpha + bottom[i]! * (1 - alpha)) as RGB;
+const mix = (top: RGB, bottom: RGB, alpha: number): RGB =>
+  [0, 1, 2].map((i) => top[i]! * alpha + bottom[i]! * (1 - alpha)) as RGB;
 
 /**
  * Couleur de fond sous le centre d'un nœud texte : on descend dans l'empilement jusqu'au premier aplat
@@ -76,7 +77,16 @@ const BRAND: BrandKit = {
 describe("galerie de gabarits intégrés", () => {
   it("expose les 8 gabarits annoncés, avec identifiants uniques et textes français", () => {
     expect(TEMPLATES.map((t) => t.id).sort()).toEqual(
-      ["affiche-a3", "attestation", "badge", "carte-visite", "couverture-presentation", "instagram", "linkedin", "story"].sort(),
+      [
+        "affiche-a3",
+        "attestation",
+        "badge",
+        "carte-visite",
+        "couverture-presentation",
+        "instagram",
+        "linkedin",
+        "story",
+      ].sort(),
     );
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length);
     for (const t of TEMPLATES) {
@@ -138,7 +148,11 @@ describe("galerie de gabarits intégrés", () => {
             expect(n.name.trim().length, n.id).toBeGreaterThan(2);
             if (n.groupId) expect(groups.has(n.groupId), `${n.id} → ${n.groupId}`).toBe(true);
           }
-          for (const g of groups) expect(p.layers.some((n) => n.groupId === g), `groupe vide ${g}`).toBe(true);
+          for (const g of groups)
+            expect(
+              p.layers.some((n) => n.groupId === g),
+              `groupe vide ${g}`,
+            ).toBe(true);
         }
       });
 
@@ -166,8 +180,10 @@ describe("galerie de gabarits intégrés", () => {
       });
 
       it("n'utilise que des polices du catalogue et une charte complète", () => {
-        for (const n of nodesOf(doc)) if (n.type === "text") expect(catalogNames.has(primaryFamily(n.style.fontFamily)), n.id).toBe(true);
-        for (const s of doc.textStyles ?? []) expect(catalogNames.has(primaryFamily(s.style.fontFamily)), s.id).toBe(true);
+        for (const n of nodesOf(doc))
+          if (n.type === "text") expect(catalogNames.has(primaryFamily(n.style.fontFamily)), n.id).toBe(true);
+        for (const s of doc.textStyles ?? [])
+          expect(catalogNames.has(primaryFamily(s.style.fontFamily)), s.id).toBe(true);
         for (const f of doc.brand!.fonts) expect(catalogNames.has(f), f).toBe(true);
         expect(doc.brand!.colors.length).toBeGreaterThanOrEqual(4);
         expect(doc.textStyles!.length).toBeGreaterThanOrEqual(4);
@@ -185,7 +201,9 @@ describe("galerie de gabarits intégrés", () => {
     expect(placeholderCount(templateById("badge")!.doc)).toBe(2); // logo + photo
     expect(placeholderCount(templateById("carte-visite")!.doc)).toBe(2); // logo recto + verso
     const names = editableTextNodes(templateById("attestation")!.doc).map((t) => t.id);
-    expect(names).toEqual(expect.arrayContaining(["t-titre", "t-laureat", "t-formation", "t-lieu-date", "t-signataire-nom"]));
+    expect(names).toEqual(
+      expect.arrayContaining(["t-titre", "t-laureat", "t-formation", "t-lieu-date", "t-signataire-nom"]),
+    );
     const badge = editableTextNodes(templateById("badge")!.doc).map((t) => t.id);
     expect(badge).toEqual(expect.arrayContaining(["t-prenom", "t-nom", "t-fonction"]));
   });
@@ -221,7 +239,9 @@ describe("instantiateTemplate", () => {
         });
         // Deux membres du même groupe d'origine restent dans le même groupe.
         const sameGroup = (a: VisualNode[], i: number, j: number) => !!a[i]!.groupId && a[i]!.groupId === a[j]!.groupId;
-        for (let i = 0; i < p.layers.length; i++) for (let j = i + 1; j < p.layers.length; j++) expect(sameGroup(p.layers, i, j)).toBe(sameGroup(orig.layers, i, j));
+        for (let i = 0; i < p.layers.length; i++)
+          for (let j = i + 1; j < p.layers.length; j++)
+            expect(sameGroup(p.layers, i, j)).toBe(sameGroup(orig.layers, i, j));
       });
       // Deux instanciations ne partagent aucun id.
       const again = ids(instantiateTemplate(tpl));
@@ -287,7 +307,13 @@ describe("docToTemplate", () => {
     doc.brand = { colors: ["#111111"], fonts: ["Inter"], logos: [HASH] };
     doc.pages[0]!.layers = doc.pages[0]!.layers.map((n) =>
       n.type === "image"
-        ? ({ ...n, assetId: HASH, alt: "Portrait", crop: { x: 0.1, y: 0.1, w: 0.5, h: 0.5 }, decorative: true } as ImageNode)
+        ? ({
+            ...n,
+            assetId: HASH,
+            alt: "Portrait",
+            crop: { x: 0.1, y: 0.1, w: 0.5, h: 0.5 },
+            decorative: true,
+          } as ImageNode)
         : n,
     );
     return doc;
@@ -313,7 +339,14 @@ describe("docToTemplate", () => {
       expect(n.crop).toBeUndefined();
     }
     const photo = imgs.find((n) => n.name === "Photo")!;
-    expect(photo).toMatchObject({ x: photoBefore.x, y: photoBefore.y, w: photoBefore.w, h: photoBefore.h, mask: photoBefore.mask, fit: "cover" });
+    expect(photo).toMatchObject({
+      x: photoBefore.x,
+      y: photoBefore.y,
+      w: photoBefore.w,
+      h: photoBefore.h,
+      mask: photoBefore.mask,
+      fit: "cover",
+    });
     expect(placeholderCount(tpl.doc)).toBe(2);
     expect(JSON.stringify(tpl)).not.toContain(HASH);
     expect(JSON.stringify(tpl)).not.toContain("data:image");

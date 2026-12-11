@@ -33,7 +33,8 @@ export function adjustmentPad(adj: AdjustmentParams): number {
   return 0;
 }
 
-const maskOf = (src: ComposeSource, layer: RasterLayer): TileGrid | undefined => (layer.maskEnabled === false ? undefined : src.mask(layer.id));
+const maskOf = (src: ComposeSource, layer: RasterLayer): TileGrid | undefined =>
+  layer.maskEnabled === false ? undefined : src.mask(layer.id);
 
 function alphaOf(p: Pixmap): Uint8ClampedArray {
   const a = new Uint8ClampedArray(p.width * p.height);
@@ -65,9 +66,17 @@ export function composeRect(src: ComposeSource, rect: Rect, opts: ComposeOptions
       const pix = grid.readRect(area);
       const mask = mgrid ? mgrid.readRect(area) : undefined;
       const ownAlpha = alphaOf(pix);
-      if (mask) for (let k = 0; k < ownAlpha.length; k++) ownAlpha[k] = Math.round((ownAlpha[k]! * mask.data[k * 4]!) / 255);
-      if (layer.clipped && base) for (let k = 0; k < base.length; k++) pix.data[k * 4 + 3] = Math.round((pix.data[k * 4 + 3]! * base[k]!) / 255);
-      compositeOver(out, pix, { dx: 0, dy: 0, opacity: layer.opacity, mode: layer.blendMode, ...(mask ? { mask } : {}) });
+      if (mask)
+        for (let k = 0; k < ownAlpha.length; k++) ownAlpha[k] = Math.round((ownAlpha[k]! * mask.data[k * 4]!) / 255);
+      if (layer.clipped && base)
+        for (let k = 0; k < base.length; k++) pix.data[k * 4 + 3] = Math.round((pix.data[k * 4 + 3]! * base[k]!) / 255);
+      compositeOver(out, pix, {
+        dx: 0,
+        dy: 0,
+        opacity: layer.opacity,
+        mode: layer.blendMode,
+        ...(mask ? { mask } : {}),
+      });
       if (!layer.clipped) base = ownAlpha;
       continue;
     }

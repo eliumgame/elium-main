@@ -24,7 +24,13 @@ export default function VisualStatusBar({
   const bytes = doc.assets.reduce((s, x) => s + x.size, 0);
   return (
     <div className="vs-status" role="status">
-      <span>{t("visual.status.size", { w: Math.round(a.width * 100) / 100, h: Math.round(a.height * 100) / 100, unit: a.unit })}</span>
+      <span>
+        {t("visual.status.size", {
+          w: Math.round(a.width * 100) / 100,
+          h: Math.round(a.height * 100) / 100,
+          unit: a.unit,
+        })}
+      </span>
       <span>{Math.round(zoom * 100)} %</span>
       {selectionCount > 0 && <span>{t("visual.status.selection", { n: selectionCount })}</span>}
       {cursor && <span>{t("visual.status.cursor", { x: cursor.x, y: cursor.y })}</span>}
@@ -32,7 +38,8 @@ export default function VisualStatusBar({
       {nodeCount > 1500 && <span className="vs-status__warn">{t("visual.limit.objects", { n: nodeCount })}</span>}
       <span>{t("visual.status.memory", { size: size(bytes) })}</span>
       <span className="vs-status__color">
-        {t("visual.status.color")} <i style={{ background: a.background }} aria-hidden="true" /> {a.background.toUpperCase()}
+        {t("visual.status.color")} <i style={{ background: a.background }} aria-hidden="true" />{" "}
+        {a.background.toUpperCase()}
       </span>
     </div>
   );

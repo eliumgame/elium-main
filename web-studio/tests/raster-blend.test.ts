@@ -96,7 +96,11 @@ describe("compositeOver", () => {
     const dst = createPixmap(4, 4, [255, 255, 255, 255]);
     const src = createPixmap(4, 4, [255, 0, 0, 255]);
     compositeOver(dst, src, { dx: 0, dy: 0, opacity: 0.5, mode: "normal" });
-    for (const [x, y] of [[0, 0], [3, 3], [1, 2]] as const) {
+    for (const [x, y] of [
+      [0, 0],
+      [3, 3],
+      [1, 2],
+    ] as const) {
       const p = getPixel(dst, x, y);
       expect(p[0]).toBe(255);
       expect([127, 128]).toContain(p[1]);
@@ -122,7 +126,9 @@ describe("compositeOver", () => {
   it("masque de taille différente : erreur claire", () => {
     const dst = createPixmap(3, 3);
     const src = createPixmap(3, 3, [1, 1, 1, 255]);
-    expect(() => compositeOver(dst, src, { dx: 0, dy: 0, opacity: 1, mode: "normal", mask: createPixmap(2, 2) })).toThrow(/masque/i);
+    expect(() =>
+      compositeOver(dst, src, { dx: 0, dy: 0, opacity: 1, mode: "normal", mask: createPixmap(2, 2) }),
+    ).toThrow(/masque/i);
   });
 
   it("décalage et clipping aux bords", () => {
@@ -172,7 +178,8 @@ describe("compositeOver", () => {
       const dst = rand();
       const src = rand();
       const expected: RGBA[] = [];
-      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) expected.push(blendPixel(getPixel(dst, x, y), getPixel(src, x, y), mode, 0.7));
+      for (let y = 0; y < 8; y++)
+        for (let x = 0; x < 8; x++) expected.push(blendPixel(getPixel(dst, x, y), getPixel(src, x, y), mode, 0.7));
       compositeOver(dst, src, { dx: 0, dy: 0, opacity: 0.7, mode });
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) close(getPixel(dst, x, y), expected[y * 8 + x]!, 1);
     }

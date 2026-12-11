@@ -51,10 +51,14 @@ function identityLut(): Uint8Array {
 function lutsForChannel(lut: Uint8Array, channel: Channel | undefined): [Uint8Array, Uint8Array, Uint8Array] {
   const id = identityLut();
   switch (channel ?? "rgb") {
-    case "r": return [lut, id, id];
-    case "g": return [id, lut, id];
-    case "b": return [id, id, lut];
-    default: return [lut, lut, lut];
+    case "r":
+      return [lut, id, id];
+    case "g":
+      return [id, lut, id];
+    case "b":
+      return [id, id, lut];
+    default:
+      return [lut, lut, lut];
   }
 }
 
@@ -124,11 +128,7 @@ export function levels(
 }
 
 /** Courbes : points [x, y] (0..255), interpolation monotone ; `channel` limite l'effet à un canal. */
-export function curves(
-  src: Pixmap,
-  params: { points: Array<[number, number]>; channel?: Channel },
-  job?: Job,
-): Pixmap {
+export function curves(src: Pixmap, params: { points: Array<[number, number]>; channel?: Channel }, job?: Job): Pixmap {
   const lut = buildCurveLut(params.points);
   const [lr, lg, lb] = lutsForChannel(lut, params.channel);
   return applyLuts(src, lr, lg, lb, job);
@@ -138,11 +138,7 @@ export function curves(
  * Teinte / saturation / luminosité. hue en degrés (-180..180) ; saturation et lightness -100..100
  * (saturation : multiplicatif, -100 = gris, +100 = ×2 ; lightness : vers le noir ou vers le blanc).
  */
-export function hsl(
-  src: Pixmap,
-  params: { hue: number; saturation: number; lightness: number },
-  job?: Job,
-): Pixmap {
+export function hsl(src: Pixmap, params: { hue: number; saturation: number; lightness: number }, job?: Job): Pixmap {
   const out = createPixmap(src.width, src.height);
   const sd = src.data;
   const od = out.data;
@@ -204,11 +200,7 @@ export function saturation(src: Pixmap, params: { value: number }, job?: Job): P
 }
 
 /** Balance des blancs : température (froid -100 … chaud +100) et teinte (vert -100 … magenta +100). */
-export function whiteBalance(
-  src: Pixmap,
-  params: { temperature: number; tint: number },
-  job?: Job,
-): Pixmap {
+export function whiteBalance(src: Pixmap, params: { temperature: number; tint: number }, job?: Job): Pixmap {
   const [gr, gg, gb] = whiteBalanceGains(params.temperature, params.tint);
   const mk = (gain: number) => makeLut((i) => linearToSrgb(SRGB_TO_LINEAR[i]! * gain));
   return applyLuts(src, mk(gr), mk(gg), mk(gb), job);
@@ -269,18 +261,18 @@ function channelOf(v: AdjValues): Channel {
 
 function pointsOf(v: AdjValues): Array<[number, number]> {
   const p = v.points;
-  if (!Array.isArray(p)) return [[0, 0], [255, 255]];
+  if (!Array.isArray(p))
+    return [
+      [0, 0],
+      [255, 255],
+    ];
   const pts: Array<[number, number]> = [];
   for (let i = 0; i + 1 < p.length; i += 2) pts.push([p[i]!, p[i + 1]!]);
   return pts;
 }
 
 /** Aiguille un calque de réglage vers la bonne fonction (voir l'en-tête pour les noms de valeurs). */
-export function applyAdjustment(
-  src: Pixmap,
-  adj: { type: string; values: AdjValues },
-  job?: Job,
-): Pixmap {
+export function applyAdjustment(src: Pixmap, adj: { type: string; values: AdjValues }, job?: Job): Pixmap {
   const v = adj.values ?? {};
   switch (adj.type) {
     case "brightness":
@@ -305,7 +297,11 @@ export function applyAdjustment(
     case "curves":
       return curves(src, { points: pointsOf(v), channel: channelOf(v) }, job);
     case "hsl":
-      return hsl(src, { hue: num(v, "hue", 0), saturation: num(v, "saturation", 0), lightness: num(v, "lightness", 0) }, job);
+      return hsl(
+        src,
+        { hue: num(v, "hue", 0), saturation: num(v, "saturation", 0), lightness: num(v, "lightness", 0) },
+        job,
+      );
     case "saturation":
       return saturation(src, { value: num(v, "value", 0) }, job);
     case "white-balance":

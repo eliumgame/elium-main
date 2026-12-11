@@ -15,10 +15,19 @@ export interface RunOptions {
 let nextId = 1;
 
 function canUseWorker(): boolean {
-  return typeof Worker !== "undefined" && typeof window !== "undefined" && !(globalThis as { __ELIUM_NO_WORKER__?: boolean }).__ELIUM_NO_WORKER__;
+  return (
+    typeof Worker !== "undefined" &&
+    typeof window !== "undefined" &&
+    !(globalThis as { __ELIUM_NO_WORKER__?: boolean }).__ELIUM_NO_WORKER__
+  );
 }
 
-export async function runPixelOp(op: string, src: Pixmap, params: Record<string, unknown> = {}, opts: RunOptions = {}): Promise<Pixmap> {
+export async function runPixelOp(
+  op: string,
+  src: Pixmap,
+  params: Record<string, unknown> = {},
+  opts: RunOptions = {},
+): Promise<Pixmap> {
   if (opts.signal?.aborted) throw new JobAborted();
   if (!canUseWorker()) {
     const fn = PIXEL_OPS[op];
@@ -51,14 +60,21 @@ export async function runPixelOp(op: string, src: Pixmap, params: Record<string,
       worker.terminate();
     };
     worker.onmessage = (e: MessageEvent) => {
-      const m = e.data as { id: number; progress?: number; done?: boolean; error?: string; width?: number; height?: number; buffer?: ArrayBuffer };
+      const m = e.data as {
+        id: number;
+        progress?: number;
+        done?: boolean;
+        error?: string;
+        width?: number;
+        height?: number;
+        buffer?: ArrayBuffer;
+      };
       if (m.id !== id) return;
       if (m.progress !== undefined) opts.onProgress?.(m.progress);
       else if (m.error) {
         finish();
         reject(new Error(m.error));
-      }
-      else if (m.done) {
+      } else if (m.done) {
         finish();
         resolve({ width: m.width!, height: m.height!, data: new Uint8ClampedArray(m.buffer!) });
       }

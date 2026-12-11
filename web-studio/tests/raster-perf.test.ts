@@ -50,7 +50,9 @@ describe("performances du moteur Retouche", () => {
     const full = ms(t0);
     expect(view.width).toBe(1920);
     expect(all.width).toBe(w);
-    log(`24 Mpx — mise en tuiles ${tiling} ms, fenêtre 1920×1080 ${window1080} ms, composition complète ${full} ms (${Math.ceil(w / TILE) * Math.ceil(h / TILE)} tuiles)`);
+    log(
+      `24 Mpx — mise en tuiles ${tiling} ms, fenêtre 1920×1080 ${window1080} ms, composition complète ${full} ms (${Math.ceil(w / TILE) * Math.ceil(h / TILE)} tuiles)`,
+    );
     expect(window1080, "composition d'une fenêtre d'écran").toBeLessThan(250);
     expect(tiling + full).toBeLessThan(15_000);
   }, 60_000);
@@ -78,7 +80,9 @@ describe("performances du moteur Retouche", () => {
         worstOfBest = worst;
       }
     }
-    log(`pinceau — 200 déplacements : ${best.toFixed(2)} ms/déplacement (pire ${worstOfBest.toFixed(1)} ms) → ${(1000 / Math.max(best, 0.001)).toFixed(0)} déplacements/s`);
+    log(
+      `pinceau — 200 déplacements : ${best.toFixed(2)} ms/déplacement (pire ${worstOfBest.toFixed(1)} ms) → ${(1000 / Math.max(best, 0.001)).toFixed(0)} déplacements/s`,
+    );
     expect(best, "au moins 60 mises à jour par seconde (≤ 16 ms)").toBeLessThan(16);
   });
 
@@ -113,7 +117,10 @@ describe("performances du moteur Retouche", () => {
     const s = RasterSession.create({ width: 2000, height: 2000, background: WHITE });
     for (let i = 1; i < 16; i++) {
       const l = s.addLayer(`Calque ${i}`);
-      s.gridOf(l.id).writeRect({ x: i * 40, y: i * 40, w: 1200, h: 1200 }, createPixmap(1200, 1200, [i * 15, 80, 200 - i * 10, 160]));
+      s.gridOf(l.id).writeRect(
+        { x: i * 40, y: i * 40, w: 1200, h: 1200 },
+        createPixmap(1200, 1200, [i * 15, 80, 200 - i * 10, 160]),
+      );
     }
     expect(s.doc.layers.length).toBe(16);
     const t0 = performance.now();
@@ -121,7 +128,9 @@ describe("performances du moteur Retouche", () => {
     const t = ms(t0);
     expect(out.width).toBe(2000);
     const bytes = s.memoryBytes();
-    log(`16 calques 2000×2000 — composition complète ${t} ms, mémoire des tuiles ≈ ${(bytes / 1048576).toFixed(0)} Mio`);
+    log(
+      `16 calques 2000×2000 — composition complète ${t} ms, mémoire des tuiles ≈ ${(bytes / 1048576).toFixed(0)} Mio`,
+    );
     expect(t).toBeLessThan(10_000);
     expect(bytes, "16 calques de 4 Mpx tiennent sous le plafond de 512 Mio").toBeLessThan(512 * 1048576);
   }, 60_000);

@@ -15,7 +15,11 @@ type Format = RasterFormat | "svg" | "pdf";
 const EXT: Record<Format, string> = { png: "png", jpeg: "jpg", webp: "webp", svg: "svg", pdf: "pdf" };
 const MIME: Record<Format, string> = { ...RASTER_MIME, svg: "image/svg+xml", pdf: "application/pdf" };
 
-const slug = (s: string) => s.replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "visuel";
+const slug = (s: string) =>
+  s
+    .replace(/[^\p{L}\p{N}_-]+/gu, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60) || "visuel";
 
 export default function ExportDialog({
   doc,
@@ -50,7 +54,12 @@ export default function ExportDialog({
   useEffect(() => root.current?.querySelector<HTMLElement>("select")?.focus(), []);
 
   const raster = format === "png" || format === "jpeg" || format === "webp";
-  const pages = scope === "all" ? doc.pages.map((_, i) => i) : scope === "current" ? [pageIndex] : picked.slice().sort((a, b) => a - b);
+  const pages =
+    scope === "all"
+      ? doc.pages.map((_, i) => i)
+      : scope === "current"
+        ? [pageIndex]
+        : picked.slice().sort((a, b) => a - b);
   const hasBleed = (doc.artboard.bleed ?? 0) > 0;
 
   const size = useMemo(() => {
@@ -81,13 +90,27 @@ export default function ExportDialog({
             downloadBlob(name, MIME.svg, new Uint8Array(await r.blob.arrayBuffer()));
             all.push(...r.warnings);
           } else {
-            const blob = await exportRaster(doc, i, { format, scale, transparent: format === "jpeg" ? false : transparent, background: bg, quality, withBleed: bleed }, env);
+            const blob = await exportRaster(
+              doc,
+              i,
+              {
+                format,
+                scale,
+                transparent: format === "jpeg" ? false : transparent,
+                background: bg,
+                quality,
+                withBleed: bleed,
+              },
+              env,
+            );
             downloadBlob(name, MIME[format], new Uint8Array(await blob.arrayBuffer()));
           }
           if (pages.length > 1) await new Promise((r) => setTimeout(r, 150)); // laisse le navigateur enchaîner les téléchargements
         }
         setWarnings([...new Set(all)]);
-        onNotify(t("visual.export.done", { name: pages.length > 1 ? `${base}-*.${EXT[format]}` : `${base}.${EXT[format]}` }));
+        onNotify(
+          t("visual.export.done", { name: pages.length > 1 ? `${base}-*.${EXT[format]}` : `${base}.${EXT[format]}` }),
+        );
       }
       if (!warnings.length) onClose();
     } catch (e) {
@@ -133,7 +156,12 @@ export default function ExportDialog({
               <legend>{t("visual.export.pages_select")}</legend>
               {doc.pages.map((p, i) => (
                 <label key={p.id}>
-                  <input type="checkbox" checked={picked.includes(i)} onChange={(e) => setPicked((s) => (e.target.checked ? [...s, i] : s.filter((x) => x !== i)))} /> {i + 1}. {p.name}
+                  <input
+                    type="checkbox"
+                    checked={picked.includes(i)}
+                    onChange={(e) => setPicked((s) => (e.target.checked ? [...s, i] : s.filter((x) => x !== i)))}
+                  />{" "}
+                  {i + 1}. {p.name}
                 </label>
               ))}
             </fieldset>
@@ -150,7 +178,8 @@ export default function ExportDialog({
           )}
           {(format === "png" || format === "webp" || format === "svg") && (
             <label className="vs-check">
-              <input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} /> {t("visual.export.transparent")}
+              <input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} />{" "}
+              {t("visual.export.transparent")}
             </label>
           )}
           {(format === "jpeg" || ((format === "png" || format === "webp" || format === "svg") && !transparent)) && (
@@ -163,7 +192,14 @@ export default function ExportDialog({
           {(format === "jpeg" || format === "webp") && (
             <label>
               {t("visual.export.quality")} ({Math.round(quality * 100)} %)
-              <input type="range" min={0.4} max={1} step={0.02} value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
+              <input
+                type="range"
+                min={0.4}
+                max={1}
+                step={0.02}
+                value={quality}
+                onChange={(e) => setQuality(Number(e.target.value))}
+              />
             </label>
           )}
           {format === "pdf" && (
@@ -178,15 +214,19 @@ export default function ExportDialog({
           )}
           {(format === "pdf" || raster || format === "svg") && hasBleed && (
             <label className="vs-check">
-              <input type="checkbox" checked={bleed} onChange={(e) => setBleed(e.target.checked)} /> {t("visual.export.bleed")}
+              <input type="checkbox" checked={bleed} onChange={(e) => setBleed(e.target.checked)} />{" "}
+              {t("visual.export.bleed")}
             </label>
           )}
           {format === "pdf" && hasBleed && (
             <label className="vs-check">
-              <input type="checkbox" checked={marks} disabled={!bleed} onChange={(e) => setMarks(e.target.checked)} /> {t("visual.export.crop_marks")}
+              <input type="checkbox" checked={marks} disabled={!bleed} onChange={(e) => setMarks(e.target.checked)} />{" "}
+              {t("visual.export.crop_marks")}
             </label>
           )}
-          {size && <p className="vs-hint">{t("visual.export.size", { w: Math.round(size.w), h: Math.round(size.h) })}</p>}
+          {size && (
+            <p className="vs-hint">{t("visual.export.size", { w: Math.round(size.w), h: Math.round(size.h) })}</p>
+          )}
           {format === "pdf" && <p className="vs-hint">{t("visual.export.pdf_raster", { dpi })}</p>}
           {tooBig && (
             <p className="vs-error" role="alert">
@@ -213,7 +253,12 @@ export default function ExportDialog({
           <button type="button" className="eb eb--sm eb--ghost" onClick={onClose} disabled={busy}>
             {t("common.close")}
           </button>
-          <button type="button" className="eb eb--sm eb--primary" onClick={() => void go()} disabled={busy || tooBig || !pages.length}>
+          <button
+            type="button"
+            className="eb eb--sm eb--primary"
+            onClick={() => void go()}
+            disabled={busy || tooBig || !pages.length}
+          >
             {busy ? t("visual.export.busy") : t("visual.export.go")}
           </button>
         </div>

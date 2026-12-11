@@ -11,7 +11,10 @@ import RasterExportDialog from "../src/visual/raster/ui/RasterExportDialog";
 import OcrDialog from "../src/visual/raster/ui/OcrDialog";
 import type { MetadataSummary } from "../src/visual/raster/io/metadata";
 
-vi.mock("../src/visual/raster/io/ocr", async (orig) => ({ ...(await orig<typeof import("../src/visual/raster/io/ocr")>()), runOcr: vi.fn() }));
+vi.mock("../src/visual/raster/io/ocr", async (orig) => ({
+  ...(await orig<typeof import("../src/visual/raster/io/ocr")>()),
+  runOcr: vi.fn(),
+}));
 import { runOcr } from "../src/visual/raster/io/ocr";
 
 (globalThis as { __ELIUM_NO_WORKER__?: boolean }).__ELIUM_NO_WORKER__ = true;
@@ -36,7 +39,9 @@ function makeHost(session: RasterSession): RasterHost & { notes: string[] } {
     persistNow: async () => undefined,
   };
 }
-const withHost = (host: RasterHost, ui: ReactElement) => <RasterHostContext.Provider value={host}>{ui}</RasterHostContext.Provider>;
+const withHost = (host: RasterHost, ui: ReactElement) => (
+  <RasterHostContext.Provider value={host}>{ui}</RasterHostContext.Provider>
+);
 const pixel = (s: RasterSession, x: number, y: number) => {
   const p = s.composeAll();
   const i = (y * p.width + x) * 4;
@@ -151,7 +156,15 @@ describe("TransformMenu", () => {
 });
 
 describe("RasterExportDialog", () => {
-  const meta: MetadataSummary = { hasExif: true, hasGps: true, hasXmp: false, make: "ACME", model: "Cam1", date: "2024:05:01 10:00:00", orientation: 1 };
+  const meta: MetadataSummary = {
+    hasExif: true,
+    hasGps: true,
+    hasXmp: false,
+    make: "ACME",
+    model: "Cam1",
+    date: "2024:05:01 10:00:00",
+    orientation: 1,
+  };
 
   it("supprime les métadonnées par défaut et liste en clair ce qui sera retiré", () => {
     const session = RasterSession.create({ width: 16, height: 16, background: RED });
@@ -164,7 +177,12 @@ describe("RasterExportDialog", () => {
 
   it("décocher en JPEG avec EXIF et GPS affiche un avertissement visible", () => {
     const session = RasterSession.create({ width: 16, height: 16, background: RED });
-    render(withHost(makeHost(session), <RasterExportDialog title="Photo" sourceMeta={meta} exif={new Uint8Array([1])} onClose={vi.fn()} />));
+    render(
+      withHost(
+        makeHost(session),
+        <RasterExportDialog title="Photo" sourceMeta={meta} exif={new Uint8Array([1])} onClose={vi.fn()} />,
+      ),
+    );
     fireEvent.change(screen.getByLabelText("Format"), { target: { value: "jpeg" } });
     fireEvent.click(screen.getByLabelText("Supprimer les métadonnées"));
     expect(screen.getByRole("alert").textContent).toMatch(/GPS/);
@@ -240,7 +258,9 @@ describe("OcrDialog", () => {
     });
     render(withHost(makeHost(session), <OcrDialog onClose={vi.fn()} />));
     fireEvent.click(screen.getByRole("button", { name: "Lancer la reconnaissance" }));
-    await waitFor(() => expect((screen.getByLabelText("Texte reconnu") as HTMLTextAreaElement).value).toBe("Facture 42"));
+    await waitFor(() =>
+      expect((screen.getByLabelText("Texte reconnu") as HTMLTextAreaElement).value).toBe("Facture 42"),
+    );
     expect(mocked.mock.calls[0]![1].language).toBe("fra");
 
     mocked.mockRejectedValueOnce(new Error("Modèle de langue absent de l'application : Allemand."));

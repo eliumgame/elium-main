@@ -13,7 +13,8 @@ export const enVisual: Record<keyof typeof frVisual, string> = {
   "visual.load_error_body":
     "This visual could not be read: {error}\nIt has not been modified. Unlock the local vault and reopen it.",
   "visual.recover_title": "Recover unsaved work?",
-  "visual.recover_body": "A more recent copy of this visual exists (written {date}), probably after an unexpected close.",
+  "visual.recover_body":
+    "A more recent copy of this visual exists (written {date}), probably after an unexpected close.",
   "visual.recover_restore": "Restore",
   "visual.recover_ignore": "Ignore",
   "visual.save_state.saved": "Saved",

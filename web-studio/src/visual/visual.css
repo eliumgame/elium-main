@@ -203,7 +203,8 @@
 }
 .vs-page--grid {
   background-image:
-    linear-gradient(to right, var(--vs-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--vs-grid) 1px, transparent 1px);
+    linear-gradient(to right, var(--vs-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--vs-grid) 1px, transparent 1px);
   background-size: 20px 20px;
   background-blend-mode: normal;
 }

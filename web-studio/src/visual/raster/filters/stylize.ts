@@ -24,7 +24,10 @@ export function pixelate(src: Pixmap, params: { size: number }, job?: Job): Pixm
     const bh = Math.min(size, h - by);
     for (let bx = 0; bx < w; bx += size) {
       const bw = Math.min(size, w - bx);
-      let r = 0, g = 0, b = 0, a = 0;
+      let r = 0,
+        g = 0,
+        b = 0,
+        a = 0;
       for (let y = by; y < by + bh; y++) {
         let i = (y * w + bx) * 4;
         for (let x = 0; x < bw; x++, i += 4) {
@@ -67,11 +70,7 @@ function smoothstep01(t: number): number {
  *  - `size` 0..100 : taille de la zone centrale épargnée (100 = pas d'effet visible).
  *  - `feather` 0..100 : largeur de la transition (0 = bord net).
  */
-export function vignette(
-  src: Pixmap,
-  params: { amount: number; size: number; feather: number },
-  job?: Job,
-): Pixmap {
+export function vignette(src: Pixmap, params: { amount: number; size: number; feather: number }, job?: Job): Pixmap {
   const w = src.width;
   const h = src.height;
   const out = createPixmap(w, h);

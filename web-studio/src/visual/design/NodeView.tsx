@@ -75,7 +75,9 @@ export function textStyle(n: TextNode): React.CSSProperties {
     lineHeight: s.lineHeight,
     letterSpacing: s.letterSpacing || undefined,
     justifyContent: s.valign === "middle" ? "center" : s.valign === "bottom" ? "flex-end" : "flex-start",
-    textShadow: s.shadow ? `${s.shadow.x}px ${s.shadow.y}px ${s.shadow.blur}px ${withAlpha(s.shadow.color, s.shadow.opacity)}` : undefined,
+    textShadow: s.shadow
+      ? `${s.shadow.x}px ${s.shadow.y}px ${s.shadow.blur}px ${withAlpha(s.shadow.color, s.shadow.opacity)}`
+      : undefined,
     WebkitTextStroke: s.stroke ? `${s.stroke.width}px ${s.stroke.color}` : undefined,
     background: n.fill?.type === "solid" ? n.fill.color : undefined,
   };
@@ -103,7 +105,11 @@ function ImageContent({ node, asset, assetUrl }: { node: ImageNode; asset?: Asse
   }, [node.assetId, asset?.mime, assetUrl]);
 
   const radius =
-    node.mask?.shape === "ellipse" ? "50%" : node.mask?.shape === "roundRect" ? `${node.mask.radius ?? 12}%` : undefined;
+    node.mask?.shape === "ellipse"
+      ? "50%"
+      : node.mask?.shape === "roundRect"
+        ? `${node.mask.radius ?? 12}%`
+        : undefined;
   const clip: React.CSSProperties = { borderRadius: radius, overflow: "hidden" };
 
   if (!node.assetId)
@@ -185,7 +191,9 @@ function NodeViewImpl({
       content = <ShapeView node={node} />;
       break;
     case "text":
-      content = <div className="vs-text" style={textStyle(node)} dangerouslySetInnerHTML={{ __html: safeHtml(node.html) }} />;
+      content = (
+        <div className="vs-text" style={textStyle(node)} dangerouslySetInnerHTML={{ __html: safeHtml(node.html) }} />
+      );
       break;
     case "image":
       content = <ImageContent node={node} asset={asset} assetUrl={assetUrl} />;

@@ -33,11 +33,49 @@ const txt = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
 function png(w: number, h: number, extra: number[][] = []): Uint8Array {
   const ihdr = [...u32be(w), ...u32be(h), 8, 6, 0, 0, 0];
   const chunk = (type: string, data: number[]) => [...u32be(data.length), ...txt(type), ...data, 0, 0, 0, 0];
-  return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...chunk("IHDR", ihdr), ...extra.flat(), ...chunk("IEND", [])]);
+  return new Uint8Array([
+    0x89,
+    0x50,
+    0x4e,
+    0x47,
+    0x0d,
+    0x0a,
+    0x1a,
+    0x0a,
+    ...chunk("IHDR", ihdr),
+    ...extra.flat(),
+    ...chunk("IEND", []),
+  ]);
 }
 
 function exifSegment(orientation: number, withGps = false): number[] {
-  const tiff = [0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 1, 0, 0x12, 0x01, 3, 0, 1, 0, 0, 0, ...u16le(orientation), 0, 0, 0, 0, 0, 0];
+  const tiff = [
+    0x49,
+    0x49,
+    0x2a,
+    0,
+    8,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0x12,
+    0x01,
+    3,
+    0,
+    1,
+    0,
+    0,
+    0,
+    ...u16le(orientation),
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ];
   const body = [...txt("Exif"), 0, 0, ...tiff, ...(withGps ? txt("GPSLatitude") : [])];
   return [0xff, 0xe1, ...u16be(body.length + 2), ...body];
 }
@@ -74,8 +112,20 @@ function webpExtended(w: number, h: number, withExif: boolean): Uint8Array {
 function tiff(w: number, h: number, be = false): Uint8Array {
   const u16 = be ? u16be : u16le;
   const u32 = be ? u32be : u32le;
-  const entry = (tag: number, type: number, val: number) => [...u16(tag), ...u16(type), ...u32(1), ...(type === 3 ? [...u16(val), 0, 0] : u32(val))];
-  return new Uint8Array([...(be ? [0x4d, 0x4d, 0, 0x2a] : [0x49, 0x49, 0x2a, 0]), ...u32(8), ...u16(2), ...entry(256, 4, w), ...entry(257, 3, h), ...u32(0)]);
+  const entry = (tag: number, type: number, val: number) => [
+    ...u16(tag),
+    ...u16(type),
+    ...u32(1),
+    ...(type === 3 ? [...u16(val), 0, 0] : u32(val)),
+  ];
+  return new Uint8Array([
+    ...(be ? [0x4d, 0x4d, 0, 0x2a] : [0x49, 0x49, 0x2a, 0]),
+    ...u32(8),
+    ...u16(2),
+    ...entry(256, 4, w),
+    ...entry(257, 3, h),
+    ...u32(0),
+  ]);
 }
 
 function avif(w: number, h: number): Uint8Array {
@@ -96,14 +146,23 @@ describe("sniffImageType", () => {
     expect(sniffImageType(tiff(2, 2))).toBe("image/tiff");
     expect(sniffImageType(tiff(2, 2, true))).toBe("image/tiff");
     expect(sniffImageType(avif(2, 2))).toBe("image/avif");
-    expect(sniffImageType(svgBytes('<?xml version="1.0"?>\n<!-- x -->\n<svg xmlns="http://www.w3.org/2000/svg"/>'))).toBe("image/svg+xml");
+    expect(
+      sniffImageType(svgBytes('<?xml version="1.0"?>\n<!-- x -->\n<svg xmlns="http://www.w3.org/2000/svg"/>')),
+    ).toBe("image/svg+xml");
   });
 
   it("refuse GIF, exécutables, HEIC et texte quelconque", () => {
     expect(sniffImageType(svgBytes("GIF89a\u0001\u0000"))).toBeNull();
     expect(sniffImageType(new Uint8Array([0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0, 4, 0, 0, 0]))).toBeNull();
     expect(sniffImageType(new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0]))).toBeNull();
-    const heic = new Uint8Array([...u32be(24), ...txt("ftyp"), ...txt("heic"), ...u32be(0), ...txt("mif1"), ...txt("heic")]);
+    const heic = new Uint8Array([
+      ...u32be(24),
+      ...txt("ftyp"),
+      ...txt("heic"),
+      ...u32be(0),
+      ...txt("mif1"),
+      ...txt("heic"),
+    ]);
     expect(sniffImageType(heic)).toBeNull();
     expect(sniffImageType(svgBytes("<html><body>pas un svg</body></html>"))).toBeNull();
     expect(sniffImageType(new Uint8Array(0))).toBeNull();
@@ -124,9 +183,17 @@ describe("readImageSize", () => {
   });
 
   it("lit les dimensions d'un SVG (width/height, viewBox, ou les deux)", () => {
-    expect(readImageSize(svgBytes('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"/>'))).toEqual({ width: 120, height: 60 });
-    expect(readImageSize(svgBytes('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 12"/>'))).toEqual({ width: 24, height: 12 });
-    expect(readImageSize(svgBytes('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="400"/>'))).toEqual({ width: 400, height: 200 });
+    expect(readImageSize(svgBytes('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"/>'))).toEqual({
+      width: 120,
+      height: 60,
+    });
+    expect(readImageSize(svgBytes('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 12"/>'))).toEqual({
+      width: 24,
+      height: 12,
+    });
+    expect(
+      readImageSize(svgBytes('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="400"/>')),
+    ).toEqual({ width: 400, height: 200 });
     expect(readImageSize(svgBytes('<svg xmlns="http://www.w3.org/2000/svg" stroke-width="3"/>'))).toBeNull();
   });
 
@@ -200,16 +267,34 @@ describe("importImageFile", () => {
   it("laisse une image raisonnable identique octet pour octet (sha256 de l'original)", async () => {
     const calls: TranscodeRequest[] = [];
     const bytes = png(800, 600);
-    const r = await importImageFile({ name: "a.png", type: "image/png", bytes }, [], DEFAULT_LIMITS, fakeDecoder(calls));
+    const r = await importImageFile(
+      { name: "a.png", type: "image/png", bytes },
+      [],
+      DEFAULT_LIMITS,
+      fakeDecoder(calls),
+    );
     expect(calls).toHaveLength(0);
     expect(Array.from(r.bytes)).toEqual(Array.from(bytes));
-    expect(r.asset).toEqual({ id: await hashBytes(bytes), name: "a.png", mime: "image/png", size: bytes.length, width: 800, height: 600, kind: "image" });
+    expect(r.asset).toEqual({
+      id: await hashBytes(bytes),
+      name: "a.png",
+      mime: "image/png",
+      size: bytes.length,
+      width: 800,
+      height: 600,
+      kind: "image",
+    });
     expect(r.warnings).toEqual([]);
   });
 
   it("réduit une photo à 2560 px et calcule le sha256 des octets stockés", async () => {
     const calls: TranscodeRequest[] = [];
-    const r = await importImageFile({ name: "photo.jpg", bytes: jpeg(4000, 3000) }, [], DEFAULT_LIMITS, fakeDecoder(calls));
+    const r = await importImageFile(
+      { name: "photo.jpg", bytes: jpeg(4000, 3000) },
+      [],
+      DEFAULT_LIMITS,
+      fakeDecoder(calls),
+    );
     expect(calls).toHaveLength(1);
     expect(calls[0]!.target).toEqual({ width: 2560, height: 1920 });
     expect(calls[0]!.outMime).toBe("image/jpeg");
@@ -242,7 +327,12 @@ describe("importImageFile", () => {
 
   it("réoriente un JPEG EXIF (orientation 6) : décodeur appelé avec l'orientation, dimensions du résultat", async () => {
     const calls: TranscodeRequest[] = [];
-    const r = await importImageFile({ name: "tel.jpg", bytes: jpeg(300, 200, { orientation: 6, gps: true }) }, [], DEFAULT_LIMITS, fakeDecoder(calls));
+    const r = await importImageFile(
+      { name: "tel.jpg", bytes: jpeg(300, 200, { orientation: 6, gps: true }) },
+      [],
+      DEFAULT_LIMITS,
+      fakeDecoder(calls),
+    );
     expect(calls[0]!.orientation).toBe(6);
     expect(calls[0]!.target).toBeUndefined();
     expect(r.asset.width).toBe(200);
@@ -251,7 +341,12 @@ describe("importImageFile", () => {
 
   it("retire le GPS d'un JPEG déjà droit sans le recompresser", async () => {
     const calls: TranscodeRequest[] = [];
-    const r = await importImageFile({ name: "d.jpg", bytes: jpeg(300, 200, { orientation: 1, gps: true }) }, [], DEFAULT_LIMITS, fakeDecoder(calls));
+    const r = await importImageFile(
+      { name: "d.jpg", bytes: jpeg(300, 200, { orientation: 1, gps: true }) },
+      [],
+      DEFAULT_LIMITS,
+      fakeDecoder(calls),
+    );
     expect(calls).toHaveLength(0);
     expect(new TextDecoder("latin1").decode(r.bytes)).not.toContain("GPSLatitude");
     expect(r.asset.width).toBe(300);
@@ -259,14 +354,21 @@ describe("importImageFile", () => {
 
   it("refuse un faux .png qui est un exécutable", async () => {
     const exe = new Uint8Array([0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0, 4, 0, 0, 0, 0xff, 0xff]);
-    await expect(importImageFile({ name: "photo.png", type: "image/png", bytes: exe }, [])).rejects.toThrow(/n'est pas une image reconnue/);
-    await expect(importImageFile({ name: "photo.png", type: "image/png", bytes: exe }, [])).rejects.toBeInstanceOf(ImageImportError);
-    await expect(importImageFile({ name: "a.gif", bytes: svgBytes("GIF89a\u0001\u0000\u0001\u0000") }, [])).rejects.toThrow(/GIF/);
+    await expect(importImageFile({ name: "photo.png", type: "image/png", bytes: exe }, [])).rejects.toThrow(
+      /n'est pas une image reconnue/,
+    );
+    await expect(importImageFile({ name: "photo.png", type: "image/png", bytes: exe }, [])).rejects.toBeInstanceOf(
+      ImageImportError,
+    );
+    await expect(
+      importImageFile({ name: "a.gif", bytes: svgBytes("GIF89a\u0001\u0000\u0001\u0000") }, []),
+    ).rejects.toThrow(/GIF/);
     await expect(importImageFile({ name: "vide.png", bytes: new Uint8Array(0) }, [])).rejects.toThrow(/vide/);
   });
 
   it("accepte pour ce qu'il est un SVG qui se dit PNG, assaini, avec avertissements", async () => {
-    const evil = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" onload="alert(1)"><script>alert(2)</script><rect width="40" height="20" fill="#f00"/></svg>';
+    const evil =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" onload="alert(1)"><script>alert(2)</script><rect width="40" height="20" fill="#f00"/></svg>';
     const r = await importImageFile({ name: "logo.png", type: "image/png", bytes: svgBytes(evil) }, []);
     expect(r.asset.mime).toBe("image/svg+xml");
     expect(r.asset.width).toBe(40);
@@ -280,20 +382,34 @@ describe("importImageFile", () => {
 
   it("refuse une image de plus de 40 Mpx d'après l'en-tête, sans décoder", async () => {
     const calls: TranscodeRequest[] = [];
-    await expect(importImageFile({ name: "geante.png", bytes: png(7000, 6000) }, [], DEFAULT_LIMITS, fakeDecoder(calls))).rejects.toThrow(/42\.0 Mpx.*40 Mpx/);
-    await expect(importImageFile({ name: "geante.jpg", bytes: jpeg(9000, 5000) }, [], DEFAULT_LIMITS, fakeDecoder(calls))).rejects.toThrow(/Mpx/);
+    await expect(
+      importImageFile({ name: "geante.png", bytes: png(7000, 6000) }, [], DEFAULT_LIMITS, fakeDecoder(calls)),
+    ).rejects.toThrow(/42\.0 Mpx.*40 Mpx/);
+    await expect(
+      importImageFile({ name: "geante.jpg", bytes: jpeg(9000, 5000) }, [], DEFAULT_LIMITS, fakeDecoder(calls)),
+    ).rejects.toThrow(/Mpx/);
     expect(calls).toHaveLength(0);
   });
 
   it("applique le nombre d'assets et la taille de projet, mais dédoublonne les images déjà présentes", async () => {
     const bytes = png(10, 10);
     const id = await hashBytes(bytes);
-    const mk = (i: number): AssetRef => ({ id: String(i).padStart(64, "0"), name: "x", mime: "image/png", size: 1, width: 1, height: 1, kind: "image" });
+    const mk = (i: number): AssetRef => ({
+      id: String(i).padStart(64, "0"),
+      name: "x",
+      mime: "image/png",
+      size: 1,
+      width: 1,
+      height: 1,
+      kind: "image",
+    });
     const full = Array.from({ length: 100 }, (_, i) => mk(i));
     await expect(importImageFile({ name: "n.png", bytes }, full)).rejects.toThrow(/100 images/);
     const dup = [...full.slice(1), { ...mk(0), id }];
     await expect(importImageFile({ name: "n.png", bytes }, dup)).resolves.toBeTruthy();
-    await expect(importImageFile({ name: "n.png", bytes }, [], { ...DEFAULT_LIMITS, maxProjectBytes: 10 })).rejects.toThrow(/trop lourd|dépasserait|Mio/);
+    await expect(
+      importImageFile({ name: "n.png", bytes }, [], { ...DEFAULT_LIMITS, maxProjectBytes: 10 }),
+    ).rejects.toThrow(/trop lourd|dépasserait|Mio/);
   });
 
   it("signale un en-tête illisible", async () => {
@@ -305,10 +421,24 @@ describe("importImageFile", () => {
 describe("collage et dépôt", () => {
   const f = (name: string, type: string) => new File([new Uint8Array([1])], name, { type });
   it("ne garde que les images", () => {
-    const files = [f("a.png", "image/png"), f("b.pdf", "application/pdf"), f("c.exe", "application/x-msdownload"), f("d.tiff", ""), f("e.txt", "text/plain")];
+    const files = [
+      f("a.png", "image/png"),
+      f("b.pdf", "application/pdf"),
+      f("c.exe", "application/x-msdownload"),
+      f("d.tiff", ""),
+      f("e.txt", "text/plain"),
+    ];
     const drop = importImagesFromDrop({ dataTransfer: { files } } as unknown as DragEvent);
     expect(drop.map((x) => x.name)).toEqual(["a.png", "d.tiff"]);
-    const clip = importImagesFromClipboard({ clipboardData: { files: [], items: [{ kind: "file", getAsFile: () => f("capture.png", "image/png") }, { kind: "string", getAsFile: () => null }] } } as unknown as ClipboardEvent);
+    const clip = importImagesFromClipboard({
+      clipboardData: {
+        files: [],
+        items: [
+          { kind: "file", getAsFile: () => f("capture.png", "image/png") },
+          { kind: "string", getAsFile: () => null },
+        ],
+      },
+    } as unknown as ClipboardEvent);
     expect(clip.map((x) => x.name)).toEqual(["capture.png"]);
     expect(importImagesFromDrop({ dataTransfer: null } as unknown as DragEvent)).toEqual([]);
     expect(acceptedImageTypes).toContain("image/avif");
@@ -354,11 +484,17 @@ describe("sanitizeSvg", () => {
   });
 
   it("neutralise @import et url(http…) dans <style> et dans style=", () => {
-    const a = sanitizeSvg(`<svg ${NS}><style>@import url(https://evil.example/a.css); rect{fill:red}</style><rect width="5" height="5"/></svg>`);
+    const a = sanitizeSvg(
+      `<svg ${NS}><style>@import url(https://evil.example/a.css); rect{fill:red}</style><rect width="5" height="5"/></svg>`,
+    );
     expect(a).not.toMatch(/@import|evil\.example/);
-    const b = sanitizeSvg(`<svg ${NS}><style>rect{fill:url(http://evil.example/p.png)}</style><rect width="5" height="5"/></svg>`);
+    const b = sanitizeSvg(
+      `<svg ${NS}><style>rect{fill:url(http://evil.example/p.png)}</style><rect width="5" height="5"/></svg>`,
+    );
     expect(b).not.toMatch(/evil\.example/);
-    const c = sanitizeSvg(`<svg ${NS}><rect width="5" height="5" style="fill:url(https://evil.example/x)"/><rect width="5" height="5" fill="url(http://evil.example/y)"/></svg>`);
+    const c = sanitizeSvg(
+      `<svg ${NS}><rect width="5" height="5" style="fill:url(https://evil.example/x)"/><rect width="5" height="5" fill="url(http://evil.example/y)"/></svg>`,
+    );
     expect(c).not.toMatch(/evil\.example/);
     const ok = sanitizeSvg(`<svg ${NS}><style>.a{fill:#f00}</style><rect class="a" width="5" height="5"/></svg>`);
     expect(ok).toContain(".a{fill:#f00}");
@@ -374,9 +510,13 @@ describe("sanitizeSvg", () => {
 
   it("supprime le DOCTYPE et refuse les entités XML", () => {
     expect(() =>
-      sanitizeSvg(`<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><svg ${NS}><text>&xxe;</text></svg>`),
+      sanitizeSvg(
+        `<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><svg ${NS}><text>&xxe;</text></svg>`,
+      ),
     ).toThrow(SvgImportError);
-    const out = sanitizeSvg(`<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg ${NS}><rect width="1" height="1"/></svg>`);
+    const out = sanitizeSvg(
+      `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg ${NS}><rect width="1" height="1"/></svg>`,
+    );
     expect(out).not.toContain("DOCTYPE");
     expect(out).toContain("<rect");
   });
@@ -424,7 +564,10 @@ describe("svgToNodes", () => {
   });
 
   it("ajuste le viewBox dans la cible en conservant les proportions (centré)", () => {
-    const { nodes } = svgToNodes(`<svg ${NS} viewBox="0 0 100 50"><rect width="100" height="50" fill="#123456"/></svg>`, { x: 10, y: 20, w: 200, h: 200 });
+    const { nodes } = svgToNodes(
+      `<svg ${NS} viewBox="0 0 100 50"><rect width="100" height="50" fill="#123456"/></svg>`,
+      { x: 10, y: 20, w: 200, h: 200 },
+    );
     const r = nodes[0] as RectNode;
     expect([r.x, r.y, r.w, r.h]).toEqual([10, 70, 200, 100]);
   });
@@ -450,7 +593,10 @@ describe("svgToNodes", () => {
   });
 
   it("transforme un tracé : d + viewBox, boîte exacte, arcs et relatifs", () => {
-    const { nodes, warnings } = svgToNodes(`<svg ${NS} viewBox="0 0 100 100"><path d="M10 10 h30 v20 z" fill="#abcdef" stroke="#000" stroke-width="1"/></svg>`, T);
+    const { nodes, warnings } = svgToNodes(
+      `<svg ${NS} viewBox="0 0 100 100"><path d="M10 10 h30 v20 z" fill="#abcdef" stroke="#000" stroke-width="1"/></svg>`,
+      T,
+    );
     expect(warnings).toEqual([]);
     const p = nodes[0] as PathNode;
     expect(p.type).toBe("path");
@@ -458,7 +604,10 @@ describe("svgToNodes", () => {
     expect(p.viewBox).toEqual({ w: 30, h: 20 });
     expect(p.d).toBe("M0 0 L30 0 L30 20 Z");
     expect(p.shape).toBeUndefined();
-    const arc = svgToNodes(`<svg ${NS} viewBox="0 0 100 100"><path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="#000"/></svg>`, T).nodes[0] as PathNode;
+    const arc = svgToNodes(
+      `<svg ${NS} viewBox="0 0 100 100"><path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="#000"/></svg>`,
+      T,
+    ).nodes[0] as PathNode;
     expect(arc.x).toBeCloseTo(10, 1);
     expect(arc.w).toBeCloseTo(80, 1);
     expect(arc.y).toBeCloseTo(10, 1); // sommet de l'arc (extremum de Bézier)
@@ -548,7 +697,10 @@ describe("svgToNodes", () => {
   });
 
   it("bake une transformation inclinée dans un tracé", () => {
-    const { nodes } = svgToNodes(`<svg ${NS} viewBox="0 0 100 100"><rect width="20" height="20" fill="#000" transform="skewX(45)"/></svg>`, T);
+    const { nodes } = svgToNodes(
+      `<svg ${NS} viewBox="0 0 100 100"><rect width="20" height="20" fill="#000" transform="skewX(45)"/></svg>`,
+      T,
+    );
     const p = nodes[0] as PathNode;
     expect(p.type).toBe("path");
     expect(p.w).toBeCloseTo(40, 3);
@@ -557,7 +709,12 @@ describe("svgToNodes", () => {
 
   it("garde tel quel un tracé de plus de 5000 segments, sans planter", () => {
     const d = "M0 0 " + Array.from({ length: 5200 }, (_, i) => `L${(i % 100) + 1} ${Math.floor(i / 100)}`).join(" ");
-    const { nodes, warnings } = svgToNodes(`<svg ${NS} viewBox="0 0 100 100"><path d="${d}" fill="#000"/></svg>`, { x: 10, y: 10, w: 200, h: 200 });
+    const { nodes, warnings } = svgToNodes(`<svg ${NS} viewBox="0 0 100 100"><path d="${d}" fill="#000"/></svg>`, {
+      x: 10,
+      y: 10,
+      w: 200,
+      h: 200,
+    });
     expect(nodes).toHaveLength(1);
     const p = nodes[0] as PathNode;
     expect(p.d).toBe(d);
@@ -567,13 +724,19 @@ describe("svgToNodes", () => {
   });
 
   it("ignore un tracé invalide avec avertissement, sans lever", () => {
-    const { nodes, warnings } = svgToNodes(`<svg ${NS} viewBox="0 0 10 10"><path d="Q Q Q" fill="#000"/><rect width="5" height="5"/></svg>`, T);
+    const { nodes, warnings } = svgToNodes(
+      `<svg ${NS} viewBox="0 0 10 10"><path d="Q Q Q" fill="#000"/><rect width="5" height="5"/></svg>`,
+      T,
+    );
     expect(nodes).toHaveLength(1);
     expect(warnings.join("|")).toMatch(/invalide/);
   });
 
   it("n'exécute ni ne convertit rien d'actif, et lève sur un SVG invalide", () => {
-    const { nodes } = svgToNodes(`<svg ${NS} viewBox="0 0 10 10"><script>x</script><rect width="5" height="5" onclick="x()"/></svg>`, T);
+    const { nodes } = svgToNodes(
+      `<svg ${NS} viewBox="0 0 10 10"><script>x</script><rect width="5" height="5" onclick="x()"/></svg>`,
+      T,
+    );
     expect(nodes).toHaveLength(1);
     expect(() => svgToNodes("<svg", T)).toThrow(/SVG invalide/);
     expect(() => svgToNodes(`<svg ${NS}/>`, { x: 0, y: 0, w: 0, h: 10 })).toThrow(/zone/);

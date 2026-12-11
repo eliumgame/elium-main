@@ -16,7 +16,8 @@ import { useRasterHost } from "./host";
 import { SliderField, applyOpToLayer, reduceToPixmap, useModalFocus } from "./AdjustPanel";
 import "./raster-adjust.css";
 
-export type FilterId = "gaussianBlur" | "directionalBlur" | "sharpen" | "unsharpMask" | "noise" | "denoise" | "pixelate" | "vignette";
+export type FilterId =
+  "gaussianBlur" | "directionalBlur" | "sharpen" | "unsharpMask" | "noise" | "denoise" | "pixelate" | "vignette";
 
 interface FParam {
   key: string;
@@ -41,27 +42,49 @@ const FILTERS: Record<FilterId, FSpec> = {
   gaussianBlur: {
     title: "raster.adjust.filter.gaussian_blur",
     op: "gaussianBlur",
-    params: [{ key: "radius", label: "raster.adjust.p_radius", min: 0.1, max: 100, step: 0.1, digits: 1, def: 3, unit: " px" }],
+    params: [
+      { key: "radius", label: "raster.adjust.p_radius", min: 0.1, max: 100, step: 0.1, digits: 1, def: 3, unit: " px" },
+    ],
   },
   directionalBlur: {
     title: "raster.adjust.filter.directional_blur",
     op: "directionalBlur",
     params: [
       { key: "angle", label: "raster.adjust.p_angle", min: -180, max: 180, step: 1, digits: 0, def: 0, unit: "°" },
-      { key: "distance", label: "raster.adjust.p_distance", min: 1, max: 200, step: 1, digits: 0, def: 20, unit: " px" },
+      {
+        key: "distance",
+        label: "raster.adjust.p_distance",
+        min: 1,
+        max: 200,
+        step: 1,
+        digits: 0,
+        def: 20,
+        unit: " px",
+      },
     ],
   },
   sharpen: {
     title: "raster.adjust.filter.sharpen",
     op: "sharpen",
-    params: [{ key: "amount", label: "raster.adjust.p_amount", min: 0, max: 300, step: 1, digits: 0, def: 100, unit: " %" }],
+    params: [
+      { key: "amount", label: "raster.adjust.p_amount", min: 0, max: 300, step: 1, digits: 0, def: 100, unit: " %" },
+    ],
   },
   unsharpMask: {
     title: "raster.adjust.filter.unsharp_mask",
     op: "unsharpMask",
     params: [
       { key: "amount", label: "raster.adjust.p_amount", min: 1, max: 500, step: 1, digits: 0, def: 100, unit: " %" },
-      { key: "radius", label: "raster.adjust.p_radius", min: 0.1, max: 50, step: 0.1, digits: 1, def: 1.5, unit: " px" },
+      {
+        key: "radius",
+        label: "raster.adjust.p_radius",
+        min: 0.1,
+        max: 50,
+        step: 0.1,
+        digits: 1,
+        def: 1.5,
+        unit: " px",
+      },
       { key: "threshold", label: "raster.adjust.p_threshold", min: 0, max: 255, step: 1, digits: 0, def: 0 },
     ],
   },
@@ -121,7 +144,9 @@ export default function FilterDialog({ filter, onClose }: { filter: FilterId; on
   const beforeRef = useRef<HTMLCanvasElement>(null);
   const afterRef = useRef<HTMLCanvasElement>(null);
   const srcRef = useRef<Pixmap | null>(null);
-  const [params, setParams] = useState<Record<string, number>>(() => Object.fromEntries(spec.params.map((p) => [p.key, p.def])));
+  const [params, setParams] = useState<Record<string, number>>(() =>
+    Object.fromEntries(spec.params.map((p) => [p.key, p.def])),
+  );
   const [previewOn, setPreviewOn] = useState(true);
   const [busy, setBusy] = useState(false);
   const [srcVersion, setSrcVersion] = useState(0);
@@ -149,7 +174,13 @@ export default function FilterDialog({ filter, onClose }: { filter: FilterId; on
         let src: Pixmap;
         if (spec.fit) {
           const s = Math.min(PREVIEW_W / grid.width, PREVIEW_H / grid.height, 1);
-          src = await reduceToPixmap((r) => grid.readRect(r), grid.width, grid.height, Math.max(1, Math.ceil(Math.max(grid.width, grid.height) * s)), ctrl);
+          src = await reduceToPixmap(
+            (r) => grid.readRect(r),
+            grid.width,
+            grid.height,
+            Math.max(1, Math.ceil(Math.max(grid.width, grid.height) * s)),
+            ctrl,
+          );
         } else {
           const w = Math.min(PREVIEW_W, grid.width);
           const h = Math.min(PREVIEW_H, grid.height);
@@ -217,20 +248,46 @@ export default function FilterDialog({ filter, onClose }: { filter: FilterId; on
 
   return (
     <div className="vs-modal-back ra-back" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div ref={ref} className="vs-modal ra-dialog" role="dialog" aria-modal="true" aria-label={title} onKeyDown={onKeyDown}>
+      <div
+        ref={ref}
+        className="vs-modal ra-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onKeyDown={onKeyDown}
+      >
         <h2>{title}</h2>
-        {!usable && <p className="ra-note" role="status">{t("raster.adjust.filter_needs_raster")}</p>}
+        {!usable && (
+          <p className="ra-note" role="status">
+            {t("raster.adjust.filter_needs_raster")}
+          </p>
+        )}
         <div className="ra-preview" aria-label={t("raster.adjust.preview_label")}>
           <figure>
             <canvas ref={beforeRef} className="ra-preview__cv" aria-hidden="true" />
             <figcaption>{t("raster.adjust.before")}</figcaption>
           </figure>
           <figure>
-            <canvas ref={afterRef} className="ra-preview__cv" aria-hidden="true" style={{ visibility: previewOn ? "visible" : "hidden" }} />
-            <figcaption>{previewOn ? (computing ? t("raster.adjust.computing") : t("raster.adjust.after")) : t("raster.adjust.preview_off")}</figcaption>
+            <canvas
+              ref={afterRef}
+              className="ra-preview__cv"
+              aria-hidden="true"
+              style={{ visibility: previewOn ? "visible" : "hidden" }}
+            />
+            <figcaption>
+              {previewOn
+                ? computing
+                  ? t("raster.adjust.computing")
+                  : t("raster.adjust.after")
+                : t("raster.adjust.preview_off")}
+            </figcaption>
           </figure>
         </div>
-        {previewError && <p className="ra-note" role="status">{t("raster.adjust.preview_error")}</p>}
+        {previewError && (
+          <p className="ra-note" role="status">
+            {t("raster.adjust.preview_error")}
+          </p>
+        )}
         <label className="ra-check">
           <input type="checkbox" checked={previewOn} onChange={(e) => setPreviewOn(e.target.checked)} />
           {t("raster.adjust.preview_on")}
@@ -239,7 +296,12 @@ export default function FilterDialog({ filter, onClose }: { filter: FilterId; on
           {spec.params.map((p) =>
             p.key === "monochrome" ? (
               <label key={p.key} className="ra-check">
-                <input type="checkbox" checked={params.monochrome! > 0} disabled={busy} onChange={(e) => setParams((s) => ({ ...s, monochrome: e.target.checked ? 1 : 0 }))} />
+                <input
+                  type="checkbox"
+                  checked={params.monochrome! > 0}
+                  disabled={busy}
+                  onChange={(e) => setParams((s) => ({ ...s, monochrome: e.target.checked ? 1 : 0 }))}
+                />
                 {t(p.label)}
               </label>
             ) : (

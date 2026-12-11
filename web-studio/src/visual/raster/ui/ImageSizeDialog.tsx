@@ -87,7 +87,11 @@ export default function ImageSizeDialog({ mode, onClose }: { mode: "image" | "ca
       }
       onClose();
     } catch (e) {
-      setFailure(e instanceof RasterLimitError ? e.message : t("raster.io.size.error", { error: e instanceof Error ? e.message : String(e) }));
+      setFailure(
+        e instanceof RasterLimitError
+          ? e.message
+          : t("raster.io.size.error", { error: e instanceof Error ? e.message : String(e) }),
+      );
     }
   };
 
@@ -102,7 +106,11 @@ export default function ImageSizeDialog({ mode, onClose }: { mode: "image" | "ca
         aria-labelledby={titleId}
         onKeyDown={(e) => {
           onKeyDown(e);
-          if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT" && (e.target as HTMLInputElement).type === "number") {
+          if (
+            e.key === "Enter" &&
+            (e.target as HTMLElement).tagName === "INPUT" &&
+            (e.target as HTMLInputElement).type === "number"
+          ) {
             e.preventDefault();
             apply();
           }
@@ -114,21 +122,43 @@ export default function ImageSizeDialog({ mode, onClose }: { mode: "image" | "ca
           <div className="ri-grid2">
             <label>
               {t("raster.io.size.width")}
-              <input type="number" min={1} max={RASTER_LIMITS.maxSide} value={w} aria-invalid={!!message} data-autofocus onChange={(e) => setWidth(Number(e.target.value))} />
+              <input
+                type="number"
+                min={1}
+                max={RASTER_LIMITS.maxSide}
+                value={w}
+                aria-invalid={!!message}
+                data-autofocus
+                onChange={(e) => setWidth(Number(e.target.value))}
+              />
             </label>
             <label>
               {t("raster.io.size.height")}
-              <input type="number" min={1} max={RASTER_LIMITS.maxSide} value={h} aria-invalid={!!message} onChange={(e) => setHeight(Number(e.target.value))} />
+              <input
+                type="number"
+                min={1}
+                max={RASTER_LIMITS.maxSide}
+                value={h}
+                aria-invalid={!!message}
+                onChange={(e) => setHeight(Number(e.target.value))}
+              />
             </label>
           </div>
           {image ? (
             <>
               <label className="ri-check">
-                <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} /> {t("raster.io.size.lock")}
+                <input type="checkbox" checked={lock} onChange={(e) => setLock(e.target.checked)} />{" "}
+                {t("raster.io.size.lock")}
               </label>
               <label>
                 {t("raster.io.size.dpi")}
-                <input type="number" min={1} max={1200} value={dpi} onChange={(e) => setDpi(Math.max(1, Math.round(Number(e.target.value)) || 1))} />
+                <input
+                  type="number"
+                  min={1}
+                  max={1200}
+                  value={dpi}
+                  onChange={(e) => setDpi(Math.max(1, Math.round(Number(e.target.value)) || 1))}
+                />
               </label>
               <p className="ri-hint">{t("raster.io.size.resample_note")}</p>
             </>
@@ -138,7 +168,15 @@ export default function ImageSizeDialog({ mode, onClose }: { mode: "image" | "ca
               <div className="ri-anchor" role="radiogroup" aria-label={t("raster.io.size.anchor")}>
                 {ANCHORS.map((a) => (
                   <label key={a.id} className="ri-anchor__cell">
-                    <input type="radio" className="ri-sr" name="ri-anchor" value={a.id} aria-label={t(a.label)} checked={anchor === a.id} onChange={() => setAnchor(a.id)} />
+                    <input
+                      type="radio"
+                      className="ri-sr"
+                      name="ri-anchor"
+                      value={a.id}
+                      aria-label={t(a.label)}
+                      checked={anchor === a.id}
+                      onChange={() => setAnchor(a.id)}
+                    />
                     <span aria-hidden="true">{a.glyph}</span>
                   </label>
                 ))}
@@ -146,7 +184,11 @@ export default function ImageSizeDialog({ mode, onClose }: { mode: "image" | "ca
               <p className="ri-hint">{t("raster.io.size.canvas_note")}</p>
             </fieldset>
           )}
-          {!error && <p className="ri-info">{t("raster.io.size.next", { w, h, mpx: fmt.number(megapixelsOf(w, h), { maximumFractionDigits: 1 }) })}</p>}
+          {!error && (
+            <p className="ri-info">
+              {t("raster.io.size.next", { w, h, mpx: fmt.number(megapixelsOf(w, h), { maximumFractionDigits: 1 }) })}
+            </p>
+          )}
           {message && (
             <p className="ri-error" role="alert">
               {message}
@@ -200,12 +242,19 @@ export function TransformMenu({ onClose }: { onClose: () => void }) {
       host.notify(t("raster.io.transform.done", { name }));
       onClose();
     } catch (e) {
-      setError(e instanceof RasterLimitError ? e.message : t("raster.io.transform.error", { error: e instanceof Error ? e.message : String(e) }));
+      setError(
+        e instanceof RasterLimitError
+          ? e.message
+          : t("raster.io.transform.error", { error: e instanceof Error ? e.message : String(e) }),
+      );
     }
   };
 
   const angleOk = Number.isFinite(angle) && angle >= -180 && angle <= 180;
-  const doStraighten = () => run(t("raster.io.transform.straighten_apply"), () => straighten(session, angle, white ? [255, 255, 255, 255] : [0, 0, 0, 0]));
+  const doStraighten = () =>
+    run(t("raster.io.transform.straighten_apply"), () =>
+      straighten(session, angle, white ? [255, 255, 255, 255] : [0, 0, 0, 0]),
+    );
   const items: { key: MessageKey; fn: () => void }[] = [
     { key: "raster.io.transform.rot_cw", fn: () => rotate90(session, true) },
     { key: "raster.io.transform.rot_ccw", fn: () => rotate90(session, false) },
@@ -258,7 +307,8 @@ export function TransformMenu({ onClose }: { onClose: () => void }) {
             />
           </label>
           <label className="ri-menu__check">
-            <input type="checkbox" checked={white} onChange={(e) => setWhite(e.target.checked)} /> {t("raster.io.transform.fill_white")}
+            <input type="checkbox" checked={white} onChange={(e) => setWhite(e.target.checked)} />{" "}
+            {t("raster.io.transform.fill_white")}
           </label>
           {!angleOk && (
             <p className="ri-error" role="alert">

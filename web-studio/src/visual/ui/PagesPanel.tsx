@@ -29,9 +29,22 @@ export const PageThumb = memo(function PageThumb({
   const assets = useMemo(() => new Map(doc.assets.map((a) => [a.id, a])), [doc.assets]);
   return (
     <div className="vs-thumb" style={{ width, height: size.h * k }} aria-hidden="true">
-      <div className="vs-thumb__page" style={{ width: size.w, height: size.h, transform: `scale(${k})`, background: page.background ?? doc.artboard.background }}>
+      <div
+        className="vs-thumb__page"
+        style={{
+          width: size.w,
+          height: size.h,
+          transform: `scale(${k})`,
+          background: page.background ?? doc.artboard.background,
+        }}
+      >
         {page.layers.slice(0, MAX_THUMB_NODES).map((n) => (
-          <NodeView key={n.id} node={n} asset={n.type === "image" ? assets.get(n.assetId) : undefined} assetUrl={assetUrl} />
+          <NodeView
+            key={n.id}
+            node={n}
+            asset={n.type === "image" ? assets.get(n.assetId) : undefined}
+            assetUrl={assetUrl}
+          />
         ))}
       </div>
     </div>
@@ -69,10 +82,18 @@ export default function PagesPanel({
         <IconButton label={t("visual.pages.duplicate")} onClick={() => onDuplicate(active)}>
           <Copy size={15} />
         </IconButton>
-        <IconButton label={t("visual.pages.move_up")} disabled={active === 0} onClick={() => onMove(active, active - 1)}>
+        <IconButton
+          label={t("visual.pages.move_up")}
+          disabled={active === 0}
+          onClick={() => onMove(active, active - 1)}
+        >
           <ArrowUp size={15} />
         </IconButton>
-        <IconButton label={t("visual.pages.move_down")} disabled={active === last} onClick={() => onMove(active, active + 1)}>
+        <IconButton
+          label={t("visual.pages.move_down")}
+          disabled={active === last}
+          onClick={() => onMove(active, active + 1)}
+        >
           <ArrowDown size={15} />
         </IconButton>
         <IconButton label={t("visual.pages.delete")} disabled={last === 0} onClick={() => onRemove(active)}>
@@ -97,21 +118,18 @@ export default function PagesPanel({
               onClick={() => onActive(i)}
               onKeyDown={(e) => {
                 if (e.altKey && e.key === "ArrowUp" && i > 0) {
-      e.preventDefault();
-      onMove(i, i - 1);
-    }
-                else if (e.altKey && e.key === "ArrowDown" && i < last) {
-      e.preventDefault();
-      onMove(i, i + 1);
-    }
-                else if (e.key === "ArrowUp" && i > 0) {
-      e.preventDefault();
-      onActive(i - 1);
-    }
-                else if (e.key === "ArrowDown" && i < last) {
-      e.preventDefault();
-      onActive(i + 1);
-    }
+                  e.preventDefault();
+                  onMove(i, i - 1);
+                } else if (e.altKey && e.key === "ArrowDown" && i < last) {
+                  e.preventDefault();
+                  onMove(i, i + 1);
+                } else if (e.key === "ArrowUp" && i > 0) {
+                  e.preventDefault();
+                  onActive(i - 1);
+                } else if (e.key === "ArrowDown" && i < last) {
+                  e.preventDefault();
+                  onActive(i + 1);
+                }
               }}
             >
               <PageThumb doc={doc} page={p} assetUrl={assetUrl} />

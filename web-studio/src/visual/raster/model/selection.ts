@@ -15,9 +15,17 @@ export interface Selection {
   mask: Uint8Array;
 }
 
-export const emptySelection = (width: number, height: number): Selection => ({ width, height, mask: new Uint8Array(width * height) });
+export const emptySelection = (width: number, height: number): Selection => ({
+  width,
+  height,
+  mask: new Uint8Array(width * height),
+});
 
-export const selectAll = (width: number, height: number): Selection => ({ width, height, mask: new Uint8Array(width * height).fill(255) });
+export const selectAll = (width: number, height: number): Selection => ({
+  width,
+  height,
+  mask: new Uint8Array(width * height).fill(255),
+});
 
 export function selectionBounds(s: Selection): Rect | null {
   let x0 = s.width;
@@ -46,7 +54,10 @@ export const selectionAt = (s: Selection, x: number, y: number): number =>
 
 export function selectRect(width: number, height: number, r: Rect): Selection {
   const s = emptySelection(width, height);
-  const c = intersectRect({ x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) }, { x: 0, y: 0, w: width, h: height });
+  const c = intersectRect(
+    { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) },
+    { x: 0, y: 0, w: width, h: height },
+  );
   if (!c) return s;
   for (let y = c.y; y < c.y + c.h; y++) s.mask.fill(255, y * width + c.x, y * width + c.x + c.w);
   return s;
@@ -118,7 +129,10 @@ export function selectWand(src: Pixmap, x: number, y: number, tolerance: number,
   const a0 = data[o + 3]!;
   const tol = Math.max(0, Math.min(255, tolerance));
   const match = (i: number) =>
-    Math.abs(data[i]! - r0) <= tol && Math.abs(data[i + 1]! - g0) <= tol && Math.abs(data[i + 2]! - b0) <= tol && Math.abs(data[i + 3]! - a0) <= tol;
+    Math.abs(data[i]! - r0) <= tol &&
+    Math.abs(data[i + 1]! - g0) <= tol &&
+    Math.abs(data[i + 2]! - b0) <= tol &&
+    Math.abs(data[i + 3]! - a0) <= tol;
   if (!contiguous) {
     for (let p = 0; p < width * height; p++) if (match(p * 4)) s.mask[p] = 255;
     return s;
@@ -151,7 +165,11 @@ export function combineSelection(current: Selection | undefined, next: Selection
   const b = next.mask;
   for (let i = 0; i < out.mask.length; i++) {
     out.mask[i] =
-      mode === "add" ? Math.max(a[i]!, b[i]!) : mode === "subtract" ? Math.round((a[i]! * (255 - b[i]!)) / 255) : Math.round((a[i]! * b[i]!) / 255);
+      mode === "add"
+        ? Math.max(a[i]!, b[i]!)
+        : mode === "subtract"
+          ? Math.round((a[i]! * (255 - b[i]!)) / 255)
+          : Math.round((a[i]! * b[i]!) / 255);
   }
   return out;
 }
@@ -225,7 +243,12 @@ export function growSelection(s: Selection, px: number): Selection {
 
 /** Lisse les contours : flou puis seuillage à 50 %. */
 export function smoothSelection(s: Selection, radius: number): Selection {
-  const blurred = boxBlurMask(boxBlurMask(s.mask, s.width, s.height, Math.max(1, Math.round(radius))), s.width, s.height, Math.max(1, Math.round(radius)));
+  const blurred = boxBlurMask(
+    boxBlurMask(s.mask, s.width, s.height, Math.max(1, Math.round(radius))),
+    s.width,
+    s.height,
+    Math.max(1, Math.round(radius)),
+  );
   const out = new Uint8Array(blurred.length);
   for (let i = 0; i < out.length; i++) out[i] = blurred[i]! >= 128 ? 255 : 0;
   return { width: s.width, height: s.height, mask: out };
@@ -238,6 +261,7 @@ export function selectionOutline(s: Selection, rect?: Rect): Array<[number, numb
   if (!r) return pts;
   const on = (x: number, y: number) => selectionAt(s, x, y) >= 128;
   for (let y = r.y; y < r.y + r.h; y++)
-    for (let x = r.x; x < r.x + r.w; x++) if (on(x, y) && (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1))) pts.push([x, y]);
+    for (let x = r.x; x < r.x + r.w; x++)
+      if (on(x, y) && (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1))) pts.push([x, y]);
   return pts;
 }

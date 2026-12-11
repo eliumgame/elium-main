@@ -249,7 +249,8 @@ export const frVisual = {
   "visual.pages.format_note": "Toutes les pages partagent le même format.",
 
   // Gabarits et marque
-  "visual.templates.intro": "Partez d'un gabarit : remplacez les textes et les images, les couleurs de votre marque s'appliquent.",
+  "visual.templates.intro":
+    "Partez d'un gabarit : remplacez les textes et les images, les couleurs de votre marque s'appliquent.",
   "visual.templates.mine": "Mes gabarits",
   "visual.templates.builtin": "Gabarits Elium",
   "visual.templates.use": "Utiliser « {name} »",

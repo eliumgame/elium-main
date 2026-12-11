@@ -60,7 +60,8 @@ export function SignaturePad({
   useEffect(() => {
     let img: SignatureImage | null = null;
     if (tab === "draw") img = strokesToPng(strokes.current, colour, 2.4);
-    else if (tab === "type") img = typed.trim() ? typedSignatureToPng(typed, SIGNATURE_FONTS[fontIndex]!.css, colour) : null;
+    else if (tab === "type")
+      img = typed.trim() ? typedSignatureToPng(typed, SIGNATURE_FONTS[fontIndex]!.css, colour) : null;
     else img = imported;
     onChangeRef.current(img && img.src ? img : null);
   }, [tab, colour, typed, fontIndex, imported, tick]);
@@ -99,7 +100,13 @@ export function SignaturePad({
     <div className="pdfx-signpad">
       <div className="pdfx-segment pdfx-segment--wide" role="tablist" aria-label="Façon de créer la signature">
         {TABS.map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "is-on" : ""} onClick={() => setTab(k)}>
+          <button
+            key={k}
+            role="tab"
+            aria-selected={tab === k}
+            className={tab === k ? "is-on" : ""}
+            onClick={() => setTab(k)}
+          >
             {label}
           </button>
         ))}
@@ -116,7 +123,13 @@ export function SignaturePad({
               aria-label="Zone de dessin de la signature"
             />
             <div className="pdfx-sigpad__tools">
-              <input type="color" value={colour} onChange={(e) => setColour(e.target.value)} title="Couleur d'encre" aria-label="Couleur d'encre" />
+              <input
+                type="color"
+                value={colour}
+                onChange={(e) => setColour(e.target.value)}
+                title="Couleur d'encre"
+                aria-label="Couleur d'encre"
+              />
               <button
                 className="pdfx-mini"
                 onClick={() => {
@@ -141,12 +154,23 @@ export function SignaturePad({
             />
             <div className="pdfx-sigfonts">
               {SIGNATURE_FONTS.map((f, i) => (
-                <button key={f.name} className={i === fontIndex ? "is-on" : ""} style={{ fontFamily: f.css }} onClick={() => setFontIndex(i)}>
+                <button
+                  key={f.name}
+                  className={i === fontIndex ? "is-on" : ""}
+                  style={{ fontFamily: f.css }}
+                  onClick={() => setFontIndex(i)}
+                >
                   {typed || f.label}
                 </button>
               ))}
             </div>
-            <input type="color" value={colour} onChange={(e) => setColour(e.target.value)} title="Couleur d'encre" aria-label="Couleur d'encre" />
+            <input
+              type="color"
+              value={colour}
+              onChange={(e) => setColour(e.target.value)}
+              title="Couleur d'encre"
+              aria-label="Couleur d'encre"
+            />
           </>
         )}
         {tab === "import" && (
@@ -173,7 +197,8 @@ export function SignaturePad({
                 e.target.value = "";
                 if (!f) return;
                 const reader = new FileReader();
-                reader.onload = async () => setImported(await cleanImportedSignature(reader.result as string, { colour }));
+                reader.onload = async () =>
+                  setImported(await cleanImportedSignature(reader.result as string, { colour }));
                 reader.readAsDataURL(f);
               }}
             />

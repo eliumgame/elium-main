@@ -6,13 +6,37 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import { createVisualDoc, newEllipse, newImage, newRect, newShape, newTable, newText, newChart, type VisualDoc } from "../src/visual/model/doc";
+import {
+  createVisualDoc,
+  newEllipse,
+  newImage,
+  newRect,
+  newShape,
+  newTable,
+  newText,
+  newChart,
+  type VisualDoc,
+} from "../src/visual/model/doc";
 import type { AssetRef } from "../src/visual/model/assets";
 import type { VisualNode } from "../src/visual/model/nodes";
 import { pdfPageSizePt, rasterSize } from "../src/visual/model/units";
-import { layoutText, parseRichText, baseRunStyle, sanitizeColor, sanitizeFontFamily, type MeasureFn } from "../src/visual/io/text-layout";
+import {
+  layoutText,
+  parseRichText,
+  baseRunStyle,
+  sanitizeColor,
+  sanitizeFontFamily,
+  type MeasureFn,
+} from "../src/visual/io/text-layout";
 import { pageToSvg, xmlEscape, isKnownFont } from "../src/visual/io/svg";
-import { imagePlacement, linearGradientPoints, transformPathData, geometryOf, withAlpha, lineWithArrows } from "../src/visual/io/render-canvas";
+import {
+  imagePlacement,
+  linearGradientPoints,
+  transformPathData,
+  geometryOf,
+  withAlpha,
+  lineWithArrows,
+} from "../src/visual/io/render-canvas";
 import { assertExportSize, exportRaster, exportSvg, ExportError, type ExportEnv } from "../src/visual/io/export";
 import { cropMarkSegments, exportPdf, pdfRasterSize } from "../src/visual/io/pdf";
 import { baseTextStyle } from "../src/visual/model/doc";
@@ -34,7 +58,12 @@ interface Call {
 
 /** Contexte 2d factice : enregistre appels de méthodes et affectations de propriétés. */
 function fakeCtx(calls: Call[]) {
-  const state: Record<string, unknown> = { globalAlpha: 1, globalCompositeOperation: "source-over", font: "", fillStyle: "" };
+  const state: Record<string, unknown> = {
+    globalAlpha: 1,
+    globalCompositeOperation: "source-over",
+    font: "",
+    fillStyle: "",
+  };
   return new Proxy(
     {},
     {
@@ -57,18 +86,27 @@ function fakeCtx(calls: Call[]) {
 }
 
 // 1×1 PNG valide ; JPEG minimal (en-têtes suffisants pour pdf-lib : SOF0 1×1, 3 composantes).
-const PNG_1x1 = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
-const JPEG_1x1 = Uint8Array.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x00, 0x01, 0x00, 0x01, 0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01, 0xff, 0xd9]);
+const PNG_1x1 = Uint8Array.from(
+  atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="),
+  (c) => c.charCodeAt(0),
+);
+const JPEG_1x1 = Uint8Array.from([
+  0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x00, 0x01, 0x00, 0x01, 0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x01, 0x03,
+  0x11, 0x01, 0xff, 0xd9,
+]);
 
 interface FakeEnv extends ExportEnv {
   canvases: { w: number; h: number; calls: Call[] }[];
 }
 
-function fakeEnv(images: Record<string, { width: number; height: number }> = {}, bytes: Record<string, Uint8Array> = {}): FakeEnv {
+function fakeEnv(
+  images: Record<string, { width: number; height: number }> = {},
+  bytes: Record<string, Uint8Array> = {},
+): FakeEnv {
   const canvases: FakeEnv["canvases"] = [];
   return {
     canvases,
-    getAssetImage: async (h) => (images[h] as unknown as ImageBitmap | undefined),
+    getAssetImage: async (h) => images[h] as unknown as ImageBitmap | undefined,
     getAssetBytes: async (h) => bytes[h],
     createCanvas(w, h) {
       const calls: Call[] = [];
@@ -78,7 +116,8 @@ function fakeEnv(images: Record<string, { width: number; height: number }> = {},
         width: w,
         height: h,
         getContext: () => ctx,
-        toBlob: (cb: (b: Blob | null) => void, type?: string) => cb(new Blob([type === "image/jpeg" ? JPEG_1x1 : PNG_1x1], { type })),
+        toBlob: (cb: (b: Blob | null) => void, type?: string) =>
+          cb(new Blob([type === "image/jpeg" ? JPEG_1x1 : PNG_1x1], { type })),
       } as never;
     },
   };
@@ -143,7 +182,7 @@ describe("text-layout", () => {
 
   it("lit gras, italique, souligné, barré, couleur, police et taille", () => {
     const html =
-      '<p>a<b>b</b><i>c</i><u>d</u><s>e</s><span style="color:#ff0000;font-family:\'Lora\', serif;font-size:20px">f</span></p>';
+      "<p>a<b>b</b><i>c</i><u>d</u><s>e</s><span style=\"color:#ff0000;font-family:'Lora', serif;font-size:20px\">f</span></p>";
     const l = layoutText(html, style(), box, measure);
     const runs = l.lines[0]!.runs;
     expect(runs.map((r) => r.text)).toEqual(["a", "b", "c", "d", "e", "f"]);
@@ -292,9 +331,22 @@ describe("pageToSvg", () => {
 
   it("écrit des dégradés avec des identifiants uniques", () => {
     const a = newRect(0, 0, 50, 50);
-    a.fill = { type: "linear", angle: 90, stops: [{ offset: 0, color: "#000000" }, { offset: 1, color: "#ffffff" }] };
+    a.fill = {
+      type: "linear",
+      angle: 90,
+      stops: [
+        { offset: 0, color: "#000000" },
+        { offset: 1, color: "#ffffff" },
+      ],
+    };
     const b = newRect(0, 0, 50, 50);
-    b.fill = { type: "radial", stops: [{ offset: 0, color: "rgba(255,0,0,0.5)" }, { offset: 1, color: "#0000ff" }] };
+    b.fill = {
+      type: "radial",
+      stops: [
+        { offset: 0, color: "rgba(255,0,0,0.5)" },
+        { offset: 1, color: "#0000ff" },
+      ],
+    };
     const d = parseSvg(pageToSvg(withNodes(px(), a, b), 0).svg);
     const ids = Array.from(d.querySelectorAll("[id]")).map((x) => x.getAttribute("id"));
     expect(new Set(ids).size).toBe(ids.length);
@@ -320,7 +372,7 @@ describe("pageToSvg", () => {
     const names = Array.from(d.querySelectorAll("[data-name]")).map((g) => g.getAttribute("data-name"));
     expect(names).toContain('"><script>alert(1)</script><g a="');
     expect(d.querySelector("text")!.textContent).toBe('a <script>alert(1)</script> & "b"');
-    expect(xmlEscape('a<b>&"\'\u0001')).toBe("a&lt;b&gt;&amp;&quot;&apos;");
+    expect(xmlEscape("a<b>&\"'\u0001")).toBe("a&lt;b&gt;&amp;&quot;&apos;");
   });
 
   it("n'écrit que des liens sûrs", () => {
@@ -332,7 +384,11 @@ describe("pageToSvg", () => {
   });
 
   it("émet le texte en <text>/<tspan> avec la police, la taille et le style", () => {
-    const t = newText(5, 5, 200, 80, '<p>Bonjour <b>le</b> <i>monde</i></p>', { fontSize: 20, color: "#112233", fontFamily: "'Lora', serif" });
+    const t = newText(5, 5, 200, 80, "<p>Bonjour <b>le</b> <i>monde</i></p>", {
+      fontSize: 20,
+      color: "#112233",
+      fontFamily: "'Lora', serif",
+    });
     const d = parseSvg(pageToSvg(withNodes(px(300, 100), t), 0, { measure }).svg);
     const spans = Array.from(d.querySelectorAll("tspan"));
     expect(spans.length).toBeGreaterThanOrEqual(3);
@@ -373,7 +429,16 @@ describe("pageToSvg", () => {
   });
 
   it("embarque les images en data URL, ignore les emplacements vides et signale les manquantes", () => {
-    const asset: AssetRef = { id: "a".repeat(64), name: "photo", mime: "image/png", size: 10, width: 200, height: 100, kind: "image", alt: "Une photo" };
+    const asset: AssetRef = {
+      id: "a".repeat(64),
+      name: "photo",
+      mime: "image/png",
+      size: 10,
+      width: 200,
+      height: 100,
+      kind: "image",
+      alt: "Une photo",
+    };
     const doc = px(100, 100);
     doc.assets.push(asset);
     const img = newImage(asset, 0, 0, 100, 100);
@@ -395,7 +460,10 @@ describe("pageToSvg", () => {
 
   it("sérialise tableaux, graphiques, formes et flèches sans erreur", () => {
     const table = newTable(0, 0, 2, 2);
-    table.table.cells = [["Titre", "B"], ["x", "y"]];
+    table.table.cells = [
+      ["Titre", "B"],
+      ["x", "y"],
+    ];
     const chart = newChart(0, 150);
     const arrow = newShape("arrow", 0, 300, 200, 10);
     const heart = newShape("heart", 0, 330, 60, 60);
@@ -420,7 +488,15 @@ describe("pageToSvg", () => {
   });
 
   it("exportSvg retourne un Blob image/svg+xml et précharge les octets des images", async () => {
-    const asset: AssetRef = { id: "c".repeat(64), name: "p", mime: "image/png", size: 1, width: 1, height: 1, kind: "image" };
+    const asset: AssetRef = {
+      id: "c".repeat(64),
+      name: "p",
+      mime: "image/png",
+      size: 1,
+      width: 1,
+      height: 1,
+      kind: "image",
+    };
     const doc = px();
     doc.assets.push(asset);
     withNodes(doc, newImage(asset, 0, 0, 50, 50));
@@ -465,17 +541,26 @@ describe("tailles d'export", () => {
     const doc = px(8000, 8000);
     const env = fakeEnv();
     const spy = vi.spyOn(env, "createCanvas" as never);
-    await expect(exportRaster(doc, 0, { format: "png", scale: 3, transparent: false }, env)).rejects.toThrow(/trop grand/);
+    await expect(exportRaster(doc, 0, { format: "png", scale: 3, transparent: false }, env)).rejects.toThrow(
+      /trop grand/,
+    );
     expect(spy).not.toHaveBeenCalled();
     expect(env.canvases).toHaveLength(0);
-    await expect(exportRaster(px(5000, 5000), 0, { format: "png", scale: 3, transparent: false }, env)).rejects.toThrow(/Mpx/);
+    await expect(exportRaster(px(5000, 5000), 0, { format: "png", scale: 3, transparent: false }, env)).rejects.toThrow(
+      /Mpx/,
+    );
     await expect(exportRaster(px(), 5, { format: "png", scale: 1, transparent: false }, env)).rejects.toThrow(/page 6/);
   });
 });
 
 describe("exportRaster (canevas factice)", () => {
   beforeEach(() => {
-    vi.stubGlobal("Path2D", class { constructor(public d: string) {} });
+    vi.stubGlobal(
+      "Path2D",
+      class {
+        constructor(public d: string) {}
+      },
+    );
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -521,7 +606,12 @@ describe("exportRaster (canevas factice)", () => {
     expect(find(png.calls, "clearRect")).toHaveLength(1);
 
     const envJpg = fakeEnv();
-    const blob = await exportRaster(doc, 0, { format: "jpeg", scale: 1, transparent: true, background: "#123456", quality: 0.8 }, envJpg);
+    const blob = await exportRaster(
+      doc,
+      0,
+      { format: "jpeg", scale: 1, transparent: true, background: "#123456", quality: 0.8 },
+      envJpg,
+    );
     expect(blob.type).toBe("image/jpeg");
     const jpg = envJpg.canvases.find((c) => c.w === 100)!;
     expect(jpg.calls.find((c) => c.op === "fillRect")).toBeDefined();
@@ -529,7 +619,15 @@ describe("exportRaster (canevas factice)", () => {
   });
 
   it("dessine images (découpe, source/destination), formes et texte", async () => {
-    const asset: AssetRef = { id: "d".repeat(64), name: "p", mime: "image/png", size: 1, width: 200, height: 100, kind: "image" };
+    const asset: AssetRef = {
+      id: "d".repeat(64),
+      name: "p",
+      mime: "image/png",
+      size: 1,
+      width: 200,
+      height: 100,
+      kind: "image",
+    };
     const doc = px(100, 100);
     doc.assets.push(asset);
     const img = newImage(asset, 0, 0, 100, 100);
@@ -572,7 +670,15 @@ describe("exportRaster (canevas factice)", () => {
   });
 
   it("avertit quand une image est introuvable (rendu non bloquant)", async () => {
-    const asset: AssetRef = { id: "e".repeat(64), name: "perdue", mime: "image/png", size: 1, width: 10, height: 10, kind: "image" };
+    const asset: AssetRef = {
+      id: "e".repeat(64),
+      name: "perdue",
+      mime: "image/png",
+      size: 1,
+      width: 10,
+      height: 10,
+      kind: "image",
+    };
     const doc = px();
     doc.assets.push(asset);
     withNodes(doc, newImage(asset, 0, 0, 10, 10));
@@ -590,7 +696,12 @@ describe("exportPdf", () => {
   it("produit un PDF à la taille physique exacte, une page par page demandée, avec titre", async () => {
     const doc = createVisualDoc({ presetId: "business-card", pages: 3 }); // 85×55 mm, fond perdu 3 mm
     const env = fakeEnv();
-    const { bytes, warnings } = await exportPdf(doc, [0, 2], { dpi: 72, bleed: false, cropMarks: false, title: "Mes cartes" }, env);
+    const { bytes, warnings } = await exportPdf(
+      doc,
+      [0, 2],
+      { dpi: 72, bleed: false, cropMarks: false, title: "Mes cartes" },
+      env,
+    );
     const pdf = await PDFDocument.load(bytes);
     expect(pdf.getPageCount()).toBe(2);
     const { width, height } = pdf.getPage(0).getSize();
@@ -617,7 +728,10 @@ describe("exportPdf", () => {
     expect(segs).toHaveLength(8);
     const b = (3 / 25.4) * 72;
     for (const s of segs) {
-      for (const [x, y] of [[s.x1, s.y1], [s.x2, s.y2]] as const) {
+      for (const [x, y] of [
+        [s.x1, s.y1],
+        [s.x2, s.y2],
+      ] as const) {
         expect(x).toBeGreaterThanOrEqual(0);
         expect(x).toBeLessThanOrEqual(width);
         expect(y).toBeGreaterThanOrEqual(0);

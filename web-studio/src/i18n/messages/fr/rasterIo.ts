@@ -24,7 +24,8 @@ export const frRasterIo = {
   "raster.io.new.create": "Créer",
   "raster.io.new.or": "ou",
   "raster.io.new.open": "Ouvrir une image…",
-  "raster.io.new.open_hint": "PNG, JPEG, WebP, TIFF, AVIF ou HEIC. Vous pouvez aussi glisser un fichier dans cette fenêtre.",
+  "raster.io.new.open_hint":
+    "PNG, JPEG, WebP, TIFF, AVIF ou HEIC. Vous pouvez aussi glisser un fichier dans cette fenêtre.",
   "raster.io.new.drop": "Déposez l'image pour l'ouvrir.",
 
   // Export
@@ -41,7 +42,8 @@ export const frRasterIo = {
   "raster.io.export.dpi_custom_label": "Résolution personnalisée (dpi)",
   "raster.io.export.transparent": "Fond transparent",
   "raster.io.export.background": "Couleur de fond",
-  "raster.io.export.opaque_note": "Le format {format} n'accepte pas la transparence : les zones transparentes sont remplies avec la couleur de fond.",
+  "raster.io.export.opaque_note":
+    "Le format {format} n'accepte pas la transparence : les zones transparentes sont remplies avec la couleur de fond.",
   "raster.io.export.area": "Zone à exporter",
   "raster.io.export.area_document": "Document entier",
   "raster.io.export.area_selection": "Sélection",
@@ -52,9 +54,11 @@ export const frRasterIo = {
   "raster.io.export.meta_strip": "Supprimer les métadonnées",
   "raster.io.export.meta_removed": "Seront retirées :",
   "raster.io.export.meta_none": "Aucune métadonnée dans cette image.",
-  "raster.io.export.meta_always": "Ce format ne conserve jamais les métadonnées de la photo d'origine : elles sont toujours retirées.",
+  "raster.io.export.meta_always":
+    "Ce format ne conserve jamais les métadonnées de la photo d'origine : elles sont toujours retirées.",
   "raster.io.export.meta_keep": "Les métadonnées de la photo d'origine seront conservées dans le fichier JPEG.",
-  "raster.io.export.meta_keep_gps": "Attention : la position GPS de la prise de vue sera conservée dans le fichier. Toute personne qui le recevra pourra la lire.",
+  "raster.io.export.meta_keep_gps":
+    "Attention : la position GPS de la prise de vue sera conservée dans le fichier. Toute personne qui le recevra pourra la lire.",
   "raster.io.export.size_invalid": "Indiquez une largeur de sortie d'au moins 1 px.",
   "raster.io.export.go": "Exporter",
   "raster.io.export.busy": "Export en cours…",
@@ -75,8 +79,10 @@ export const frRasterIo = {
   "raster.io.size.height": "Hauteur (px)",
   "raster.io.size.lock": "Conserver les proportions",
   "raster.io.size.dpi": "Résolution (dpi)",
-  "raster.io.size.resample_note": "Ré-échantillonnage bilinéaire ; à la réduction, moyenne par zones pour éviter le crénelage.",
-  "raster.io.size.canvas_note": "Le canevas s'agrandit (zone transparente) ou se réduit (l'image est rognée) selon l'ancrage choisi.",
+  "raster.io.size.resample_note":
+    "Ré-échantillonnage bilinéaire ; à la réduction, moyenne par zones pour éviter le crénelage.",
+  "raster.io.size.canvas_note":
+    "Le canevas s'agrandit (zone transparente) ou se réduit (l'image est rognée) selon l'ancrage choisi.",
   "raster.io.size.anchor": "Ancrage",
   "raster.io.size.anchor_tl": "Haut gauche",
   "raster.io.size.anchor_tc": "Haut centre",
@@ -88,7 +94,8 @@ export const frRasterIo = {
   "raster.io.size.anchor_bc": "Bas centre",
   "raster.io.size.anchor_br": "Bas droite",
   "raster.io.size.invalid": "Indiquez une largeur et une hauteur entières, d'au moins 1 px.",
-  "raster.io.size.err_memory": "Mémoire du document insuffisante pour cette taille (maximum {max} Mo de pixels) : choisissez une taille plus petite ou aplatissez les calques.",
+  "raster.io.size.err_memory":
+    "Mémoire du document insuffisante pour cette taille (maximum {max} Mo de pixels) : choisissez une taille plus petite ou aplatissez les calques.",
   "raster.io.size.apply": "Appliquer",
   "raster.io.size.done_image": "Image redimensionnée : {w} × {h} px.",
   "raster.io.size.done_canvas": "Canevas redimensionné : {w} × {h} px.",
@@ -112,7 +119,8 @@ export const frRasterIo = {
 
   // OCR
   "raster.io.ocr.title": "Reconnaissance de texte (OCR)",
-  "raster.io.ocr.intro": "La reconnaissance de texte est une action que vous lancez vous-même. Elle s'exécute entièrement sur cet ordinateur : l'image n'est envoyée à aucun service.",
+  "raster.io.ocr.intro":
+    "La reconnaissance de texte est une action que vous lancez vous-même. Elle s'exécute entièrement sur cet ordinateur : l'image n'est envoyée à aucun service.",
   "raster.io.ocr.language": "Langue du texte",
   "raster.io.ocr.lang_fra": "Français",
   "raster.io.ocr.lang_eng": "Anglais",
@@ -133,6 +141,7 @@ export const frRasterIo = {
   "raster.io.ocr.clear": "Effacer le texte indexé",
   "raster.io.ocr.cleared": "Texte indexé effacé.",
   "raster.io.ocr.done": "Reconnaissance terminée.",
-  "raster.io.ocr.err_model": "Le modèle de langue « {lang} » n'est pas installé avec l'application : choisissez une autre langue.",
+  "raster.io.ocr.err_model":
+    "Le modèle de langue « {lang} » n'est pas installé avec l'application : choisissez une autre langue.",
   "raster.io.ocr.err_generic": "Reconnaissance impossible : {error}",
 } as const;

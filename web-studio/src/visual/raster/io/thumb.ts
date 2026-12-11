@@ -7,7 +7,10 @@ import { TILE } from "../model/tiles";
 
 const yieldUi = () => new Promise<void>((r) => setTimeout(r, 0));
 
-export async function makeRasterThumb(session: RasterSession, max = 256): Promise<{ bytes: Uint8Array; mime: string } | undefined> {
+export async function makeRasterThumb(
+  session: RasterSession,
+  max = 256,
+): Promise<{ bytes: Uint8Array; mime: string } | undefined> {
   const { width, height } = session.doc;
   const k = Math.min(1, max / Math.max(width, height));
   const tw = Math.max(1, Math.round(width * k));
@@ -27,7 +30,17 @@ export async function makeRasterThumb(session: RasterSession, max = 256): Promis
       const px = session.compose({ x, y, w, h });
       tctx.clearRect(0, 0, TILE, TILE);
       tctx.putImageData(new ImageData(px.data as unknown as Uint8ClampedArray<ArrayBuffer>, w, h), 0, 0);
-      octx.drawImage(tile, 0, 0, w, h, (x * tw) / width, (y * th) / height, Math.ceil((w * tw) / width) + 0.5, Math.ceil((h * th) / height) + 0.5);
+      octx.drawImage(
+        tile,
+        0,
+        0,
+        w,
+        h,
+        (x * tw) / width,
+        (y * th) / height,
+        Math.ceil((w * tw) / width) + 0.5,
+        Math.ceil((h * th) / height) + 0.5,
+      );
       await yieldUi();
     }
   const blob = await new Promise<Blob | null>((res) => out.toBlob(res, "image/webp", 0.8));

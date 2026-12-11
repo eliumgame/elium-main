@@ -8,7 +8,9 @@ import type { EliumFile } from "../src/format/types";
 
 const SECRET_BYTES = strToU8("PNG-FAKE-SECRET-IMAGE-" + "x".repeat(300));
 
-async function withResource(profile: "standard" | "encrypted" | "secure_max"): Promise<{ file: EliumFile; id: string }> {
+async function withResource(
+  profile: "standard" | "encrypted" | "secure_max",
+): Promise<{ file: EliumFile; id: string }> {
   const file = await createEliumFile({ title: "Mon visuel confidentiel", profile });
   const id = await sha256Hex(SECRET_BYTES);
   file.resourceIndex.push({ id, name: "logo-secret.png", mime: "image/png", size: SECRET_BYTES.length, kind: "image" });
@@ -124,7 +126,9 @@ describe("ressources chiffrées dans un .elium chiffré (elium-res/1)", () => {
     expect(r.file.resources.get(id)).toEqual(SECRET_BYTES);
     // Réécriture avec métadonnées chiffrées : les ressources deviennent illisibles sans mot de passe.
     r.file.manifest.protection.metadataEncrypted = true;
-    const migrated = unzipSync(await writeEliumPackage(r.file, { password: "pw-long-et-correct", encryptMetadata: true }));
+    const migrated = unzipSync(
+      await writeEliumPackage(r.file, { password: "pw-long-et-correct", encryptMetadata: true }),
+    );
     for (const bytes of Object.values(migrated)) expect(contains(bytes, SECRET_BYTES)).toBe(false);
   });
 });

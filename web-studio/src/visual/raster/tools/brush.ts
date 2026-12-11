@@ -33,7 +33,15 @@ export interface BrushOptions {
   maskValue?: number;
 }
 
-export const DEFAULT_BRUSH: BrushOptions = { size: 24, hardness: 0.8, opacity: 1, flow: 1, spacing: 0.15, color: [0, 0, 0], mode: "paint" };
+export const DEFAULT_BRUSH: BrushOptions = {
+  size: 24,
+  hardness: 0.8,
+  opacity: 1,
+  flow: 1,
+  spacing: 0.15,
+  color: [0, 0, 0],
+  mode: "paint",
+};
 
 /** Fournit les pixels sources d'une empreinte de clonage (rectangle en coordonnées de calque). */
 export type SourceProvider = (dab: Rect) => Pixmap;
@@ -74,7 +82,10 @@ export class BrushStroke {
     if (!g) throw new Error("Ce calque n'a pas de masque.");
     this.grid = g;
     this.off = toMask ? { x: 0, y: 0 } : (session.layer(layerId)?.offset ?? { x: 0, y: 0 });
-    this.tx = session.history.begin(label ?? (this.opts.mode === "erase" ? "Gomme" : extras.source ? (extras.heal ? "Correcteur" : "Tampon") : "Pinceau"));
+    this.tx = session.history.begin(
+      label ??
+        (this.opts.mode === "erase" ? "Gomme" : extras.source ? (extras.heal ? "Correcteur" : "Tampon") : "Pinceau"),
+    );
   }
 
   /** Premier point du trait (coordonnées document). */
@@ -125,7 +136,12 @@ export class BrushStroke {
     const cy = docY - this.off.y;
     const radius = Math.max(0.5, o.size / 2);
     const bbox = intersectRect(
-      { x: Math.floor(cx - radius - 1), y: Math.floor(cy - radius - 1), w: Math.ceil(radius * 2 + 3), h: Math.ceil(radius * 2 + 3) },
+      {
+        x: Math.floor(cx - radius - 1),
+        y: Math.floor(cy - radius - 1),
+        w: Math.ceil(radius * 2 + 3),
+        h: Math.ceil(radius * 2 + 3),
+      },
       { x: 0, y: 0, w: this.grid.width, h: this.grid.height },
     );
     if (!bbox) return null;
@@ -255,7 +271,12 @@ export class BrushStroke {
  * Source de clonage : lit le calque (ou tous les calques visibles) à un décalage fixe.
  * `offset` = (source − destination), fixé par Alt+clic puis par le premier point du trait.
  */
-export function cloneSource(session: RasterSession, layerId: string, offset: { x: number; y: number }, sampleAll: boolean): SourceProvider {
+export function cloneSource(
+  session: RasterSession,
+  layerId: string,
+  offset: { x: number; y: number },
+  sampleAll: boolean,
+): SourceProvider {
   const lo = session.layer(layerId)?.offset ?? { x: 0, y: 0 };
   return (dab) => {
     const area = { x: dab.x + offset.x, y: dab.y + offset.y, w: dab.w, h: dab.h };
@@ -292,13 +313,24 @@ export function spotHeal(session: RasterSession, layerId: string, x: number, y: 
     }
   if (!n) return null;
   const color: [number, number, number] = [Math.round(sr / n), Math.round(sg / n), Math.round(sb / n)];
-  const stroke = new BrushStroke(session, layerId, { size: radius * 2, hardness: 0.55, opacity: 1, flow: 1, color, mode: "paint" }, {}, "Correcteur");
+  const stroke = new BrushStroke(
+    session,
+    layerId,
+    { size: radius * 2, hardness: 0.55, opacity: 1, flow: 1, color, mode: "paint" },
+    {},
+    "Correcteur",
+  );
   stroke.begin(x, y);
   return stroke.end();
 }
 
 /** Pipette : couleur (RGBA) d'un point du calque actif ou de l'image composée. */
-export function samplePixel(session: RasterSession, x: number, y: number, sampleAll: boolean): [number, number, number, number] {
+export function samplePixel(
+  session: RasterSession,
+  x: number,
+  y: number,
+  sampleAll: boolean,
+): [number, number, number, number] {
   const px = Math.floor(x);
   const py = Math.floor(y);
   if (px < 0 || py < 0 || px >= session.doc.width || py >= session.doc.height) return [0, 0, 0, 0];

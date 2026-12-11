@@ -238,7 +238,9 @@ test.describe("Parcours utilisateur — gestes réels", () => {
     health.assertClean("PDF");
   });
 
-  test("Visuel — A4 : texte, forme, annuler/rétablir, export PNG et PDF, enregistrement et réouverture", async ({ page }) => {
+  test("Visuel — A4 : texte, forme, annuler/rétablir, export PNG et PDF, enregistrement et réouverture", async ({
+    page,
+  }) => {
     test.setTimeout(90_000); // premier chargement du chunk Studio en dev + deux exports
     const health = trackPageHealth(page);
     await page.goto("/");
@@ -306,7 +308,9 @@ test.describe("Parcours utilisateur — gestes réels", () => {
     await page.getByText("Visuel sans titre").first().click();
     await expect(page.getByRole("application", { name: "Zone de travail du visuel" })).toBeVisible({ timeout: 25_000 });
     await expect(nodes).toHaveCount(2);
-    await expect(page.getByRole("application", { name: "Zone de travail du visuel" })).toContainText("Attestation de réussite");
+    await expect(page.getByRole("application", { name: "Zone de travail du visuel" })).toContainText(
+      "Attestation de réussite",
+    );
     health.assertClean("Visuel");
   });
 
@@ -361,7 +365,9 @@ test.describe("Parcours utilisateur — gestes réels", () => {
     await page.waitForTimeout(500); // le catalogue est inscrit juste après l'écriture
     await page.goto("/");
     await page.getByText("Visuel sans titre").first().click();
-    await expect(page.getByRole("application", { name: "Zone de travail de la retouche" })).toBeVisible({ timeout: 40_000 });
+    await expect(page.getByRole("application", { name: "Zone de travail de la retouche" })).toBeVisible({
+      timeout: 40_000,
+    });
     await page.getByRole("tab", { name: "Historique" }).click();
     await expect(page.getByRole("tab", { name: "Retouche", selected: true })).toBeVisible();
     health.assertClean("Retouche");

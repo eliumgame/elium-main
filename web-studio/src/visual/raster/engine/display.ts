@@ -8,7 +8,10 @@ import type { Rect } from "./pixmap";
 import type { RasterSession, SessionEvent } from "./session";
 import { TILE } from "../model/tiles";
 
-export type TileCanvas = { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D };
+export type TileCanvas = {
+  canvas: HTMLCanvasElement | OffscreenCanvas;
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+};
 export type CanvasFactory = (w: number, h: number) => TileCanvas;
 
 export const defaultCanvasFactory: CanvasFactory = (w, h) => {
@@ -64,7 +67,8 @@ export class DisplayCache {
   /** Marque une zone (ou tout, si null) à recomposer. */
   invalidate(area: Rect | null): void {
     if (area === null) {
-      for (const t of this.tiles.values()) t.dirty = { x: 0, y: 0, w: Number.MAX_SAFE_INTEGER, h: Number.MAX_SAFE_INTEGER };
+      for (const t of this.tiles.values())
+        t.dirty = { x: 0, y: 0, w: Number.MAX_SAFE_INTEGER, h: Number.MAX_SAFE_INTEGER };
       this.onInvalidate?.(null);
       return;
     }

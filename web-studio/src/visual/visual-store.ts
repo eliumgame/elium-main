@@ -239,7 +239,14 @@ export async function reencryptVisuals(from: VaultSecret | undefined, to: VaultS
       : r.bytes!;
     next.push(
       hasVaultSecret(to)
-        ? { id: r.id, visualId: r.visualId, hash: r.hash, size: r.size, vaultProtected: true, sealed: await sealBytesAtRest(bytes, to) }
+        ? {
+            id: r.id,
+            visualId: r.visualId,
+            hash: r.hash,
+            size: r.size,
+            vaultProtected: true,
+            sealed: await sealBytesAtRest(bytes, to),
+          }
         : { id: r.id, visualId: r.visualId, hash: r.hash, size: r.size, vaultProtected: false, bytes },
     );
   }

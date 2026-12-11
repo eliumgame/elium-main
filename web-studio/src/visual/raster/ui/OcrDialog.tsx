@@ -25,7 +25,9 @@ export default function OcrDialog({ onClose }: { onClose: () => void }) {
   const { session } = host;
   useSessionVersion(session, ["structure"]);
   const existing = session.doc.ocr;
-  const [lang, setLang] = useState<OcrLanguage>(() => (existing && OCR_LANGUAGES.some((l) => l.code === existing.lang) ? (existing.lang as OcrLanguage) : "fra"));
+  const [lang, setLang] = useState<OcrLanguage>(() =>
+    existing && OCR_LANGUAGES.some((l) => l.code === existing.lang) ? (existing.lang as OcrLanguage) : "fra",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [info, setInfo] = useState<string>();
@@ -46,7 +48,11 @@ export default function OcrDialog({ onClose }: { onClose: () => void }) {
         return await runOcr(session, { language: lang, onProgress: (r) => job.progress(r), signal: job.signal });
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
-        setError(/absent|missing|not found/i.test(msg) ? t("raster.io.ocr.err_model", { lang: langName(lang) }) : t("raster.io.ocr.err_generic", { error: msg }));
+        setError(
+          /absent|missing|not found/i.test(msg)
+            ? t("raster.io.ocr.err_model", { lang: langName(lang) })
+            : t("raster.io.ocr.err_generic", { error: msg }),
+        );
         return undefined;
       }
     });
@@ -81,13 +87,26 @@ export default function OcrDialog({ onClose }: { onClose: () => void }) {
   const titleId = "ri-ocr-title";
   return (
     <div className="ri-back" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div ref={ref} className="ri-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-busy={busy} onKeyDown={onKeyDown}>
+      <div
+        ref={ref}
+        className="ri-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-busy={busy}
+        onKeyDown={onKeyDown}
+      >
         <h2 id={titleId}>{t("raster.io.ocr.title")}</h2>
         <div className="ri-form">
           <p className="ri-info">{t("raster.io.ocr.intro")}</p>
           <label>
             {t("raster.io.ocr.language")}
-            <select value={lang} disabled={busy} onChange={(e) => setLang(e.target.value as OcrLanguage)} data-autofocus>
+            <select
+              value={lang}
+              disabled={busy}
+              onChange={(e) => setLang(e.target.value as OcrLanguage)}
+              data-autofocus
+            >
               {OCR_LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
                   {langName(l.code)}
@@ -113,7 +132,12 @@ export default function OcrDialog({ onClose }: { onClose: () => void }) {
           {hasResult && (
             <>
               {session.doc.ocr && (
-                <p className="ri-info">{t("raster.io.ocr.existing", { date: fmt.dateTime(session.doc.ocr.at), lang: langName(session.doc.ocr.lang) })}</p>
+                <p className="ri-info">
+                  {t("raster.io.ocr.existing", {
+                    date: fmt.dateTime(session.doc.ocr.at),
+                    lang: langName(session.doc.ocr.lang),
+                  })}
+                </p>
               )}
               <label>
                 {t("raster.io.ocr.result")}

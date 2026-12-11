@@ -49,7 +49,8 @@ export const enRasterAdjust: Record<keyof typeof frRasterAdjust, string> = {
   "raster.adjust.curves_label": "Curves editor",
   "raster.adjust.curves_point": "Point {n} of {total}",
   "raster.adjust.curves_point_value": "input {x}, output {y}",
-  "raster.adjust.curves_hint": "Click to add a point, drag to move it, double-click or Delete to remove it, arrow keys to nudge it. One curve per layer: add another curves layer for another channel.",
+  "raster.adjust.curves_hint":
+    "Click to add a point, drag to move it, double-click or Delete to remove it, arrow keys to nudge it. One curve per layer: add another curves layer for another channel.",
   "raster.adjust.preview_hide": "Hide preview",
   "raster.adjust.preview_show": "Show preview",
   "raster.adjust.keep": "Keep as adjustment layer",
@@ -112,7 +113,8 @@ export const enRasterAdjust: Record<keyof typeof frRasterAdjust, string> = {
   "raster.adjust.speck_area": "Maximum speck size",
   "raster.adjust.speck_apply": "Remove specks",
   "raster.adjust.sec_perspective": "Perspective",
-  "raster.adjust.perspective_hint": "Place the four corners on the document's corners; use the arrow keys to move them (Shift = large steps). The correction applies to all layers and the document takes the size of the result.",
+  "raster.adjust.perspective_hint":
+    "Place the four corners on the document's corners; use the arrow keys to move them (Shift = large steps). The correction applies to all layers and the document takes the size of the result.",
   "raster.adjust.perspective_area": "Document preview and correction corners",
   "raster.adjust.corner_tl": "Top-left corner",
   "raster.adjust.corner_tr": "Top-right corner",
@@ -123,7 +125,8 @@ export const enRasterAdjust: Record<keyof typeof frRasterAdjust, string> = {
   "raster.adjust.perspective_invalid": "Invalid quadrilateral: the corners must not be collinear.",
   "raster.adjust.perspective_apply": "Correct perspective",
   "raster.adjust.sec_redact": "Irreversible redaction",
-  "raster.adjust.redact_warning": "The pixels of the area are replaced by black on every layer, the history is purged and the document is saved immediately: this cannot be undone.",
+  "raster.adjust.redact_warning":
+    "The pixels of the area are replaced by black on every layer, the history is purged and the document is saved immediately: this cannot be undone.",
   "raster.adjust.redact_zone": "Area to redact",
   "raster.adjust.redact_selection": "Current selection ({w} × {h} px)",
   "raster.adjust.redact_selection_none": "Current selection (no selection)",

@@ -186,7 +186,11 @@ export function flip(session: RasterSession, axis: "horizontal" | "vertical"): v
  * couleur de fond donnée (transparent par défaut). `expand` agrandirait le canevas, volontairement non utilisé ici
  * pour ne pas dépasser les plafonds mémoire sans prévenir.
  */
-export function straighten(session: RasterSession, angle: number, background: [number, number, number, number] = [0, 0, 0, 0]): void {
+export function straighten(
+  session: RasterSession,
+  angle: number,
+  background: [number, number, number, number] = [0, 0, 0, 0],
+): void {
   if (!angle) return;
   const { width: W, height: H } = session.doc;
   session.transformAll("Redresser", W, H, (g) => remap(g, W, H, (p) => rotatePixmap(p, angle, { background })));

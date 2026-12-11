@@ -31,7 +31,11 @@ export async function listUserTemplates(secret?: VaultSecret): Promise<UserTempl
   const out: UserTemplate[] = [];
   for (const r of (await kv.getAll()).sort((a, b) => b.createdAt - a.createdAt)) {
     try {
-      const tpl = r.vaultProtected ? (hasVaultSecret(secret) && r.enc ? await decryptAtRest<UserTemplate>(r.enc, secret) : undefined) : r.tpl;
+      const tpl = r.vaultProtected
+        ? hasVaultSecret(secret) && r.enc
+          ? await decryptAtRest<UserTemplate>(r.enc, secret)
+          : undefined
+        : r.tpl;
       if (tpl) out.push({ ...tpl, userMade: true, doc: validateVisualDoc(tpl.doc) });
     } catch {
       // gabarit illisible : ignoré, jamais bloquant

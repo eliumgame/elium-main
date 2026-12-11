@@ -3,7 +3,26 @@
  * les outils, les panneaux et les dialogues, et fige les pixels dans le store `visuals` (autosave débouncé + avant
  * chaque écriture). Aucune donnée ne quitte l'appareil.
  */
-import { BoxSelect, Brush, Circle, Crop, Droplet, Eraser, Hand, Lasso, MousePointer2, Pentagon, PaintBucket, Pipette, Shapes, Sparkles, Stamp, Type, Wand2, ZoomIn } from "lucide-react";
+import {
+  BoxSelect,
+  Brush,
+  Circle,
+  Crop,
+  Droplet,
+  Eraser,
+  Hand,
+  Lasso,
+  MousePointer2,
+  Pentagon,
+  PaintBucket,
+  Pipette,
+  Shapes,
+  Sparkles,
+  Stamp,
+  Type,
+  Wand2,
+  ZoomIn,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../../../i18n";
 import { announce } from "../../../ui/announce";
@@ -53,10 +72,32 @@ const TOOL_ICON: Record<RasterTool, React.ReactNode> = {
   hand: <Hand size={18} />,
   zoom: <ZoomIn size={18} />,
 };
-const TOOL_KEY_OF: Partial<Record<RasterTool, string>> = Object.fromEntries(Object.entries(TOOL_KEYS).flatMap(([k, ts]) => ts.map((t) => [t, k.toUpperCase()])));
+const TOOL_KEY_OF: Partial<Record<RasterTool, string>> = Object.fromEntries(
+  Object.entries(TOOL_KEYS).flatMap(([k, ts]) => ts.map((t) => [t, k.toUpperCase()])),
+);
 
-const FILTERS: FilterId[] = ["gaussianBlur", "directionalBlur", "sharpen", "unsharpMask", "noise", "denoise", "pixelate", "vignette"];
-const ADJUSTMENTS: AdjustmentType[] = ["exposure", "brightness", "contrast", "levels", "curves", "hsl", "saturation", "white-balance", "threshold", "posterize"];
+const FILTERS: FilterId[] = [
+  "gaussianBlur",
+  "directionalBlur",
+  "sharpen",
+  "unsharpMask",
+  "noise",
+  "denoise",
+  "pixelate",
+  "vignette",
+];
+const ADJUSTMENTS: AdjustmentType[] = [
+  "exposure",
+  "brightness",
+  "contrast",
+  "levels",
+  "curves",
+  "hsl",
+  "saturation",
+  "white-balance",
+  "threshold",
+  "posterize",
+];
 
 type SideTab = "layers" | "adjust" | "selection" | "history";
 const SIDE_TABS: SideTab[] = ["layers", "adjust", "selection", "history"];
@@ -127,7 +168,20 @@ export default function RetouchView({ store, title, bar, openedMeta, registerThu
       </div>
     );
   if (!session) return <div className="vs-fatal">{t("raster.view.loading")}</div>;
-  return <Editor session={session} store={store} title={title} bar={bar} openedMeta={openedMeta} registerThumb={registerThumb} missing={missing} cache={cache.current} docRef={docRef} fresh={fresh.current} />;
+  return (
+    <Editor
+      session={session}
+      store={store}
+      title={title}
+      bar={bar}
+      openedMeta={openedMeta}
+      registerThumb={registerThumb}
+      missing={missing}
+      cache={cache.current}
+      docRef={docRef}
+      fresh={fresh.current}
+    />
+  );
 }
 
 function Editor({
@@ -141,7 +195,13 @@ function Editor({
   cache,
   docRef,
   fresh,
-}: RetouchViewProps & { session: RasterSession; missing: string[]; cache: SnapshotCache; docRef: React.MutableRefObject<VisualDoc>; fresh: boolean }) {
+}: RetouchViewProps & {
+  session: RasterSession;
+  missing: string[];
+  cache: SnapshotCache;
+  docRef: React.MutableRefObject<VisualDoc>;
+  fresh: boolean;
+}) {
   const { t, tn } = useI18n();
   useSessionVersion(session);
   const [tool, setToolState] = useState<RasterTool>("brush");
@@ -179,7 +239,8 @@ function Editor({
       const v = session.version;
       const sel = selectionVersion.current;
       void sel;
-      if (v === lastSnap.current && docRef.current.mode === "retouch" && docRef.current.raster) return { doc: docRef.current, changed: false };
+      if (v === lastSnap.current && docRef.current.mode === "retouch" && docRef.current.raster)
+        return { doc: docRef.current, changed: false };
       const doc = await snapshotSession(session, cache, store.putAssetBytes, undefined, docRef.current);
       lastSnap.current = v;
       // Même contenu (un geste annulé puis rétabli, un événement de vue…) : on ne republie pas un nouvel objet, sinon
@@ -219,7 +280,13 @@ function Editor({
     const off = session.subscribe((e) => {
       if (e.kind === "selection") return;
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => void snapshot().catch((err) => notify(t("raster.view.save_failed", { error: String(err instanceof Error ? err.message : err) }))), 800);
+      timer = window.setTimeout(
+        () =>
+          void snapshot().catch((err) =>
+            notify(t("raster.view.save_failed", { error: String(err instanceof Error ? err.message : err) })),
+          ),
+        800,
+      );
     });
     return () => {
       off();
@@ -324,7 +391,13 @@ function Editor({
       setFg([0, 0, 0]);
       setBg([255, 255, 255]);
     } else if (!mod && (k === "[" || k === "]")) {
-      setOptions((o) => ({ ...o, brush: { ...o.brush, size: Math.max(1, Math.min(1000, Math.round(o.brush.size * (k === "]" ? 1.25 : 0.8)) + (k === "]" ? 1 : -1))) } }));
+      setOptions((o) => ({
+        ...o,
+        brush: {
+          ...o.brush,
+          size: Math.max(1, Math.min(1000, Math.round(o.brush.size * (k === "]" ? 1.25 : 0.8)) + (k === "]" ? 1 : -1))),
+        },
+      }));
     } else if (!mod && (k === "+" || k === "=")) canvas.current?.zoomBy(1.25);
     else if (!mod && k === "-") canvas.current?.zoomBy(0.8);
     else if (k === "?" || k === "f1") setDialog("shortcuts");
@@ -348,7 +421,15 @@ function Editor({
 
   const o = options;
   const setBrush = (p: Partial<ToolOptions["brush"]>) => setOptions((x) => ({ ...x, brush: { ...x.brush, ...p } }));
-  const num = (label: string, value: number, set: (v: number) => void, min: number, max: number, step = 1, unit = "") => (
+  const num = (
+    label: string,
+    value: number,
+    set: (v: number) => void,
+    min: number,
+    max: number,
+    step = 1,
+    unit = "",
+  ) => (
     <label className="rv-opt">
       <span>{label}</span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} />
@@ -412,7 +493,13 @@ function Editor({
         {/* Barre d'options contextuelle + menus d'actions */}
         <div className="rv-options" role="toolbar" aria-label={t("raster.view.options")}>
           <div className="rv-menu" onPointerDown={(e) => e.stopPropagation()}>
-            <button type="button" className="eb eb--sm eb--ghost" aria-haspopup="menu" aria-expanded={menu === "image"} onClick={() => setMenu(menu === "image" ? null : "image")}>
+            <button
+              type="button"
+              className="eb eb--sm eb--ghost"
+              aria-haspopup="menu"
+              aria-expanded={menu === "image"}
+              onClick={() => setMenu(menu === "image" ? null : "image")}
+            >
               {t("raster.view.menu_image")}
             </button>
             {menu === "image" && (
@@ -424,7 +511,12 @@ function Editor({
                   {t("raster.view.canvas_size")}
                 </button>
                 <TransformMenu onClose={() => setMenu(null)} />
-                <button type="button" role="menuitem" onClick={() => (flip(session, "horizontal"), setMenu(null))} hidden>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => (flip(session, "horizontal"), setMenu(null))}
+                  hidden
+                >
                   {t("raster.view.flip")}
                 </button>
                 <button type="button" role="menuitem" onClick={() => (setDialog("document"), setMenu(null))}>
@@ -437,7 +529,13 @@ function Editor({
             )}
           </div>
           <div className="rv-menu" onPointerDown={(e) => e.stopPropagation()}>
-            <button type="button" className="eb eb--sm eb--ghost" aria-haspopup="menu" aria-expanded={menu === "filters"} onClick={() => setMenu(menu === "filters" ? null : "filters")}>
+            <button
+              type="button"
+              className="eb eb--sm eb--ghost"
+              aria-haspopup="menu"
+              aria-expanded={menu === "filters"}
+              onClick={() => setMenu(menu === "filters" ? null : "filters")}
+            >
               {t("raster.view.menu_filters")}
             </button>
             {menu === "filters" && (
@@ -455,16 +553,48 @@ function Editor({
           {brushy && (
             <>
               {num(t("raster.view.size"), o.brush.size, (v) => setBrush({ size: v }), 1, 500, 1, " px")}
-              {tool !== "heal" && num(t("raster.view.hardness"), Math.round(o.brush.hardness * 100), (v) => setBrush({ hardness: v / 100 }), 0, 100, 1, " %")}
-              {tool !== "heal" && num(t("raster.view.opacity"), Math.round(o.brush.opacity * 100), (v) => setBrush({ opacity: v / 100 }), 1, 100, 1, " %")}
-              {tool !== "heal" && num(t("raster.view.flow"), Math.round(o.brush.flow * 100), (v) => setBrush({ flow: v / 100 }), 1, 100, 1, " %")}
+              {tool !== "heal" &&
+                num(
+                  t("raster.view.hardness"),
+                  Math.round(o.brush.hardness * 100),
+                  (v) => setBrush({ hardness: v / 100 }),
+                  0,
+                  100,
+                  1,
+                  " %",
+                )}
+              {tool !== "heal" &&
+                num(
+                  t("raster.view.opacity"),
+                  Math.round(o.brush.opacity * 100),
+                  (v) => setBrush({ opacity: v / 100 }),
+                  1,
+                  100,
+                  1,
+                  " %",
+                )}
+              {tool !== "heal" &&
+                num(
+                  t("raster.view.flow"),
+                  Math.round(o.brush.flow * 100),
+                  (v) => setBrush({ flow: v / 100 }),
+                  1,
+                  100,
+                  1,
+                  " %",
+                )}
             </>
           )}
           {tool === "clone" && <span className="rv-hint">{t("raster.view.clone_hint")}</span>}
           {(tool === "marquee" || tool === "ellipse" || tool === "lasso" || tool === "polygon" || tool === "wand") && (
             <label className="rv-opt">
               <span>{t("raster.view.sel_mode")}</span>
-              <select value={o.selectionMode} onChange={(e) => setOptions((x) => ({ ...x, selectionMode: e.target.value as ToolOptions["selectionMode"] }))}>
+              <select
+                value={o.selectionMode}
+                onChange={(e) =>
+                  setOptions((x) => ({ ...x, selectionMode: e.target.value as ToolOptions["selectionMode"] }))
+                }
+              >
                 {(["replace", "add", "subtract", "intersect"] as const).map((m) => (
                   <option key={m} value={m}>
                     {t(`raster.view.sel.${m}` as never)}
@@ -475,24 +605,49 @@ function Editor({
           )}
           {tool === "wand" && (
             <>
-              {num(t("raster.view.tolerance"), o.wandTolerance, (v) => setOptions((x) => ({ ...x, wandTolerance: v })), 0, 255)}
+              {num(
+                t("raster.view.tolerance"),
+                o.wandTolerance,
+                (v) => setOptions((x) => ({ ...x, wandTolerance: v })),
+                0,
+                255,
+              )}
               <label className="rv-opt rv-opt--check">
-                <input type="checkbox" checked={o.wandContiguous} onChange={(e) => setOptions((x) => ({ ...x, wandContiguous: e.target.checked }))} /> {t("raster.view.contiguous")}
+                <input
+                  type="checkbox"
+                  checked={o.wandContiguous}
+                  onChange={(e) => setOptions((x) => ({ ...x, wandContiguous: e.target.checked }))}
+                />{" "}
+                {t("raster.view.contiguous")}
               </label>
             </>
           )}
           {tool === "bucket" && (
             <>
-              {num(t("raster.view.tolerance"), o.bucketTolerance, (v) => setOptions((x) => ({ ...x, bucketTolerance: v })), 0, 255)}
+              {num(
+                t("raster.view.tolerance"),
+                o.bucketTolerance,
+                (v) => setOptions((x) => ({ ...x, bucketTolerance: v })),
+                0,
+                255,
+              )}
               <label className="rv-opt rv-opt--check">
-                <input type="checkbox" checked={o.bucketContiguous} onChange={(e) => setOptions((x) => ({ ...x, bucketContiguous: e.target.checked }))} /> {t("raster.view.contiguous")}
+                <input
+                  type="checkbox"
+                  checked={o.bucketContiguous}
+                  onChange={(e) => setOptions((x) => ({ ...x, bucketContiguous: e.target.checked }))}
+                />{" "}
+                {t("raster.view.contiguous")}
               </label>
             </>
           )}
           {tool === "gradient" && (
             <label className="rv-opt">
               <span>{t("raster.view.gradient_type")}</span>
-              <select value={o.gradientType} onChange={(e) => setOptions((x) => ({ ...x, gradientType: e.target.value as "linear" | "radial" }))}>
+              <select
+                value={o.gradientType}
+                onChange={(e) => setOptions((x) => ({ ...x, gradientType: e.target.value as "linear" | "radial" }))}
+              >
                 <option value="linear">{t("raster.view.linear")}</option>
                 <option value="radial">{t("raster.view.radial")}</option>
               </select>
@@ -502,7 +657,15 @@ function Editor({
             <>
               <label className="rv-opt">
                 <span>{t("raster.view.shape")}</span>
-                <select value={o.shape.kind} onChange={(e) => setOptions((x) => ({ ...x, shape: { ...x.shape, kind: e.target.value as ToolOptions["shape"]["kind"] } }))}>
+                <select
+                  value={o.shape.kind}
+                  onChange={(e) =>
+                    setOptions((x) => ({
+                      ...x,
+                      shape: { ...x.shape, kind: e.target.value as ToolOptions["shape"]["kind"] },
+                    }))
+                  }
+                >
                   {(["rect", "ellipse", "line", "arrow", "highlight"] as const).map((k) => (
                     <option key={k} value={k}>
                       {t(`raster.view.shape_${k}` as never)}
@@ -510,17 +673,43 @@ function Editor({
                   ))}
                 </select>
               </label>
-              {num(t("raster.view.stroke"), o.shape.stroke, (v) => setOptions((x) => ({ ...x, shape: { ...x.shape, stroke: v } })), 1, 60, 1, " px")}
+              {num(
+                t("raster.view.stroke"),
+                o.shape.stroke,
+                (v) => setOptions((x) => ({ ...x, shape: { ...x.shape, stroke: v } })),
+                1,
+                60,
+                1,
+                " px",
+              )}
             </>
           )}
           {tool === "text" && (
             <>
-              {num(t("raster.view.size"), o.text.size, (v) => setOptions((x) => ({ ...x, text: { ...x.text, size: v } })), 8, 400, 1, " px")}
+              {num(
+                t("raster.view.size"),
+                o.text.size,
+                (v) => setOptions((x) => ({ ...x, text: { ...x.text, size: v } })),
+                8,
+                400,
+                1,
+                " px",
+              )}
               <label className="rv-opt rv-opt--check">
-                <input type="checkbox" checked={o.text.bold} onChange={(e) => setOptions((x) => ({ ...x, text: { ...x.text, bold: e.target.checked } }))} /> {t("raster.view.bold")}
+                <input
+                  type="checkbox"
+                  checked={o.text.bold}
+                  onChange={(e) => setOptions((x) => ({ ...x, text: { ...x.text, bold: e.target.checked } }))}
+                />{" "}
+                {t("raster.view.bold")}
               </label>
               <label className="rv-opt rv-opt--check">
-                <input type="checkbox" checked={o.text.italic} onChange={(e) => setOptions((x) => ({ ...x, text: { ...x.text, italic: e.target.checked } }))} /> {t("raster.view.italic")}
+                <input
+                  type="checkbox"
+                  checked={o.text.italic}
+                  onChange={(e) => setOptions((x) => ({ ...x, text: { ...x.text, italic: e.target.checked } }))}
+                />{" "}
+                {t("raster.view.italic")}
               </label>
             </>
           )}
@@ -528,7 +717,10 @@ function Editor({
             <>
               <label className="rv-opt">
                 <span>{t("raster.view.ratio")}</span>
-                <select value={o.cropRatio} onChange={(e) => setOptions((x) => ({ ...x, cropRatio: Number(e.target.value) }))}>
+                <select
+                  value={o.cropRatio}
+                  onChange={(e) => setOptions((x) => ({ ...x, cropRatio: Number(e.target.value) }))}
+                >
                   <option value={0}>{t("raster.view.ratio_free")}</option>
                   <option value={1}>1:1</option>
                   <option value={4 / 3}>4:3</option>
@@ -537,7 +729,12 @@ function Editor({
                   <option value={210 / 297}>A4</option>
                 </select>
               </label>
-              <button type="button" className="eb eb--sm eb--primary" disabled={!cropActive} onClick={() => canvas.current?.applyCrop()}>
+              <button
+                type="button"
+                className="eb eb--sm eb--primary"
+                disabled={!cropActive}
+                onClick={() => canvas.current?.applyCrop()}
+              >
                 {t("raster.view.crop_apply")}
               </button>
               <button type="button" className="eb eb--sm eb--outline" onClick={() => canvas.current?.cancelCrop()}>
@@ -552,20 +749,41 @@ function Editor({
           )}
           {(tool === "eyedropper" || tool === "wand" || tool === "bucket" || tool === "clone") && (
             <label className="rv-opt rv-opt--check">
-              <input type="checkbox" checked={o.sampleAll} onChange={(e) => setOptions((x) => ({ ...x, sampleAll: e.target.checked }))} /> {t("raster.view.sample_all")}
+              <input
+                type="checkbox"
+                checked={o.sampleAll}
+                onChange={(e) => setOptions((x) => ({ ...x, sampleAll: e.target.checked }))}
+              />{" "}
+              {t("raster.view.sample_all")}
             </label>
           )}
           <span className="rv-grow" />
           <label className="rv-color">
             <span className="vs-sr">{t("raster.view.fg")}</span>
-            <input type="color" value={toHex(fg)} onChange={(e) => setFg(fromHex(e.target.value))} aria-label={t("raster.view.fg")} />
+            <input
+              type="color"
+              value={toHex(fg)}
+              onChange={(e) => setFg(fromHex(e.target.value))}
+              aria-label={t("raster.view.fg")}
+            />
           </label>
-          <button type="button" className="vs-ib" aria-label={t("raster.view.swap")} title={`${t("raster.view.swap")} (X)`} onClick={() => (setFg(bg), setBg(fg))}>
+          <button
+            type="button"
+            className="vs-ib"
+            aria-label={t("raster.view.swap")}
+            title={`${t("raster.view.swap")} (X)`}
+            onClick={() => (setFg(bg), setBg(fg))}
+          >
             ⇄
           </button>
           <label className="rv-color">
             <span className="vs-sr">{t("raster.view.bg")}</span>
-            <input type="color" value={toHex(bg)} onChange={(e) => setBg(fromHex(e.target.value))} aria-label={t("raster.view.bg")} />
+            <input
+              type="color"
+              value={toHex(bg)}
+              onChange={(e) => setBg(fromHex(e.target.value))}
+              aria-label={t("raster.view.bg")}
+            />
           </label>
           {editTarget === "mask" && <span className="rv-badge">{t("raster.view.editing_mask")}</span>}
         </div>
@@ -573,7 +791,13 @@ function Editor({
         <div className="vs-body">
           <div className="vs-rail" role="toolbar" aria-label={t("raster.view.tools")} aria-orientation="vertical">
             {RASTER_TOOLS.map((id) => (
-              <IconButton key={id} label={t(`raster.view.tool.${id}` as never)} shortcut={TOOL_KEY_OF[id]} active={tool === id} onClick={() => setTool(id)}>
+              <IconButton
+                key={id}
+                label={t(`raster.view.tool.${id}` as never)}
+                shortcut={TOOL_KEY_OF[id]}
+                active={tool === id}
+                onClick={() => setTool(id)}
+              >
                 {TOOL_ICON[id]}
               </IconButton>
             ))}
@@ -605,7 +829,15 @@ function Editor({
               {message && <span className="vs-status__warn">{message}</span>}
               <span className="rv-mem" title={t("raster.view.memory_hint", { limit: mib(RASTER_LIMITS.maxDocBytes) })}>
                 {t("raster.view.memory", { size: mib(memBytes + cacheBytes) })}
-                <meter min={0} max={1} low={0.6} high={0.8} optimum={0} value={Math.max(memRatio, heapRatio)} aria-label={t("raster.view.memory_gauge")} />
+                <meter
+                  min={0}
+                  max={1}
+                  low={0.6}
+                  high={0.8}
+                  optimum={0}
+                  value={Math.max(memRatio, heapRatio)}
+                  aria-label={t("raster.view.memory_gauge")}
+                />
               </span>
               <span>{tn("raster.view.layers_count", session.doc.layers.length)}</span>
             </div>
@@ -624,7 +856,12 @@ function Editor({
                   onClick={() => setSide(p)}
                   onKeyDown={(e) => {
                     const i = SIDE_TABS.indexOf(p);
-                    const next = e.key === "ArrowRight" ? SIDE_TABS[(i + 1) % SIDE_TABS.length] : e.key === "ArrowLeft" ? SIDE_TABS[(i + SIDE_TABS.length - 1) % SIDE_TABS.length] : undefined;
+                    const next =
+                      e.key === "ArrowRight"
+                        ? SIDE_TABS[(i + 1) % SIDE_TABS.length]
+                        : e.key === "ArrowLeft"
+                          ? SIDE_TABS[(i + SIDE_TABS.length - 1) % SIDE_TABS.length]
+                          : undefined;
                     if (next) {
                       e.preventDefault();
                       setSide(next);
@@ -642,12 +879,22 @@ function Editor({
               {side === "selection" && <RasterSelectionPanel />}
               {side === "adjust" &&
                 (adjust ? (
-                  <AdjustPanel key={`${adjust.layerId ?? "new"}-${adjust.type ?? ""}`} initialType={adjust.type} layerId={adjust.layerId} onClose={() => setAdjust(null)} />
+                  <AdjustPanel
+                    key={`${adjust.layerId ?? "new"}-${adjust.type ?? ""}`}
+                    initialType={adjust.type}
+                    layerId={adjust.layerId}
+                    onClose={() => setAdjust(null)}
+                  />
                 ) : (
                   <div className="rv-adjust-list">
                     <p>{t("raster.view.adjust_intro")}</p>
                     {ADJUSTMENTS.map((a) => (
-                      <button key={a} type="button" className="eb eb--sm eb--outline" onClick={() => setAdjust({ type: a })}>
+                      <button
+                        key={a}
+                        type="button"
+                        className="eb eb--sm eb--outline"
+                        onClick={() => setAdjust({ type: a })}
+                      >
                         {t(`raster.view.adj.${a.replace("-", "_")}` as never)}
                       </button>
                     ))}
@@ -658,14 +905,27 @@ function Editor({
         </div>
 
         {filter && <FilterDialog filter={filter} onClose={() => setFilter(null)} />}
-        {dialog === "export" && <RasterExportDialog title={title} sourceMeta={openedMeta?.meta} exif={openedMeta?.exif} onClose={() => setDialog(null)} />}
+        {dialog === "export" && (
+          <RasterExportDialog
+            title={title}
+            sourceMeta={openedMeta?.meta}
+            exif={openedMeta?.exif}
+            onClose={() => setDialog(null)}
+          />
+        )}
         {dialog === "image" && <ImageSizeDialog mode="image" onClose={() => setDialog(null)} />}
         {dialog === "canvas" && <ImageSizeDialog mode="canvas" onClose={() => setDialog(null)} />}
         {dialog === "ocr" && <OcrDialog onClose={() => setDialog(null)} />}
         {dialog === "document" && <DocumentTools onClose={() => setDialog(null)} />}
         {dialog === "shortcuts" && (
           <div className="vs-modal-back" onMouseDown={(e) => e.target === e.currentTarget && setDialog(null)}>
-            <div className="vs-modal" role="dialog" aria-modal="true" aria-label={t("raster.view.shortcuts_title")} onKeyDown={(e) => e.key === "Escape" && setDialog(null)}>
+            <div
+              className="vs-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("raster.view.shortcuts_title")}
+              onKeyDown={(e) => e.key === "Escape" && setDialog(null)}
+            >
               <h2>{t("raster.view.shortcuts_title")}</h2>
               <ul className="rv-shortcuts">
                 {RASTER_TOOLS.map((id) => (
@@ -673,7 +933,22 @@ function Editor({
                     <kbd>{TOOL_KEY_OF[id] ?? "—"}</kbd> {t(`raster.view.tool.${id}` as never)}
                   </li>
                 ))}
-                {(["undo", "redo", "select_all", "deselect", "invert", "duplicate", "swap", "brush_size", "zoom", "fit", "pan", "alt_source"] as const).map((k) => (
+                {(
+                  [
+                    "undo",
+                    "redo",
+                    "select_all",
+                    "deselect",
+                    "invert",
+                    "duplicate",
+                    "swap",
+                    "brush_size",
+                    "zoom",
+                    "fit",
+                    "pan",
+                    "alt_source",
+                  ] as const
+                ).map((k) => (
                   <li key={k}>{t(`raster.view.sc.${k}` as never)}</li>
                 ))}
               </ul>
@@ -691,7 +966,12 @@ function Editor({
               <h2>{job.label}</h2>
               <progress max={1} value={job.ratio} aria-label={job.label} />
               <div className="vs-modal__foot">
-                <button type="button" className="eb eb--sm eb--outline" autoFocus onClick={() => (job.ctl.aborted = true)}>
+                <button
+                  type="button"
+                  className="eb eb--sm eb--outline"
+                  autoFocus
+                  onClick={() => (job.ctl.aborted = true)}
+                >
                   {t("common.cancel")}
                 </button>
               </div>

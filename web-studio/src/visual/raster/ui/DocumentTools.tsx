@@ -48,11 +48,19 @@ const defaultQuad = (W: number, H: number): Quad => [
 /** Taille de sortie d'une correction de perspective : moyenne des côtés opposés. */
 function outputSize(q: Quad): { w: number; h: number } {
   const d = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  return { w: Math.max(1, Math.round((d(q[0], q[1]) + d(q[3], q[2])) / 2)), h: Math.max(1, Math.round((d(q[0], q[3]) + d(q[1], q[2])) / 2)) };
+  return {
+    w: Math.max(1, Math.round((d(q[0], q[1]) + d(q[3], q[2])) / 2)),
+    h: Math.max(1, Math.round((d(q[0], q[3]) + d(q[1], q[2])) / 2)),
+  };
 }
 
 const THUMB = 240;
-const CORNER_KEYS = ["raster.adjust.corner_tl", "raster.adjust.corner_tr", "raster.adjust.corner_br", "raster.adjust.corner_bl"] as const;
+const CORNER_KEYS = [
+  "raster.adjust.corner_tl",
+  "raster.adjust.corner_tr",
+  "raster.adjust.corner_br",
+  "raster.adjust.corner_bl",
+] as const;
 
 export default function DocumentTools({ onClose }: { onClose: () => void }) {
   const { t, tn } = useI18n();
@@ -78,7 +86,12 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
   const [quadError, setQuadError] = useState(false);
   // (e) Caviardage
   const [zone, setZone] = useState<"selection" | "rect">("selection");
-  const [rect, setRect] = useState<Rect>({ x: 0, y: 0, w: Math.max(1, Math.round(W / 4)), h: Math.max(1, Math.round(H / 8)) });
+  const [rect, setRect] = useState<Rect>({
+    x: 0,
+    y: 0,
+    w: Math.max(1, Math.round(W / 4)),
+    h: Math.max(1, Math.round(H / 8)),
+  });
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -91,7 +104,10 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
 
   const active = session.active;
   const selBounds = session.selection ? selectionBounds(session.selection) : null;
-  const rectArea = useMemo(() => intersectRect({ x: rect.x, y: rect.y, w: rect.w, h: rect.h }, { x: 0, y: 0, w: W, h: H }), [rect, W, H]);
+  const rectArea = useMemo(
+    () => intersectRect({ x: rect.x, y: rect.y, w: rect.w, h: rect.h }, { x: 0, y: 0, w: W, h: H }),
+    [rect, W, H],
+  );
   const canRedact = confirm && !busy && (zone === "selection" ? !!selBounds : !!rectArea);
 
   /** Opération longue : la fenêtre de progression s'affiche avant le calcul (potentiellement bloquant). */
@@ -110,7 +126,8 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
   const onPixelOp = async (op: string, params: Record<string, unknown>, label: string) => {
     setBusy(true);
     try {
-      if (await applyOpToLayer(host, t, session.active.id, op, params, label)) host.notify(t("raster.adjust.done", { label }));
+      if (await applyOpToLayer(host, t, session.active.id, op, params, label))
+        host.notify(t("raster.adjust.done", { label }));
     } finally {
       setBusy(false);
     }
@@ -135,7 +152,9 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
   const doStraighten = () => {
     if (!angle) return host.notify(t("raster.adjust.skew_none"));
     const label = t("raster.adjust.straighten");
-    void run(label, () => straighten(session, angle, whiteCorners ? [255, 255, 255, 255] : [0, 0, 0, 0])).then(() => host.notify(t("raster.adjust.done", { label })));
+    void run(label, () => straighten(session, angle, whiteCorners ? [255, 255, 255, 255] : [0, 0, 0, 0])).then(() =>
+      host.notify(t("raster.adjust.done", { label })),
+    );
   };
 
   // (b)
@@ -207,7 +226,12 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
   const cornerKey = (i: number) => (e: ReactKeyboardEvent) => {
     const base = Math.max(1, Math.round(W / (thumb?.width ?? THUMB)));
     const step = base * (e.shiftKey ? 10 : 1);
-    const d: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const d: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
     const m = d[e.key];
     if (!m) return;
     e.preventDefault();
@@ -219,7 +243,9 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
     const o = outputSize(q);
     const label = t("raster.adjust.perspective_apply");
     void run(label, () => {
-      session.transformAll(label, o.w, o.h, (g) => TileGrid.fromPixmap(perspectiveWarp(g.toPixmap(), { quad: q, outWidth: o.w, outHeight: o.h }), g.fill));
+      session.transformAll(label, o.w, o.h, (g) =>
+        TileGrid.fromPixmap(perspectiveWarp(g.toPixmap(), { quad: q, outWidth: o.w, outHeight: o.h }), g.fill),
+      );
     }).then(() => {
       setQuad(defaultQuad(session.doc.width, session.doc.height));
       host.notify(t("raster.adjust.done", { label }));
@@ -234,7 +260,11 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
       const res = redact(session, zone === "rect" ? { x: rect.x, y: rect.y, w: rect.w, h: rect.h } : undefined, true);
       await host.persistNow();
       setConfirm(false);
-      host.notify(res.area ? tn("raster.adjust.redact_done", res.layers, { ocr: res.ocrCleared ? t("raster.adjust.redact_ocr") : "" }) : t("raster.adjust.redact_empty"));
+      host.notify(
+        res.area
+          ? tn("raster.adjust.redact_done", res.layers, { ocr: res.ocrCleared ? t("raster.adjust.redact_ocr") : "" })
+          : t("raster.adjust.redact_empty"),
+      );
     } finally {
       setBusy(false);
     }
@@ -248,7 +278,11 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <section className="ra-panel ra-doc" aria-label={t("raster.adjust.doc_title")} onKeyDown={(e) => e.key === "Escape" && !busy && onClose()}>
+    <section
+      className="ra-panel ra-doc"
+      aria-label={t("raster.adjust.doc_title")}
+      onKeyDown={(e) => e.key === "Escape" && !busy && onClose()}
+    >
       <header className="ra-doc__head">
         <h2 className="ra-title">{t("raster.adjust.doc_title")}</h2>
         <button type="button" className="eb eb--sm eb--ghost" onClick={onClose}>
@@ -264,7 +298,18 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
             {t("raster.adjust.detect")}
           </button>
         </div>
-        <SliderField label={t("raster.adjust.angle_label")} value={angle} min={-45} max={45} step={0.1} digits={1} unit="°" disabled={busy} onLive={setAngle} onEnd={() => undefined} />
+        <SliderField
+          label={t("raster.adjust.angle_label")}
+          value={angle}
+          min={-45}
+          max={45}
+          step={0.1}
+          digits={1}
+          unit="°"
+          disabled={busy}
+          onLive={setAngle}
+          onEnd={() => undefined}
+        />
         <label className="ra-check">
           <input type="checkbox" checked={whiteCorners} onChange={(e) => setWhiteCorners(e.target.checked)} />
           {t("raster.adjust.white_corners")}
@@ -306,21 +351,58 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
 
       <details className="ra-sec">
         <summary>{t("raster.adjust.sec_clean")}</summary>
-        <SliderField label={t("raster.adjust.bg_radius")} value={bgRadius} min={3} max={200} digits={0} unit=" px" disabled={busy} onLive={setBgRadius} onEnd={() => undefined} />
-        <SliderField label={t("raster.adjust.bg_strength")} value={bgStrength} min={0} max={100} digits={0} unit=" %" disabled={busy} onLive={setBgStrength} onEnd={() => undefined} />
+        <SliderField
+          label={t("raster.adjust.bg_radius")}
+          value={bgRadius}
+          min={3}
+          max={200}
+          digits={0}
+          unit=" px"
+          disabled={busy}
+          onLive={setBgRadius}
+          onEnd={() => undefined}
+        />
+        <SliderField
+          label={t("raster.adjust.bg_strength")}
+          value={bgStrength}
+          min={0}
+          max={100}
+          digits={0}
+          unit=" %"
+          disabled={busy}
+          onLive={setBgStrength}
+          onEnd={() => undefined}
+        />
         <div className="ra-row">
           <button
             type="button"
             className="eb eb--sm eb--primary"
             disabled={busy}
-            onClick={() => void onPixelOp("cleanBackground", { radius: bgRadius, strength: bgStrength }, t("raster.adjust.bg_apply"))}
+            onClick={() =>
+              void onPixelOp("cleanBackground", { radius: bgRadius, strength: bgStrength }, t("raster.adjust.bg_apply"))
+            }
           >
             {t("raster.adjust.bg_apply")}
           </button>
         </div>
-        <SliderField label={t("raster.adjust.speck_area")} value={maxArea} min={1} max={200} digits={0} unit=" px" disabled={busy} onLive={setMaxArea} onEnd={() => undefined} />
+        <SliderField
+          label={t("raster.adjust.speck_area")}
+          value={maxArea}
+          min={1}
+          max={200}
+          digits={0}
+          unit=" px"
+          disabled={busy}
+          onLive={setMaxArea}
+          onEnd={() => undefined}
+        />
         <div className="ra-row">
-          <button type="button" className="eb eb--sm eb--primary" disabled={busy} onClick={() => void onPixelOp("despeckle", { maxArea }, t("raster.adjust.speck_apply"))}>
+          <button
+            type="button"
+            className="eb eb--sm eb--primary"
+            disabled={busy}
+            onClick={() => void onPixelOp("despeckle", { maxArea }, t("raster.adjust.speck_apply"))}
+          >
             {t("raster.adjust.speck_apply")}
           </button>
         </div>
@@ -346,7 +428,11 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
             onPointerUp={() => (dragIdx.current = null)}
             onPointerCancel={() => (dragIdx.current = null)}
           >
-            <polygon className="ra-thumb__quad" points={quad.map((p) => p.join(",")).join(" ")} vectorEffect="non-scaling-stroke" />
+            <polygon
+              className="ra-thumb__quad"
+              points={quad.map((p) => p.join(",")).join(" ")}
+              vectorEffect="non-scaling-stroke"
+            />
             {quad.map((p, i) => (
               <g
                 key={i}
@@ -376,14 +462,28 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
         <div className="ra-preview">
           <figure>
             <canvas ref={warpCv} className="ra-preview__cv" aria-hidden="true" />
-            <figcaption>{quadError ? t("raster.adjust.perspective_invalid") : t("raster.adjust.perspective_result", { w: o.w, h: o.h })}</figcaption>
+            <figcaption>
+              {quadError
+                ? t("raster.adjust.perspective_invalid")
+                : t("raster.adjust.perspective_result", { w: o.w, h: o.h })}
+            </figcaption>
           </figure>
         </div>
         <div className="ra-row">
-          <button type="button" className="eb eb--sm eb--outline" disabled={busy} onClick={() => setQuad(defaultQuad(W, H))}>
+          <button
+            type="button"
+            className="eb eb--sm eb--outline"
+            disabled={busy}
+            onClick={() => setQuad(defaultQuad(W, H))}
+          >
             {t("common.reset")}
           </button>
-          <button type="button" className="eb eb--sm eb--primary" disabled={busy || quadError} onClick={applyPerspective}>
+          <button
+            type="button"
+            className="eb eb--sm eb--primary"
+            disabled={busy || quadError}
+            onClick={applyPerspective}
+          >
             {t("raster.adjust.perspective_apply")}
           </button>
         </div>
@@ -398,7 +498,9 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
           <legend>{t("raster.adjust.redact_zone")}</legend>
           <label className="ra-check">
             <input type="radio" name="ra-zone" checked={zone === "selection"} onChange={() => setZone("selection")} />
-            {selBounds ? t("raster.adjust.redact_selection", { w: selBounds.w, h: selBounds.h }) : t("raster.adjust.redact_selection_none")}
+            {selBounds
+              ? t("raster.adjust.redact_selection", { w: selBounds.w, h: selBounds.h })
+              : t("raster.adjust.redact_selection_none")}
           </label>
           <label className="ra-check">
             <input type="radio" name="ra-zone" checked={zone === "rect"} onChange={() => setZone("rect")} />
@@ -409,7 +511,12 @@ export default function DocumentTools({ onClose }: { onClose: () => void }) {
               {(["x", "y", "w", "h"] as const).map((k) => (
                 <label key={k}>
                   {t(`raster.adjust.rect_${k}` as const)}
-                  <input type="number" min={k === "w" || k === "h" ? 1 : 0} value={rect[k]} onChange={setRectField(k)} />
+                  <input
+                    type="number"
+                    min={k === "w" || k === "h" ? 1 : 0}
+                    value={rect[k]}
+                    onChange={setRectField(k)}
+                  />
                 </label>
               ))}
             </div>

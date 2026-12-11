@@ -114,7 +114,12 @@ export default function VisualView({
     const s = storeRef.current;
     if (d.mode === "retouch") return retouchThumb.current?.() ?? undefined;
     if (!s || !d.pages[0]) return undefined;
-    const blob = await exportRaster(d, 0, { format: "webp", scale: 1, transparent: false, quality: 0.8 }, makeExportEnv(d, s.readAsset));
+    const blob = await exportRaster(
+      d,
+      0,
+      { format: "webp", scale: 1, transparent: false, quality: 0.8 },
+      makeExportEnv(d, s.readAsset),
+    );
     const th = await makeThumbnail(blob, 256, "image/webp");
     return { bytes: th.bytes, mime: th.mime };
   }, []);
@@ -122,7 +127,9 @@ export default function VisualView({
   const store = useVisualStore({
     initial,
     secret: vaultSecret,
-    persist: session ? { id: session.id, isNew: session.isNew, onSaved: (_d, size) => sync.onSaved(_d, size) } : undefined,
+    persist: session
+      ? { id: session.id, isNew: session.isNew, onSaved: (_d, size) => sync.onSaved(_d, size) }
+      : undefined,
     makeThumb,
   });
   storeRef.current = store;
@@ -164,7 +171,10 @@ export default function VisualView({
   const docRef = useRef(doc);
   docRef.current = doc;
   const byId = useMemo(() => new Map(page.layers.map((n) => [n.id, n])), [page.layers]);
-  const selection = useMemo(() => selIds.filter((id) => byId.has(id) && byId.get(id)!.type !== "group"), [selIds, byId]);
+  const selection = useMemo(
+    () => selIds.filter((id) => byId.has(id) && byId.get(id)!.type !== "group"),
+    [selIds, byId],
+  );
   const selNodes = useMemo(() => selection.map((id) => byId.get(id)!), [selection, byId]);
   const selRef = useRef(selection);
   selRef.current = selection;
@@ -183,7 +193,10 @@ export default function VisualView({
   }, [store.loading, store.loadError, store.recovery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gabarits personnels.
-  const refreshMine = useCallback(() => void listUserTemplates(vaultSecret).then(setMine, () => setMine([])), [vaultSecret]);
+  const refreshMine = useCallback(
+    () => void listUserTemplates(vaultSecret).then(setMine, () => setMine([])),
+    [vaultSecret],
+  );
   useEffect(refreshMine, [refreshMine]);
 
   // --- Historique : gestes continus coalescés -------------------------------------------------------
@@ -232,7 +245,9 @@ export default function VisualView({
 
   const patchSelected = useCallback(
     (p: Partial<VisualNode> | ((n: VisualNode) => Partial<VisualNode>), live = false) => {
-      const nodes = selRef.current.map((id) => pageRef.current.layers.find((n) => n.id === id)).filter((n): n is VisualNode => !!n);
+      const nodes = selRef.current
+        .map((id) => pageRef.current.layers.find((n) => n.id === id))
+        .filter((n): n is VisualNode => !!n);
       if (!nodes.length) return;
       const patches = Object.fromEntries(nodes.map((n) => [n.id, typeof p === "function" ? p(n) : p]));
       const fn = (d: VisualDoc) => refreshGroups(patchNodes(d, pageRef.current.id, patches), pageRef.current.id);
@@ -261,9 +276,19 @@ export default function VisualView({
           notify(t("visual.image.importing"));
           const r = await importImageFile(file, docRef.current.assets);
           await store.addAssetBytes(r.asset, r.bytes);
-          const target = replaceId ? pageRef.current.layers.find((n) => n.id === replaceId && n.type === "image") : undefined;
+          const target = replaceId
+            ? pageRef.current.layers.find((n) => n.id === replaceId && n.type === "image")
+            : undefined;
           if (target) {
-            commit((d) => patchNodes(d, pageRef.current.id, { [target.id]: { assetId: r.asset.id, crop: undefined, alt: target.type === "image" ? target.alt : undefined } as Partial<VisualNode> }));
+            commit((d) =>
+              patchNodes(d, pageRef.current.id, {
+                [target.id]: {
+                  assetId: r.asset.id,
+                  crop: undefined,
+                  alt: target.type === "image" ? target.alt : undefined,
+                } as Partial<VisualNode>,
+              }),
+            );
             setSelIds([target.id]);
           } else {
             const k = Math.min(1, (page0.w * 0.6) / r.asset.width, (page0.h * 0.6) / r.asset.height);
@@ -310,7 +335,8 @@ export default function VisualView({
     if (!n.crop) {
       const r = n.w / n.h;
       const ir = a.width / a.height;
-      const crop = ir > r ? { w: r / ir, h: 1, x: (1 - r / ir) / 2, y: 0 } : { w: 1, h: ir / r, x: 0, y: (1 - ir / r) / 2 };
+      const crop =
+        ir > r ? { w: r / ir, h: 1, x: (1 - r / ir) / 2, y: 0 } : { w: 1, h: ir / r, x: 0, y: (1 - ir / r) / 2 };
       commit((d) => patchNodes(d, page.id, { [n.id]: { crop } as Partial<VisualNode> }));
     }
     setCropId(n.id);
@@ -339,7 +365,9 @@ export default function VisualView({
     setTimeout(() => ids.length && setSelIds(ids), 0);
   }, [commit]);
   const copySel = useCallback(() => {
-    const ns = selRef.current.map((id) => pageRef.current.layers.find((n) => n.id === id)).filter((n): n is VisualNode => !!n);
+    const ns = selRef.current
+      .map((id) => pageRef.current.layers.find((n) => n.id === id))
+      .filter((n): n is VisualNode => !!n);
     if (ns.length) {
       clipboard = ns;
       notify(t("visual.copied"));
@@ -354,7 +382,13 @@ export default function VisualView({
   }, [commit, notify, t]);
   const groupSel = () => commit((d) => groupNodes(d, pageRef.current.id, selRef.current).doc);
   const ungroupSel = () => {
-    const gids = [...new Set(selRef.current.map((id) => pageRef.current.layers.find((n) => n.id === id)?.groupId).filter((g): g is string => !!g))];
+    const gids = [
+      ...new Set(
+        selRef.current
+          .map((id) => pageRef.current.layers.find((n) => n.id === id)?.groupId)
+          .filter((g): g is string => !!g),
+      ),
+    ];
     if (gids.length) commit((d) => ungroupNodes(d, pageRef.current.id, gids));
   };
 
@@ -387,7 +421,15 @@ export default function VisualView({
   };
   const pageRemove = async (i: number) => {
     if (doc.pages.length <= 1) return notify(t("visual.pages.last_min"));
-    if (doc.pages[i]!.layers.length && !(await dialogs.confirm({ title: t("visual.pages.delete"), message: doc.pages[i]!.name, confirmLabel: t("visual.pages.delete") }))) return;
+    if (
+      doc.pages[i]!.layers.length &&
+      !(await dialogs.confirm({
+        title: t("visual.pages.delete"),
+        message: doc.pages[i]!.name,
+        confirmLabel: t("visual.pages.delete"),
+      }))
+    )
+      return;
     commit((d) => removePage(d, d.pages[i]!.id));
     setPageIndex(Math.max(0, Math.min(i, doc.pages.length - 2)));
     setSelIds([]);
@@ -405,16 +447,33 @@ export default function VisualView({
   // --- Gabarits, marque ----------------------------------------------------------------------------------
   const applyTemplate = async (tpl: Template) => {
     const has = doc.pages.some((p) => p.layers.length);
-    if (has && !(await dialogs.confirm({ title: tpl.name, message: t("visual.templates.replace_warning"), confirmLabel: t("visual.templates.use", { name: tpl.name }) }))) return;
+    if (
+      has &&
+      !(await dialogs.confirm({
+        title: tpl.name,
+        message: t("visual.templates.replace_warning"),
+        confirmLabel: t("visual.templates.use", { name: tpl.name }),
+      }))
+    )
+      return;
     const inst = instantiateTemplate(tpl, doc.brand);
-    commit(() => ({ ...inst, assets: doc.assets, brand: doc.brand ?? inst.brand, textStyles: inst.textStyles ?? doc.textStyles }));
+    commit(() => ({
+      ...inst,
+      assets: doc.assets,
+      brand: doc.brand ?? inst.brand,
+      textStyles: inst.textStyles ?? doc.textStyles,
+    }));
     setPageIndex(0);
     setSelIds([]);
     setPanel("props");
     setTimeout(() => canvas.current?.fit(), 50);
   };
   const saveAsTemplate = async () => {
-    const name = await dialogs.prompt({ title: t("visual.save_template"), label: t("visual.save_template_name"), defaultValue: title });
+    const name = await dialogs.prompt({
+      title: t("visual.save_template"),
+      label: t("visual.save_template_name"),
+      defaultValue: title,
+    });
     if (!name?.trim()) return;
     await saveUserTemplate(docToTemplate(doc, name.trim()), vaultSecret);
     refreshMine();
@@ -447,11 +506,18 @@ export default function VisualView({
       ...d,
       mode: "retouch" as const,
       raster: rs.doc,
-      ...(d.pages.every((p) => p.layers.length === 0) ? { artboard: { width, height, unit: "px" as const, dpi, background: "#ffffff" } } : {}),
+      ...(d.pages.every((p) => p.layers.length === 0)
+        ? { artboard: { width, height, unit: "px" as const, dpi, background: "#ffffff" } }
+        : {}),
     }));
     setRetouchNew(false);
   };
-  const createRetouch = async (o: { width: number; height: number; dpi: number; background: [number, number, number, number] }) => {
+  const createRetouch = async (o: {
+    width: number;
+    height: number;
+    dpi: number;
+    background: [number, number, number, number];
+  }) => {
     try {
       const { RasterSession } = await import("../raster/engine/session");
       enterRetouch(RasterSession.create({ width: o.width, height: o.height, dpi: o.dpi, background: o.background }));
@@ -470,7 +536,8 @@ export default function VisualView({
       setRetouchNew(true);
     }
   }
-  const openImageInRetouch = async (f: File) => openImageBytesInRetouch({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
+  const openImageInRetouch = async (f: File) =>
+    openImageBytesInRetouch({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
   const toRetouch = () => {
     if (docRef.current.raster) store.set((d) => ({ ...d, mode: "retouch" as const }));
     else setRetouchNew(true);
@@ -490,7 +557,11 @@ export default function VisualView({
       const b = await store.readAsset(a.id);
       if (b) assets.set(a.id, b);
     }
-    const name = await dialogs.prompt({ title: t("visual.save_elium"), label: t("visual.save_template_name"), defaultValue: title });
+    const name = await dialogs.prompt({
+      title: t("visual.save_elium"),
+      label: t("visual.save_template_name"),
+      defaultValue: title,
+    });
     if (name === null) return;
     await onExportElium?.({ doc: current, assets }, name.trim() || title);
   };
@@ -506,7 +577,11 @@ export default function VisualView({
       if (k === "s") return (e.preventDefault(), void store.flush());
       if (k === "d") return (e.preventDefault(), duplicateSel());
       if (k === "g") return (e.preventDefault(), e.shiftKey ? ungroupSel() : groupSel());
-      if (k === "a") return (e.preventDefault(), setSelIds(page.layers.filter((n) => n.visible && !n.locked && n.type !== "group").map((n) => n.id)));
+      if (k === "a")
+        return (
+          e.preventDefault(),
+          setSelIds(page.layers.filter((n) => n.visible && !n.locked && n.type !== "group").map((n) => n.id))
+        );
       if (k === "c") return (e.preventDefault(), copySel());
       if (k === "x") return (e.preventDefault(), copySel(), deleteSel());
       if (k === "v") return; // géré par l'événement `paste` (images du presse-papiers comprises)
@@ -528,9 +603,9 @@ export default function VisualView({
       case "Enter": {
         const n = selNodes[0];
         if (selNodes.length === 1 && n?.type === "text" && !n.locked) {
-      e.preventDefault();
-      setEditing(n.id);
-    }
+          e.preventDefault();
+          setEditing(n.id);
+        }
         return;
       }
       case "ArrowLeft":
@@ -540,7 +615,10 @@ export default function VisualView({
         if (!selection.length) return;
         e.preventDefault();
         const d = e.shiftKey ? 10 : 1;
-        return nudge(e.key === "ArrowLeft" ? -d : e.key === "ArrowRight" ? d : 0, e.key === "ArrowUp" ? -d : e.key === "ArrowDown" ? d : 0);
+        return nudge(
+          e.key === "ArrowLeft" ? -d : e.key === "ArrowRight" ? d : 0,
+          e.key === "ArrowUp" ? -d : e.key === "ArrowDown" ? d : 0,
+        );
       }
       case "PageUp":
         return (e.preventDefault(), goPage(pi - 1));
@@ -568,10 +646,31 @@ export default function VisualView({
   const commands = useMemo<AppCommand[]>(
     () => [
       { id: "visual.undo", label: t("visual.undo"), group: "module", hint: "Ctrl+Z", run: () => latest.current.undo() },
-      { id: "visual.redo", label: t("visual.redo"), group: "module", hint: "Ctrl+Maj+Z", run: () => latest.current.redo() },
-      { id: "visual.save", label: t("visual.save"), group: "file", shortcutId: "save", run: () => void latest.current.flush() },
+      {
+        id: "visual.redo",
+        label: t("visual.redo"),
+        group: "module",
+        hint: "Ctrl+Maj+Z",
+        run: () => latest.current.redo(),
+      },
+      {
+        id: "visual.save",
+        label: t("visual.save"),
+        group: "file",
+        shortcutId: "save",
+        run: () => void latest.current.flush(),
+      },
       { id: "visual.export", label: t("visual.export"), group: "file", run: () => setExportOpen(true) },
-      ...(onExportElium ? [{ id: "visual.elium", label: t("visual.save_elium"), group: "file" as const, run: () => void latest.current.saveElium() }] : []),
+      ...(onExportElium
+        ? [
+            {
+              id: "visual.elium",
+              label: t("visual.save_elium"),
+              group: "file" as const,
+              run: () => void latest.current.saveElium(),
+            },
+          ]
+        : []),
       { id: "visual.page_add", label: t("visual.pages.add"), group: "module", run: () => pageAdd() },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -596,10 +695,22 @@ export default function VisualView({
   const inRetouch = doc.mode === "retouch" && !!doc.raster;
   const tabs = (
     <div className="vs-modes" role="tablist" aria-label={t("visual.tabs_label")}>
-      <button type="button" role="tab" aria-selected={!inRetouch} className={`vs-mode${inRetouch ? "" : " is-on"}`} onClick={() => inRetouch && void toDesign()}>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={!inRetouch}
+        className={`vs-mode${inRetouch ? "" : " is-on"}`}
+        onClick={() => inRetouch && void toDesign()}
+      >
         {t("visual.tab.studio")}
       </button>
-      <button type="button" role="tab" aria-selected={inRetouch} className={`vs-mode${inRetouch ? " is-on" : ""}`} onClick={() => !inRetouch && toRetouch()}>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={inRetouch}
+        className={`vs-mode${inRetouch ? " is-on" : ""}`}
+        onClick={() => !inRetouch && toRetouch()}
+      >
         {t("visual.tab.retouch")}
       </button>
     </div>
@@ -607,7 +718,8 @@ export default function VisualView({
   const recoveryBanner = store.recovery && (
     <div className="vs-banner" role="alertdialog" aria-label={t("visual.recover_title")}>
       <div>
-        <strong>{t("visual.recover_title")}</strong> {t("visual.recover_body", { date: new Date(store.recovery.at).toLocaleString() })}
+        <strong>{t("visual.recover_title")}</strong>{" "}
+        {t("visual.recover_body", { date: new Date(store.recovery.at).toLocaleString() })}
       </div>
       <button type="button" className="eb eb--sm eb--primary" onClick={store.restoreRecovery}>
         {t("visual.recover_restore")}
@@ -650,15 +762,19 @@ export default function VisualView({
     return (
       <Suspense fallback={<div className="vs-fatal">{t("raster.view.loading")}</div>}>
         {store.recovery ? (
-          <div className="vs-root">
-            {recoveryBanner}
-          </div>
+          <div className="vs-root">{recoveryBanner}</div>
         ) : (
           <RetouchView
             key="retouch"
             store={store}
             title={title}
-            bar={{ onRename: session ? () => void sync.rename() : undefined, onHome, tabs, extra: driveExtra, onShortcuts: () => undefined }}
+            bar={{
+              onRename: session ? () => void sync.rename() : undefined,
+              onHome,
+              tabs,
+              extra: driveExtra,
+              onShortcuts: () => undefined,
+            }}
             openedMeta={openedMeta}
             registerThumb={registerThumb}
             handoff={handoff}
@@ -666,7 +782,8 @@ export default function VisualView({
         )}
       </Suspense>
     );
-  if (retouchNew && isVisualPristine(doc) && (newMode === "retouch" || initialImage)) return <div className="vs-root">{retouchDialog}</div>;
+  if (retouchNew && isVisualPristine(doc) && (newMode === "retouch" || initialImage))
+    return <div className="vs-root">{retouchDialog}</div>;
 
   return (
     <div className="vs-root" ref={root} onKeyDown={onKeyDown} onPaste={onPaste}>
@@ -720,11 +837,22 @@ export default function VisualView({
             onEdit={(id) => setEditing(id)}
             cropId={cropId}
             onPickImage={(id) => pickImages(id)}
-            onDropFiles={(files, at) => void importFiles(files.filter((f) => f.type.startsWith("image/") || /\.(tiff?|avif|svg|webp|png|jpe?g)$/i.test(f.name)), at)}
+            onDropFiles={(files, at) =>
+              void importFiles(
+                files.filter((f) => f.type.startsWith("image/") || /\.(tiff?|avif|svg|webp|png|jpe?g)$/i.test(f.name)),
+                at,
+              )
+            }
             onZoom={setZoom}
             onCursor={setCursor}
           />
-          <VisualStatusBar doc={doc} selectionCount={selection.length} cursor={cursor} zoom={zoom} nodeCount={page.layers.length} />
+          <VisualStatusBar
+            doc={doc}
+            selectionCount={selection.length}
+            cursor={cursor}
+            zoom={zoom}
+            nodeCount={page.layers.length}
+          />
         </div>
         <aside className="vs-side" aria-label={t("visual.panels")}>
           <div className="vs-side__tabs" role="tablist" aria-label={t("visual.panels")}>
@@ -740,7 +868,12 @@ export default function VisualView({
                 onClick={() => setPanel(p)}
                 onKeyDown={(e) => {
                   const i = PANEL_TABS.indexOf(p);
-                  const next = e.key === "ArrowRight" ? PANEL_TABS[(i + 1) % PANEL_TABS.length] : e.key === "ArrowLeft" ? PANEL_TABS[(i + PANEL_TABS.length - 1) % PANEL_TABS.length] : undefined;
+                  const next =
+                    e.key === "ArrowRight"
+                      ? PANEL_TABS[(i + 1) % PANEL_TABS.length]
+                      : e.key === "ArrowLeft"
+                        ? PANEL_TABS[(i + PANEL_TABS.length - 1) % PANEL_TABS.length]
+                        : undefined;
                   if (next) {
                     e.preventDefault();
                     setPanel(next);
@@ -771,7 +904,16 @@ export default function VisualView({
               <LayersPanel page={page} selection={selection} onSelect={setSelIds} applyDoc={commit} />
             )}
             {panel === "pages" && (
-              <PagesPanel doc={doc} active={pi} onActive={goPage} onAdd={pageAdd} onDuplicate={pageDuplicate} onRemove={(i) => void pageRemove(i)} onMove={pageMove} assetUrl={store.assetUrl} />
+              <PagesPanel
+                doc={doc}
+                active={pi}
+                onActive={goPage}
+                onAdd={pageAdd}
+                onDuplicate={pageDuplicate}
+                onRemove={(i) => void pageRemove(i)}
+                onMove={pageMove}
+                assetUrl={store.assetUrl}
+              />
             )}
             {panel === "assets" && (
               <AssetsPanel
@@ -779,9 +921,16 @@ export default function VisualView({
                 assetUrl={store.assetUrl}
                 onImport={() => pickImages("insert")}
                 onInsert={insertAsset}
-                onToggleLogo={(id) => setBrand((b) => ({ ...b, logos: b.logos.includes(id) ? b.logos.filter((x) => x !== id) : [...b.logos, id] }))}
+                onToggleLogo={(id) =>
+                  setBrand((b) => ({
+                    ...b,
+                    logos: b.logos.includes(id) ? b.logos.filter((x) => x !== id) : [...b.logos, id],
+                  }))
+                }
                 brandColors={doc.brand?.colors ?? []}
-                onAddColor={(c) => setBrand((b) => ({ ...b, colors: b.colors.includes(c) ? b.colors : [...b.colors, c] }))}
+                onAddColor={(c) =>
+                  setBrand((b) => ({ ...b, colors: b.colors.includes(c) ? b.colors : [...b.colors, c] }))
+                }
                 onRemoveColor={(c) => setBrand((b) => ({ ...b, colors: b.colors.filter((x) => x !== c) }))}
                 onApplyColor={applyColor}
               />
@@ -807,17 +956,26 @@ export default function VisualView({
         onChange={(e) => {
           const files = [...(e.target.files ?? [])];
           e.target.value = "";
-          if (files.length) void importFiles(files, undefined, pickTarget.current === "insert" ? undefined : pickTarget.current);
+          if (files.length)
+            void importFiles(files, undefined, pickTarget.current === "insert" ? undefined : pickTarget.current);
         }}
       />
       <div className="vs-toast" role="status" aria-live="polite">
         {message}
       </div>
-      {exportOpen && <ExportDialog doc={doc} title={title} pageIndex={pi} readAsset={store.readAsset} onClose={() => setExportOpen(false)} onNotify={notify} />}
+      {exportOpen && (
+        <ExportDialog
+          doc={doc}
+          title={title}
+          pageIndex={pi}
+          readAsset={store.readAsset}
+          onClose={() => setExportOpen(false)}
+          onNotify={notify}
+        />
+      )}
       {shortcutsOpen && <ShortcutsSheet onClose={() => setShortcutsOpen(false)} />}
       {newOpen && <NewVisualDialog onCreate={createNew} onCancel={() => setNewOpen(false)} />}
       {retouchDialog}
     </div>
   );
 }
-

@@ -7,18 +7,33 @@
  * Un geste continu = un `begin()` (point d'historique) puis des mises à jour « silencieuses » : une seule
  * entrée d'annulation. Les mises à jour de pointeur sont regroupées par image (requestAnimationFrame).
  */
-import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  marqueeHits,
-  selectionAfterClick,
-  expandGroups,
-} from "../../canvas-kit/selection";
+  forwardRef,
+  memo,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { marqueeHits, selectionAfterClick, expandGroups } from "../../canvas-kit/selection";
 import { resizeRect, rotationFromPointer, normalizeRect, type HandleMode, type Rect } from "../../canvas-kit/geometry";
 import { snapRect, type SnapGuide } from "../../canvas-kit/snap";
 import type { ShapeKind } from "../../canvas-kit/shapes";
 import { useI18n } from "../../i18n";
 import { artboardPx, bleedPx } from "../model/units";
-import { newChart, newEllipse, newRect, newShape, newTable, newText, type VisualDoc, type VisualPage } from "../model/doc";
+import {
+  newChart,
+  newEllipse,
+  newRect,
+  newShape,
+  newTable,
+  newText,
+  type VisualDoc,
+  type VisualPage,
+} from "../model/doc";
 import type { VisualNode } from "../model/nodes";
 import { patchNodes, refreshGroups, scaleNodes } from "../model/ops";
 import { NodeView, type AssetUrlFn } from "./NodeView";
@@ -78,12 +93,37 @@ const DRAG_THRESHOLD = 3;
 
 type Gesture =
   | { kind: "pan"; sx: number; sy: number; view: View }
-  | { kind: "move"; start: { x: number; y: number }; ids: string[]; origin: Map<string, { x: number; y: number }>; box: Rect; others: Rect[]; moved: boolean; sx: number; sy: number }
-  | { kind: "resize"; mode: HandleMode; start: { x: number; y: number }; ids: string[]; rect: Rect; rotation: number; multi: boolean; began: boolean }
+  | {
+      kind: "move";
+      start: { x: number; y: number };
+      ids: string[];
+      origin: Map<string, { x: number; y: number }>;
+      box: Rect;
+      others: Rect[];
+      moved: boolean;
+      sx: number;
+      sy: number;
+    }
+  | {
+      kind: "resize";
+      mode: HandleMode;
+      start: { x: number; y: number };
+      ids: string[];
+      rect: Rect;
+      rotation: number;
+      multi: boolean;
+      began: boolean;
+    }
   | { kind: "rotate"; id: string; center: { x: number; y: number }; began: boolean }
   | { kind: "marquee"; start: { x: number; y: number }; base: string[] }
   | { kind: "draw"; tool: Tool; start: { x: number; y: number } }
-  | { kind: "crop"; id: string; start: { x: number; y: number }; crop: { x: number; y: number; w: number; h: number }; began: boolean };
+  | {
+      kind: "crop";
+      id: string;
+      start: { x: number; y: number };
+      crop: { x: number; y: number; w: number; h: number };
+      began: boolean;
+    };
 
 const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref) {
   const { t } = useI18n();
@@ -161,7 +201,8 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
     const down = (e: KeyboardEvent) => {
       if (e.code === "Space" && !isField(e)) {
         setSpaceDown(true);
-        if (area.current?.contains(document.activeElement) || document.activeElement === document.body) e.preventDefault();
+        if (area.current?.contains(document.activeElement) || document.activeElement === document.body)
+          e.preventDefault();
       }
     };
     const up = (e: KeyboardEvent) => e.code === "Space" && setSpaceDown(false);
@@ -176,7 +217,10 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
   const assetById = useMemo(() => new Map(doc.assets.map((a) => [a.id, a])), [doc.assets]);
   const layers = page.layers;
   const byId = useMemo(() => new Map(layers.map((n) => [n.id, n])), [layers]);
-  const selNodes = useMemo(() => selection.map((id) => byId.get(id)).filter((n): n is VisualNode => !!n && n.type !== "group"), [selection, byId]);
+  const selNodes = useMemo(
+    () => selection.map((id) => byId.get(id)).filter((n): n is VisualNode => !!n && n.type !== "group"),
+    [selection, byId],
+  );
 
   /** Position du pointeur dans le repère de la page. */
   const pagePoint = (e: { clientX: number; clientY: number }) => {
@@ -217,10 +261,28 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
         gesture.current = { kind: "rotate", id: n.id, center: { x: n.x + n.w / 2, y: n.y + n.h / 2 }, began: false };
       } else if (selNodes.length === 1) {
         const n = selNodes[0]!;
-        gesture.current = { kind: "resize", mode: handle as HandleMode, start: pt, ids, rect: { x: n.x, y: n.y, w: n.w, h: n.h }, rotation: n.rotation, multi: false, began: false };
+        gesture.current = {
+          kind: "resize",
+          mode: handle as HandleMode,
+          start: pt,
+          ids,
+          rect: { x: n.x, y: n.y, w: n.w, h: n.h },
+          rotation: n.rotation,
+          multi: false,
+          began: false,
+        };
       } else {
         const b = selectionBounds(selNodes)!;
-        gesture.current = { kind: "resize", mode: handle as HandleMode, start: pt, ids, rect: b, rotation: 0, multi: true, began: false };
+        gesture.current = {
+          kind: "resize",
+          mode: handle as HandleMode,
+          start: pt,
+          ids,
+          rect: b,
+          rotation: 0,
+          multi: true,
+          began: false,
+        };
       }
       e.preventDefault();
       return;
@@ -263,7 +325,9 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
             ids,
             origin: new Map(movers.map((n) => [n.id, { x: n.x, y: n.y }])),
             box,
-            others: layers.filter((n) => n.visible && n.type !== "group" && !moverIds.has(n.id)).map((n) => ({ x: n.x, y: n.y, w: n.w, h: n.h })),
+            others: layers
+              .filter((n) => n.visible && n.type !== "group" && !moverIds.has(n.id))
+              .map((n) => ({ x: n.x, y: n.y, w: n.w, h: n.h })),
             moved: false,
             sx: e.clientX,
             sy: e.clientY,
@@ -318,7 +382,8 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
         }
         setGuides(gl);
         const patches: Record<string, Partial<VisualNode>> = {};
-        for (const [id, o] of g.origin) patches[id] = { x: Math.round((o.x + dx) * 100) / 100, y: Math.round((o.y + dy) * 100) / 100 };
+        for (const [id, o] of g.origin)
+          patches[id] = { x: Math.round((o.x + dx) * 100) / 100, y: Math.round((o.y + dy) * 100) / 100 };
         p.update((d) => refreshGroups(patchNodes(d, p.page.id, patches), p.page.id), true);
         break;
       }
@@ -417,7 +482,13 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
       const pt = pagePoint(e);
       const r = normalizeRect({ x: g.start.x, y: g.start.y, w: pt.x - g.start.x, h: pt.y - g.start.y });
       const click = r.w < 6 && r.h < 6;
-      const dflt: Record<string, [number, number]> = { text: [360, 90], rect: [220, 150], ellipse: [180, 180], line: [260, 6], shape: [180, 180] };
+      const dflt: Record<string, [number, number]> = {
+        text: [360, 90],
+        rect: [220, 150],
+        ellipse: [180, 180],
+        line: [260, 6],
+        shape: [180, 180],
+      };
       let box = r;
       if (click) {
         const [w, h] = dflt[g.tool] ?? [200, 140];
@@ -507,7 +578,14 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
   const single = selNodes.length === 1 ? selNodes[0]! : undefined;
   const multiBox = selNodes.length > 1 ? selectionBounds(selNodes) : undefined;
   const locked = single?.locked;
-  const cursor = tool === "hand" || spaceDown ? (gesture.current?.kind === "pan" ? "grabbing" : "grab") : DRAW_TOOLS.includes(tool) ? "crosshair" : "default";
+  const cursor =
+    tool === "hand" || spaceDown
+      ? gesture.current?.kind === "pan"
+        ? "grabbing"
+        : "grab"
+      : DRAW_TOOLS.includes(tool)
+        ? "crosshair"
+        : "default";
 
   return (
     <div
@@ -538,11 +616,21 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
           style={{ width: pageSize.w, height: pageSize.h, background: page.background ?? doc.artboard.background }}
         >
           {bleed > 0 && (
-            <div className="vs-bleed" style={{ left: -bleed, top: -bleed, width: pageSize.w + bleed * 2, height: pageSize.h + bleed * 2 }} aria-hidden="true" />
+            <div
+              className="vs-bleed"
+              style={{ left: -bleed, top: -bleed, width: pageSize.w + bleed * 2, height: pageSize.h + bleed * 2 }}
+              aria-hidden="true"
+            />
           )}
           <div className="vs-clip">
             {layers.map((n) => (
-              <NodeView key={n.id} node={n} asset={n.type === "image" ? assetById.get(n.assetId) : undefined} assetUrl={props.assetUrl} hidden={n.id === props.editingId} />
+              <NodeView
+                key={n.id}
+                node={n}
+                asset={n.type === "image" ? assetById.get(n.assetId) : undefined}
+                assetUrl={props.assetUrl}
+                hidden={n.id === props.editingId}
+              />
             ))}
             {editingText && (
               <TextEditor
@@ -575,7 +663,13 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
               <div
                 key={n.id}
                 className={`vs-sel${n.locked ? " vs-sel--locked" : ""}`}
-                style={{ left: n.x, top: n.y, width: n.w, height: n.h, transform: n.rotation ? `rotate(${n.rotation}deg)` : undefined }}
+                style={{
+                  left: n.x,
+                  top: n.y,
+                  width: n.w,
+                  height: n.h,
+                  transform: n.rotation ? `rotate(${n.rotation}deg)` : undefined,
+                }}
               />
             ))}
 
@@ -583,7 +677,13 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
           {!props.editingId && single && !locked && !props.cropId && (
             <div
               className="vs-handles"
-              style={{ left: single.x, top: single.y, width: single.w, height: single.h, transform: single.rotation ? `rotate(${single.rotation}deg)` : undefined }}
+              style={{
+                left: single.x,
+                top: single.y,
+                width: single.w,
+                height: single.h,
+                transform: single.rotation ? `rotate(${single.rotation}deg)` : undefined,
+              }}
             >
               {HANDLES.map((m) => {
                 const p = handleLocal({ x: 0, y: 0, w: single.w, h: single.h }, m);
@@ -597,25 +697,51 @@ const Canvas = forwardRef<CanvasHandle, CanvasProps>(function Canvas(props, ref)
                 );
               })}
               <span className="vs-rot-line" style={{ left: single.w / 2, height: 24 * inv }} />
-              <span className="vs-handle vs-handle--rotate" data-handle="rotate" style={{ left: single.w / 2, top: -24 * inv, cursor: "grab" }} />
+              <span
+                className="vs-handle vs-handle--rotate"
+                data-handle="rotate"
+                style={{ left: single.w / 2, top: -24 * inv, cursor: "grab" }}
+              />
             </div>
           )}
           {!props.editingId && multiBox && (
-            <div className="vs-handles vs-handles--multi" style={{ left: multiBox.x, top: multiBox.y, width: multiBox.w, height: multiBox.h }}>
+            <div
+              className="vs-handles vs-handles--multi"
+              style={{ left: multiBox.x, top: multiBox.y, width: multiBox.w, height: multiBox.h }}
+            >
               {HANDLES.map((m) => {
                 const p = handleLocal({ x: 0, y: 0, w: multiBox.w, h: multiBox.h }, m);
-                return <span key={m} className="vs-handle" data-handle={m} style={{ left: p.x, top: p.y, cursor: handleCursor(m, 0) }} />;
+                return (
+                  <span
+                    key={m}
+                    className="vs-handle"
+                    data-handle={m}
+                    style={{ left: p.x, top: p.y, cursor: handleCursor(m, 0) }}
+                  />
+                );
               })}
             </div>
           )}
 
-          {marquee && <div className="vs-marquee" style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h }} />}
-          {drawRect && <div className="vs-draw" style={{ left: drawRect.x, top: drawRect.y, width: drawRect.w, height: drawRect.h }} />}
+          {marquee && (
+            <div
+              className="vs-marquee"
+              style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h }}
+            />
+          )}
+          {drawRect && (
+            <div
+              className="vs-draw"
+              style={{ left: drawRect.x, top: drawRect.y, width: drawRect.w, height: drawRect.h }}
+            />
+          )}
         </div>
       </div>
       {props.showRulers && <Rulers view={view} width={size.w} height={size.h} unit={doc.artboard.unit} />}
       <span className="vs-sr-only" aria-live="polite">
-        {selNodes.length === 1 ? t("visual.canvas.node", { type: t(`visual.type.${selNodes[0]!.type}` as never), name: selNodes[0]!.name }) : ""}
+        {selNodes.length === 1
+          ? t("visual.canvas.node", { type: t(`visual.type.${selNodes[0]!.type}` as never), name: selNodes[0]!.name })
+          : ""}
       </span>
     </div>
   );

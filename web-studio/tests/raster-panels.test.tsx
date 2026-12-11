@@ -64,7 +64,7 @@ describe("panneau Calques", () => {
     expect(session.doc.layers).toHaveLength(2);
     expect(session.history.length).toBe(1);
     await waitFor(() =>
-      expect(screen.getByText("Calque 2").closest("button").getAttribute("aria-current")).toBe("true"),
+      expect(screen.getByText("Calque 2").closest("button")!.getAttribute("aria-current")).toBe("true"),
     );
     fireEvent.click(btn("Supprimer le calque"));
     expect(session.doc.layers).toHaveLength(1);

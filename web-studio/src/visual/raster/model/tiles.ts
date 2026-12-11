@@ -41,6 +41,8 @@ export class TileGrid {
   readonly fill: Rgba;
   /** Identifiant stable (clé des transactions d'historique). */
   readonly uid = ++gridCounter;
+  /** Incrémenté à chaque modification : permet de ne ré-enregistrer que les calques changés. */
+  revision = 0;
   private tiles = new Map<number, Uint8ClampedArray>();
   private dirty = new Set<number>();
   private dirtyRect: Rect | null = null;
@@ -181,11 +183,13 @@ export class TileGrid {
   // --- Suivi des zones modifiées -------------------------------------------------------------
 
   markDirty(key: number, r?: Rect): void {
+    this.revision++;
     this.dirty.add(key);
     this.dirtyRect = unionRects(this.dirtyRect, r ?? this.tileRect(key));
   }
   /** Marque un rectangle comme modifié (après une écriture directe dans une tuile). */
   markRectDirty(r: Rect): void {
+    this.revision++;
     for (const key of this.keysInRect(r)) this.dirty.add(key);
     const c = intersectRect(r, { x: 0, y: 0, w: this.width, h: this.height });
     this.dirtyRect = unionRects(this.dirtyRect, c);
@@ -239,6 +243,7 @@ export class TileGrid {
   /** Remplit tout le calque (ex. nouvelle couleur de fond). Libère les tuiles si la couleur = `fill`. */
   clear(c: Rgba = this.fill): void {
     const same = c.every((v, i) => v === this.fill[i]);
+    this.revision++;
     for (let k = 0; k < this.cols * this.rows; k++) {
       if (same) this.tiles.delete(k);
       else {

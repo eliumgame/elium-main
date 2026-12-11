@@ -2,6 +2,12 @@
 
 > Dernière version publiée : **4.33.0**, étiquetée le 5 novembre 2026. Ce journal est reconstruit à partir de l'historique Git et des étiquettes de version. L'historique complet des nouveautés depuis votre version est aussi affiché par la carte de mise à jour de l'application.
 
+### À venir — Elium Studio (visuels)
+
+- **Nouveau module Visuel** : éditeur de mise en page (attestations, affiches, posts, stories, badges, cartes de visite) avec formes, texte riche, images, calques, pages multiples, gabarits intégrés et export PNG, JPEG, WebP, SVG et PDF. Tout reste local.
+- **Ressources chiffrées dans le `.elium`** : les images d'un visuel sont chiffrées une à une dans le fichier ; un `.elium` chiffré ne laisse plus aucune ressource en clair. Les anciens fichiers restent lisibles.
+- **Drive et sauvegarde** : les visuels sont inclus dans la bibliothèque, la recherche, la corbeille et la sauvegarde ; le Drive reconnaît les fichiers `.visuel.elium` et les images TIFF et AVIF.
+
 ### Version 4.33.0 — Clôture de l'audit de sécurité et mise à jour sûre du serveur
 
 - **Signatures de PDF** : la vérification détecte maintenant les modifications faites après la signature (remplacement du document, objets signés modifiés, révisions cachées, trou dans la signature), y compris sur un document certifié.

@@ -110,6 +110,21 @@ test.describe("Accessibilité (axe-core) — vues clés", () => {
     await expectNoSeriousViolations(page, "Présentations");
   });
 
+  test("Visuel (Studio) — nouvelle page", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Visuel/ }).click();
+    await expect(page.getByRole("dialog", { name: "Nouveau visuel" })).toBeVisible({ timeout: 25_000 });
+    await expectNoSeriousViolations(page, "Visuel (nouveau)");
+  });
+
+  test("Visuel (Studio) — éditeur", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Visuel/ }).click();
+    await page.getByRole("button", { name: "Créer" }).click();
+    await expect(page.getByRole("application", { name: "Zone de travail du visuel" })).toBeVisible({ timeout: 25_000 });
+    await expectNoSeriousViolations(page, "Visuel (éditeur)");
+  });
+
   test("PDF — écran d'ouverture", async ({ page }) => {
     await page.goto("/");
     // Nom exact via une regex ancrée : le bouton "Détecteur" mentionne aussi

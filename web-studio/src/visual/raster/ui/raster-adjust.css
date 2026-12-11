@@ -1,0 +1,283 @@
+/* Elium Retouche — réglages, filtres, retouche documentaire. Jetons --el-* uniquement (thème clair/sombre hérité). */
+
+.ra-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-3);
+  padding: var(--el-sp-4);
+  background: var(--el-surface);
+  color: var(--el-text);
+  font-size: var(--el-fs-sm);
+  overflow: auto;
+}
+.ra-title {
+  margin: 0;
+  font-size: var(--el-fs-md);
+  font-weight: var(--el-fw-semibold);
+}
+.ra-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-2);
+}
+.ra-field label,
+.ra-rect label {
+  font-weight: var(--el-fw-medium);
+}
+.ra-field select,
+.ra-rect input,
+.ra-slider__num {
+  background: var(--el-surface-2);
+  color: var(--el-text);
+  border: 1px solid var(--el-border-strong);
+  border-radius: var(--el-radius-sm);
+  padding: var(--el-sp-2) var(--el-sp-3);
+  font: inherit;
+}
+.ra-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--el-sp-2);
+}
+.ra-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--el-sp-2);
+  margin-top: var(--el-sp-2);
+}
+.ra-note,
+.ra-hint {
+  margin: 0;
+  color: var(--el-text-soft);
+  font-size: var(--el-fs-xs);
+}
+.ra-warn {
+  margin: 0;
+  padding: var(--el-sp-3);
+  background: var(--el-warning-bg);
+  color: var(--el-text);
+  border-radius: var(--el-radius-sm);
+  border-inline-start: 3px solid var(--el-warning);
+}
+.ra-check {
+  display: flex;
+  align-items: center;
+  gap: var(--el-sp-3);
+}
+.ra-params {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-3);
+}
+
+/* Curseur + champ numérique */
+.ra-slider {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  grid-template-areas: "label num" "range range";
+  align-items: center;
+  gap: var(--el-sp-2) var(--el-sp-3);
+}
+.ra-slider > label {
+  grid-area: label;
+  font-size: var(--el-fs-xs);
+  color: var(--el-text-soft);
+}
+.ra-slider > input[type="range"] {
+  grid-area: range;
+  width: 100%;
+  accent-color: var(--el-primary);
+}
+.ra-slider__num {
+  grid-area: num;
+  width: 100%;
+  min-width: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.ra-slider__unit {
+  display: none;
+}
+
+/* Niveaux et courbes (SVG) */
+.ra-levels,
+.ra-curves {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  align-self: center;
+  touch-action: none;
+  user-select: none;
+}
+.ra-levels__bg,
+.ra-curves__bg {
+  fill: var(--el-surface-3);
+  stroke: var(--el-border-strong);
+  stroke-width: 1;
+}
+.ra-levels__hist {
+  opacity: 0.55;
+}
+.ra-levels__axis {
+  stroke: var(--el-border-strong);
+}
+.ra-curves__hist {
+  fill: var(--el-text-muted);
+  opacity: 0.3;
+}
+.ra-curves__grid line,
+.ra-curves__diag {
+  stroke: var(--el-border);
+  stroke-width: 1;
+}
+.ra-curves__line {
+  fill: none;
+  stroke-width: 2;
+}
+.ra-curves__dot {
+  fill: var(--el-surface);
+  stroke-width: 2;
+}
+.ra-handle polygon {
+  fill: var(--el-text);
+  stroke: var(--el-surface);
+}
+.ra-handle--mid polygon {
+  fill: var(--el-text-muted);
+}
+.ra-handle--white polygon {
+  fill: var(--el-surface);
+  stroke: var(--el-text);
+}
+.ra-handle,
+.ra-curves__pt,
+.ra-thumb__pt {
+  cursor: grab;
+  outline: none;
+}
+.ra-handle:focus-visible polygon,
+.ra-curves__pt:focus-visible .ra-curves__dot,
+.ra-thumb__pt:focus-visible .ra-thumb__dot {
+  stroke: var(--el-primary);
+  stroke-width: 3;
+}
+.ra-panel button:focus-visible,
+.ra-panel input:focus-visible,
+.ra-panel select:focus-visible,
+.ra-dialog button:focus-visible,
+.ra-dialog input:focus-visible,
+.ra-dialog select:focus-visible {
+  outline: 2px solid var(--el-primary);
+  outline-offset: 2px;
+}
+
+/* Dialogue de filtre */
+.ra-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-3);
+  width: min(720px, calc(100vw - 32px));
+}
+.ra-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--el-sp-4);
+  justify-content: center;
+}
+.ra-preview figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--el-sp-2);
+}
+.ra-preview figcaption {
+  font-size: var(--el-fs-xs);
+  color: var(--el-text-soft);
+}
+.ra-preview__cv {
+  max-width: 100%;
+  max-height: 300px;
+  background: repeating-conic-gradient(var(--el-surface-3) 0% 25%, var(--el-surface-2) 0% 50%) 0 0 / 12px 12px;
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-xs);
+}
+
+/* Retouche documentaire */
+.ra-doc__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ra-sec {
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-md);
+  padding: var(--el-sp-3);
+  display: block;
+}
+.ra-sec > summary {
+  cursor: pointer;
+  font-weight: var(--el-fw-semibold);
+  margin-bottom: var(--el-sp-3);
+}
+.ra-sec[open] > *:not(summary) + *:not(summary) {
+  margin-top: var(--el-sp-3);
+}
+.ra-sec--danger {
+  border-color: var(--el-danger);
+}
+.ra-danger {
+  background: var(--el-danger);
+  color: var(--el-primary-contrast);
+}
+.ra-danger:hover:not(:disabled) {
+  background: var(--el-danger-hover);
+}
+.ra-fieldset {
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-2);
+  padding: var(--el-sp-3);
+}
+.ra-rect {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--el-sp-2);
+  font-size: var(--el-fs-xs);
+}
+.ra-rect label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ra-thumb {
+  position: relative;
+  align-self: center;
+  line-height: 0;
+}
+.ra-thumb__cv {
+  width: 100%;
+  height: auto;
+  background: repeating-conic-gradient(var(--el-surface-3) 0% 25%, var(--el-surface-2) 0% 50%) 0 0 / 12px 12px;
+  border: 1px solid var(--el-border);
+}
+.ra-thumb__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.ra-thumb__quad {
+  fill: none;
+  stroke: var(--el-primary);
+  stroke-width: 2;
+}
+.ra-thumb__dot {
+  fill: var(--el-surface);
+  stroke: var(--el-primary);
+  stroke-width: 2;
+}

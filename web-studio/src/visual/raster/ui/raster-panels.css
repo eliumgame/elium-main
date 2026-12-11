@@ -1,0 +1,405 @@
+/* Elium Retouche — panneaux Calques, Historique et Sélection. Uniquement des jetons --el-* (thème clair/sombre hérité),
+   sauf les six couleurs d'étiquette de calque, qui sont des repères de classement et non des couleurs d'interface. */
+
+.rp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-2);
+  min-height: 0;
+  color: var(--el-text);
+  font-family: var(--el-font);
+  font-size: var(--el-fs-sm);
+}
+.rp-panel button,
+.rp-panel input,
+.rp-panel select {
+  font: inherit;
+  color: inherit;
+}
+.rp-panel button:focus-visible,
+.rp-panel input:focus-visible,
+.rp-panel select:focus-visible,
+.rp-layer__main:focus-visible,
+.rp-hist__btn:focus-visible {
+  outline: var(--el-ring-width) solid var(--el-ring);
+  outline-offset: 1px;
+}
+.rp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.rp-hint {
+  margin: 0;
+  color: var(--el-text-muted);
+  font-size: var(--el-fs-xs);
+}
+.rp-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-sp-1, 2px);
+}
+.rp-group__label {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: var(--el-fs-2xs);
+  text-transform: uppercase;
+  color: var(--el-text-muted);
+}
+
+/* --- Boutons ---------------------------------------------------------------------------------------- */
+.rp-ib {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--el-radius-sm);
+  background: transparent;
+  color: var(--el-text);
+  cursor: pointer;
+}
+.rp-ib:hover:not(:disabled) {
+  background: var(--el-surface-3);
+}
+.rp-ib[aria-pressed="true"],
+.rp-ib[aria-expanded="true"] {
+  background: var(--el-primary-100);
+  color: var(--el-primary-text);
+}
+.rp-ib:disabled,
+.rp-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.rp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--el-sp-2);
+  padding: 4px var(--el-sp-3);
+  border: 1px solid var(--el-border-strong);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-surface);
+  color: var(--el-text);
+  cursor: pointer;
+}
+.rp-btn:hover:not(:disabled) {
+  background: var(--el-surface-3);
+}
+.rp-btn[aria-pressed="true"] {
+  background: var(--el-primary-100);
+  color: var(--el-primary-text);
+  border-color: var(--el-primary);
+}
+.rp-btn--danger {
+  color: var(--el-danger-text);
+  border-color: var(--el-danger);
+}
+.rp-btn--block {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+/* --- Champs ----------------------------------------------------------------------------------------- */
+.rp-field {
+  display: flex;
+  align-items: center;
+  gap: var(--el-sp-2);
+}
+.rp-field > label {
+  flex: 0 0 auto;
+  color: var(--el-text-muted);
+  font-size: var(--el-fs-xs);
+}
+.rp-field input[type="range"] {
+  flex: 1;
+  min-width: 0;
+}
+.rp-field output {
+  min-width: 3.2em;
+  text-align: right;
+  font-family: var(--el-mono);
+  font-size: var(--el-fs-xs);
+}
+.rp-input,
+.rp-select {
+  padding: 3px var(--el-sp-2);
+  border: 1px solid var(--el-border-strong);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-surface);
+  color: var(--el-text);
+}
+.rp-input--num {
+  width: 5em;
+  font-family: var(--el-mono);
+}
+.rp-select {
+  flex: 1;
+  min-width: 0;
+}
+.rp-search {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* --- Menus et confirmations en ligne -------------------------------------------------------------- */
+.rp-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--el-sp-1, 2px);
+  padding: var(--el-sp-2);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-surface-2);
+}
+.rp-menu button[role^="menuitem"] {
+  padding: 3px var(--el-sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--el-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.rp-menu button[role^="menuitem"]:hover {
+  background: var(--el-surface-3);
+}
+.rp-menu button[role^="menuitem"][aria-checked="true"] {
+  border-color: var(--el-primary);
+  background: var(--el-primary-100);
+  color: var(--el-primary-text);
+}
+.rp-menu--adjust {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+.rp-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-2);
+  padding: var(--el-sp-2) var(--el-sp-3);
+  border: 1px solid var(--el-warning-border, var(--el-border-strong));
+  border-radius: var(--el-radius-sm);
+  background: var(--el-warning-bg, var(--el-surface-2));
+  color: var(--el-text);
+}
+.rp-confirm p {
+  margin: 0;
+}
+.rp-confirm__actions {
+  display: flex;
+  gap: var(--el-sp-2);
+}
+
+/* --- Calques ---------------------------------------------------------------------------------------- */
+.rp-layerlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.rp-layer {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--el-radius-sm);
+}
+.rp-layer:hover {
+  background: var(--el-surface-3);
+}
+.rp-layer.is-active {
+  background: var(--el-primary-100);
+  color: var(--el-primary-text);
+}
+.rp-layer.is-over {
+  border-top-color: var(--el-primary);
+}
+.rp-layer.is-dragging {
+  opacity: 0.5;
+}
+.rp-layer.is-hidden .rp-layer__name {
+  opacity: 0.55;
+}
+.rp-layer__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--el-sp-2);
+  padding: 3px var(--el-sp-2);
+  border: 0;
+  border-radius: var(--el-radius-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rp-layer__thumb {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border: 2px solid var(--el-border-strong);
+  border-radius: var(--el-radius-xs, 3px);
+  background: var(--el-surface-3);
+  color: var(--el-text-soft);
+  box-sizing: border-box;
+}
+.rp-layer__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rp-layer__edit {
+  flex: 1;
+  min-width: 0;
+}
+.rp-layer__badge {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: var(--el-text-soft);
+}
+.rp-layer.is-active .rp-layer__badge,
+.rp-layer.is-active .rp-layer__thumb {
+  color: var(--el-primary-text);
+}
+
+/* Étiquettes de couleur : seules couleurs « en dur », choisies pour rester lisibles en clair comme en sombre. */
+[data-tag="red"] {
+  --rp-tag: #e5484d;
+}
+[data-tag="orange"] {
+  --rp-tag: #f76b15;
+}
+[data-tag="yellow"] {
+  --rp-tag: #d9a400;
+}
+[data-tag="green"] {
+  --rp-tag: #30a46c;
+}
+[data-tag="blue"] {
+  --rp-tag: #3e63dd;
+}
+[data-tag="purple"] {
+  --rp-tag: #8e4ec6;
+}
+.rp-layer__thumb[data-tag] {
+  border-color: var(--rp-tag);
+  box-shadow: inset 0 0 0 2px var(--rp-tag);
+}
+.rp-tagdot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--el-sp-2);
+  border-radius: 50%;
+  border: 1px solid var(--el-border-strong);
+  background: var(--rp-tag, transparent);
+  vertical-align: -1px;
+}
+
+/* --- Historique ------------------------------------------------------------------------------------- */
+.rp-hist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rp-hist__btn {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: var(--el-sp-2);
+  padding: 3px var(--el-sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--el-radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.rp-hist__btn:hover {
+  background: var(--el-surface-3);
+}
+.rp-hist__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rp-hist__time {
+  font-family: var(--el-mono);
+  font-size: var(--el-fs-2xs);
+  color: var(--el-text-muted);
+}
+.rp-hist__btn.is-current {
+  background: var(--el-primary-100);
+  color: var(--el-primary-text);
+  font-weight: var(--el-fw-semibold);
+}
+.rp-hist__btn.is-undone {
+  color: var(--el-text-muted);
+  font-style: italic;
+}
+.rp-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rp-meter meter {
+  width: 100%;
+  height: 8px;
+}
+.rp-meter__value {
+  font-family: var(--el-mono);
+  font-size: var(--el-fs-xs);
+  color: var(--el-text-muted);
+}
+
+/* --- Sélection -------------------------------------------------------------------------------------- */
+.rp-sel__status {
+  margin: 0;
+  padding: var(--el-sp-2);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-surface-2);
+  font-family: var(--el-mono);
+  font-size: var(--el-fs-xs);
+}
+.rp-sel__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-sp-2);
+}
+.rp-sel__row > label {
+  flex: 1 0 auto;
+  color: var(--el-text-muted);
+  font-size: var(--el-fs-xs);
+}
+
+@media (forced-colors: active) {
+  .rp-layer.is-active,
+  .rp-hist__btn.is-current {
+    outline: 2px solid Highlight;
+  }
+}

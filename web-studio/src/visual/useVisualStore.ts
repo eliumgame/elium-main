@@ -176,9 +176,13 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
   // --- Enregistrement ------------------------------------------------------------------------------
   const flush = useCallback(async (): Promise<number | undefined> => {
     const p = persistRef.current;
-    if (!p || !allowed()) return undefined;
+    if (!p) return undefined;
+    // Retouche : les pixels vivent hors du document ; on les fige (assets) juste avant d'écrire.
+    const pre = await beforeFlushRef.current?.();
+    if (pre) docRef.current = pre.doc;
+    if (!allowed()) return undefined;
     const snapshot = docRef.current;
-    const version = versionRef.current;
+    const version = versionRef.current + (pre?.changed ? 1 : 0);
     setSaveState("saving");
     try {
       const size = await saveVisual(p.id, snapshot, secretRef.current);
@@ -201,6 +205,14 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
   }, [allowed]);
   const versionRef = useRef(u.version);
   versionRef.current = u.version;
+  /**
+   * Crochet « avant écriture » (Retouche) : fige l'état hors-document et renvoie le document à écrire.
+   * `changed` = vrai si le crochet vient de publier ce document par `setQuiet` (une seule fois, sans await ensuite).
+   */
+  const beforeFlushRef = useRef<(() => Promise<{ doc: VisualDoc; changed: boolean } | undefined>) | null>(null);
+  const setBeforeFlush = useCallback((fn: (() => Promise<{ doc: VisualDoc; changed: boolean } | undefined>) | null) => {
+    beforeFlushRef.current = fn;
+  }, []);
   const flushRef = useRef(flush);
   flushRef.current = flush;
 
@@ -262,6 +274,12 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
     [u],
   );
 
+  /** Écrit les octets d'un asset SANS toucher au document ni aux plafonds du Studio (pixels de Retouche). */
+  const putAssetBytes = useCallback(async (hash: string, bytes: Uint8Array): Promise<void> => {
+    if (persistRef.current) await putAsset(persistRef.current.id, hash, bytes, secretRef.current);
+    else memoryAssets.current.set(hash, bytes);
+  }, []);
+
   const readAsset = useCallback(async (hash: string): Promise<Uint8Array | undefined> => {
     const mem = memoryAssets.current.get(hash);
     if (mem) return mem;
@@ -317,6 +335,8 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
       flush,
       replaceDoc,
       addAssetBytes,
+      putAssetBytes,
+      setBeforeFlush,
       readAsset,
       assetUrl,
       storedAssetHashes,

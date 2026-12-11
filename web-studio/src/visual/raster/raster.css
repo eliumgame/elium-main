@@ -1,0 +1,181 @@
+/* Elium Retouche — vue principale : barre d'options, canevas, jauge mémoire. Tokens Elium uniquement. */
+.rv-root .vs-rail {
+  overflow-y: auto;
+}
+.rv-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--el-sp-3);
+  padding: var(--el-sp-1) var(--el-sp-4);
+  background: var(--el-surface);
+  border-bottom: 1px solid var(--el-border);
+  min-height: 40px;
+}
+.rv-tool-name {
+  font-weight: var(--el-fw-semibold);
+}
+.rv-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--el-border);
+}
+.rv-grow {
+  flex: 1;
+}
+.rv-hint {
+  color: var(--el-text-muted);
+}
+.rv-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--el-sp-2);
+  font-size: var(--el-fs-xs);
+}
+.rv-opt input[type="range"] {
+  width: 96px;
+}
+.rv-opt output {
+  min-width: 3.2em;
+  color: var(--el-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rv-opt--check {
+  gap: var(--el-sp-1);
+}
+.rv-color input[type="color"] {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--el-border-strong, var(--el-border));
+  border-radius: var(--el-radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.rv-badge {
+  padding: 2px var(--el-sp-2);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-accent-soft, var(--el-surface-3));
+  color: var(--el-text);
+  font-size: var(--el-fs-xs);
+}
+.vs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rv-menu {
+  position: relative;
+}
+.rv-menu__list {
+  position: absolute;
+  z-index: var(--el-z-popover, 20);
+  top: calc(100% + 2px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: var(--el-sp-1);
+  background: var(--el-surface);
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-md);
+  box-shadow: var(--el-elev-3);
+}
+.rv-menu__list > button {
+  padding: var(--el-sp-2) var(--el-sp-3);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--el-radius-sm);
+  color: var(--el-text);
+  cursor: pointer;
+}
+.rv-menu__list > button:hover,
+.rv-menu__list > button:focus-visible {
+  background: var(--el-surface-3);
+}
+.rv-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--el-app-canvas);
+  outline: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+.rv-canvas:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--el-focus-ring, var(--el-accent));
+}
+.rv-canvas.is-hand {
+  cursor: grab;
+}
+.rv-canvas.is-grabbing {
+  cursor: grabbing;
+}
+.rv-canvas.is-zoom {
+  cursor: zoom-in;
+}
+.rv-canvas.is-move {
+  cursor: move;
+}
+.rv-canvas.is-brush {
+  cursor: none;
+}
+.rv-canvas__base,
+.rv-canvas__over {
+  position: absolute;
+  inset: 0;
+}
+.rv-canvas__over {
+  pointer-events: none;
+}
+.rv-text-input {
+  position: absolute;
+  z-index: 2;
+  min-width: 120px;
+  padding: 0;
+  background: transparent;
+  border: 1px dashed var(--el-accent);
+  outline: none;
+  resize: none;
+  line-height: 1.25;
+}
+.rv-mem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--el-sp-2);
+}
+.rv-mem meter {
+  width: 72px;
+  height: 8px;
+}
+.rv-shortcuts {
+  columns: 2;
+  margin: 0;
+  padding-inline-start: var(--el-sp-4);
+  line-height: 1.8;
+}
+.rv-shortcuts kbd {
+  padding: 0 6px;
+  border: 1px solid var(--el-border);
+  border-radius: var(--el-radius-sm);
+  background: var(--el-surface-3);
+}
+.rv-job progress {
+  width: 100%;
+}
+.rv-adjust-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-sp-2);
+  padding: var(--el-sp-3);
+}
+@media (forced-colors: active) {
+  .rv-canvas:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

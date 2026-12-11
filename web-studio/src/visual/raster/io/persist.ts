@@ -6,9 +6,11 @@
 import { hashBytes, type AssetRef } from "../../model/assets";
 import type { VisualDoc } from "../../model/doc";
 import { RasterSession } from "../engine/session";
-import { RASTER_LIMITS, RasterDocError, assertRasterSize, rasterOf, toVisualDoc, validateRasterDoc, type RasterDoc, type RasterLayer } from "../model/doc";
+import { RASTER_LIMITS, RasterDocError, assertRasterSize, rasterAssetIds, rasterOf, toVisualDoc, validateRasterDoc, type RasterDoc, type RasterLayer } from "../model/doc";
 import { TileGrid } from "../model/tiles";
 import { decodePng, encodePngRows, pngInfo } from "./png";
+
+const rasterOfAny = (d: VisualDoc): RasterDoc | undefined => (d.raster as RasterDoc | undefined);
 
 export type PutAsset = (hash: string, bytes: Uint8Array) => Promise<void>;
 export type GetAsset = (hash: string) => Promise<Uint8Array | undefined>;
@@ -33,7 +35,7 @@ async function encodeGrid(g: TileGrid, name: string, dpi: number, signal?: { abo
  * Écrit les pixels modifiés (assets) puis renvoie le `VisualDoc` correspondant à l'état courant. Les assets de
  * l'ancien état restent jusqu'au ramasse-miettes de l'enregistrement (aucune perte si on plante entre-temps).
  */
-export async function snapshotSession(session: RasterSession, cache: SnapshotCache, put: PutAsset, signal?: { aborted: boolean }): Promise<VisualDoc> {
+export async function snapshotSession(session: RasterSession, cache: SnapshotCache, put: PutAsset, signal?: { aborted: boolean }, base?: VisualDoc): Promise<VisualDoc> {
   const refs = new Map<string, AssetRef>();
   const layers: RasterLayer[] = [];
   for (const l of session.doc.layers) {
@@ -45,10 +47,11 @@ export async function snapshotSession(session: RasterSession, cache: SnapshotCac
       if (g && (g.tileCount > 0 || g.revision > 0)) {
         let c = cache.layers.get(l.id);
         if (!c || c.revision !== g.revision) {
+          const rev = g.revision; // avant l'encodage : une retouche pendant l'encodage sera reprise au prochain instantané
           const { bytes, ref } = await encodeGrid(g, `${l.name}.png`, session.doc.dpi, signal);
           const id = await hashBytes(bytes);
           await put(id, bytes);
-          c = { revision: g.revision, ref: { id, ...ref } };
+          c = { revision: rev, ref: { id, ...ref } };
           cache.layers.set(l.id, c);
         }
         out.assetId = c.ref.id;
@@ -59,10 +62,11 @@ export async function snapshotSession(session: RasterSession, cache: SnapshotCac
     if (m) {
       let c = cache.masks.get(l.id);
       if (!c || c.revision !== m.revision) {
+        const rev = m.revision;
         const { bytes, ref } = await encodeGrid(m, `${l.name}-masque.png`, session.doc.dpi, signal);
         const id = await hashBytes(bytes);
         await put(id, bytes);
-        c = { revision: m.revision, ref: { id, ...ref } };
+        c = { revision: rev, ref: { id, ...ref } };
         cache.masks.set(l.id, c);
       }
       out.maskAssetId = c.ref.id;
@@ -71,7 +75,12 @@ export async function snapshotSession(session: RasterSession, cache: SnapshotCac
     layers.push(out);
   }
   const raster: RasterDoc = { ...session.doc, layers };
-  return toVisualDoc(raster, [...refs.values()]);
+  const out = toVisualDoc(raster, [...refs.values()]);
+  if (!base) return out;
+  // Le même visuel peut aussi porter un design (Studio) : on le conserve, on ne remplace que la partie raster.
+  const oldRaster = new Set(rasterAssetIds(rasterOfAny(base)));
+  const kept = base.assets.filter((a) => !oldRaster.has(a.id) && !refs.has(a.id));
+  return { ...base, mode: "retouch", raster, assets: [...kept, ...refs.values()], artboard: base.pages.some((p) => p.layers.length) ? base.artboard : out.artboard, pages: base.pages.length ? base.pages : out.pages };
 }
 
 export interface LoadResult {

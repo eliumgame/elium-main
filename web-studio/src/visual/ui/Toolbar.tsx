@@ -141,6 +141,8 @@ export interface TopBarProps {
   extra?: React.ReactNode;
   /** Onglets de mode (Studio / Retouche) fournis par le shell. */
   tabs?: React.ReactNode;
+  /** Masque grille, règles et aimantation (modes sans objets à aligner : Retouche). */
+  hideAids?: boolean;
 }
 
 export function TopBar(p: TopBarProps) {
@@ -185,15 +187,19 @@ export function TopBar(p: TopBarProps) {
         </IconButton>
       </div>
       <div className="vs-top__group" role="group" aria-label={t("visual.panels")}>
-        <IconButton label={t("visual.grid")} shortcut="G" active={p.grid} onClick={p.onGrid}>
-          <Grid3x3 size={16} />
-        </IconButton>
-        <IconButton label={t("visual.rulers")} active={p.rulers} onClick={p.onRulers}>
-          <Ruler size={16} />
-        </IconButton>
-        <IconButton label={t("visual.snap")} active={p.snap} onClick={p.onSnap}>
-          <Magnet size={16} />
-        </IconButton>
+        {!p.hideAids && (
+          <>
+            <IconButton label={t("visual.grid")} shortcut="G" active={p.grid} onClick={p.onGrid}>
+              <Grid3x3 size={16} />
+            </IconButton>
+            <IconButton label={t("visual.rulers")} active={p.rulers} onClick={p.onRulers}>
+              <Ruler size={16} />
+            </IconButton>
+            <IconButton label={t("visual.snap")} active={p.snap} onClick={p.onSnap}>
+              <Magnet size={16} />
+            </IconButton>
+          </>
+        )}
         <IconButton label={t("visual.shortcuts")} shortcut="?" onClick={p.onShortcuts}>
           <HelpCircle size={16} />
         </IconButton>

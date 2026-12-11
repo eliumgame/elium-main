@@ -235,6 +235,21 @@ export class RasterSession implements ComposeSource {
     this.structural(label, () => apply(before), () => apply(patch));
   }
 
+  /** Déplacement interactif d'un calque : met à jour le décalage SANS historique (aperçu). Finir par `commitMove`. */
+  moveLive(id: string, offset: { x: number; y: number }): void {
+    this.setLayers(this.doc.layers.map((l) => (l.id === id ? { ...l, offset: { x: Math.round(offset.x), y: Math.round(offset.y) } } : l)));
+    this.emit({ kind: "pixels", area: undefined });
+  }
+
+  /** Enregistre le déplacement fait avec `moveLive` en UNE entrée d'historique (`before` = décalage de départ). */
+  commitMove(id: string, before: { x: number; y: number }): void {
+    const after = this.layer(id)?.offset ?? { x: 0, y: 0 };
+    if (after.x === before.x && after.y === before.y) return;
+    const apply = (o: { x: number; y: number }) => this.setLayers(this.doc.layers.map((l) => (l.id === id ? { ...l, offset: o } : l)));
+    this.history.pushCommand("Déplacer le calque", () => (apply(before), undefined), () => (apply(after), undefined));
+    this.emit({ kind: "structure" });
+  }
+
   // --- Masques -------------------------------------------------------------------------------------
 
   /** Ajoute un masque (blanc = tout visible), ou issu de la sélection courante. */

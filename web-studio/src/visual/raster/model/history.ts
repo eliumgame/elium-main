@@ -145,6 +145,44 @@ export class RasterHistory {
     }
   }
 
+  /**
+   * Regroupe en UNE entrée tout ce qui est empilé pendant `fn` (ex. fusion de calques = pixels + suppression).
+   * L'annulation se fait dans l'ordre inverse. Si `fn` ne produit rien, rien n'est empilé.
+   */
+  group<T>(label: string, fn: () => T): T {
+    const before = this.entries.length;
+    const result = fn();
+    const added = this.entries.splice(before);
+    this.cursor = this.entries.length;
+    for (const e of added) this.totalBytes -= e.bytes;
+    if (added.length === 1) {
+      this.push({ ...added[0]!, label });
+    } else if (added.length > 1) {
+      this.push({
+        label,
+        at: Date.now(),
+        bytes: added.reduce((n, e) => n + e.bytes, 0),
+        undo: () => {
+          let area: Rect | null | undefined = null;
+          for (const e of [...added].reverse()) {
+            const a = e.undo();
+            area = area === undefined || a === undefined ? undefined : unionRects(area, a);
+          }
+          return area;
+        },
+        redo: () => {
+          let area: Rect | null | undefined = null;
+          for (const e of added) {
+            const a = e.redo();
+            area = area === undefined || a === undefined ? undefined : unionRects(area, a);
+          }
+          return area;
+        },
+      });
+    }
+    return result;
+  }
+
   /** Commande structurelle sans pixels. */
   pushCommand(label: string, undo: () => Rect | null | undefined, redo: () => Rect | null | undefined, bytes = 0): void {
     this.push({ label, at: Date.now(), bytes, undo, redo });

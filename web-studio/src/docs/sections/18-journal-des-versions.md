@@ -1,6 +1,10 @@
 ## Journal des versions
 
-> Dernière version publiée : **4.34.0**, étiquetée le 11 décembre 2026. Ce journal est reconstruit à partir de l'historique Git et des étiquettes de version. L'historique complet des nouveautés depuis votre version est aussi affiché par la carte de mise à jour de l'application.
+> Dernière version publiée : **4.34.1**, étiquetée le 11 décembre 2026. Ce journal est reconstruit à partir de l'historique Git et des étiquettes de version. L'historique complet des nouveautés depuis votre version est aussi affiché par la carte de mise à jour de l'application.
+
+### Version 4.34.1 — Correctif d'affichage
+
+- **PDF** : le bandeau « champs de formulaire remplissables » est de nouveau lisible en thème sombre (couleurs du thème, focus clavier visible).
 
 ### Version 4.34.0 — Signature PDF protégée uniquement
 

@@ -1,0 +1,43 @@
+# TSA Elium (RFC 3161) sur un VPS dédié ou le même VPS qu'Elium Drive.
+#   caddy (TLS) -> tsa (Python + OpenSSL, port 8318 non publié)
+# Prérequis HÔTE : chrony (l'horloge du noyau est partagée avec le conteneur). Voir install-tsa.sh.
+# Données : ./data/tsa (clé + certificats + journal d'audit), à sauvegarder (backup.sh).
+services:
+  tsa:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 256m
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    environment:
+      TSA_POLICY_OID: ${TSA_POLICY_OID:-1.3.6.1.4.1.99999.1.1}
+      TSA_TRUST_PROXY: "true"          # le seul accès est Caddy : on lit le dernier saut de X-Forwarded-For
+      TSA_REQUIRE_SYNC: ${TSA_REQUIRE_SYNC:-true}
+      TSA_MAX_CLOCK_ERROR_MS: ${TSA_MAX_CLOCK_ERROR_MS:-500}
+      TSA_RATE_PER_MIN: ${TSA_RATE_PER_MIN:-120}
+      TSA_RATE_BURST: ${TSA_RATE_BURST:-30}
+      TSA_KEY_PASS_FILE: ${TSA_KEY_PASS_FILE:-}
+    volumes:
+      - ./data/tsa:/var/lib/tsa
+      # Mot de passe de la clé TSA (optionnel) : fichier monté en lecture seule, jamais une variable d'environnement.
+      - ${TSA_KEY_PASS_HOST_FILE:-/dev/null}:/run/secrets/tsa_key_pass:ro
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [tsa]
+    ports: ["80:80", "443:443"]
+    environment:
+      TSA_DOMAIN: ${TSA_DOMAIN:?Définissez TSA_DOMAIN dans .env (ex. tsa.example.com)}
+      ACME_EMAIL: ${ACME_EMAIL:?Définissez ACME_EMAIL dans .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

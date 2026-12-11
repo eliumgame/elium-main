@@ -370,6 +370,10 @@ export function usedAssetIds(doc: VisualDoc): Set<string> {
   const ids = new Set<string>();
   for (const p of doc.pages) for (const n of p.layers) if (n.type === "image" && n.assetId) ids.add(n.assetId);
   for (const id of doc.brand?.logos ?? []) ids.add(id);
+  // Mode Retouche : pixels des calques et masques (voir raster/model/doc.ts, lecture défensive).
+  const layers = (doc.raster as { layers?: Array<{ assetId?: unknown; maskAssetId?: unknown }> } | undefined)?.layers;
+  if (Array.isArray(layers))
+    for (const l of layers) for (const id of [l?.assetId, l?.maskAssetId]) if (typeof id === "string" && /^[0-9a-f]{64}$/.test(id)) ids.add(id);
   return ids;
 }
 
@@ -385,5 +389,8 @@ export function visualText(doc: VisualDoc, htmlToText: (h: string) => string): s
       else if (n.type === "chart" && n.chart.title) parts.push(n.chart.title);
     }
   }
+  // Mode Retouche : texte reconnu par l'OCR, seulement si l'utilisateur l'a lancé.
+  const ocr = (doc.raster as { ocr?: { text?: unknown } } | undefined)?.ocr?.text;
+  if (typeof ocr === "string" && ocr) parts.push(ocr);
   return parts.filter(Boolean).join("\n");
 }

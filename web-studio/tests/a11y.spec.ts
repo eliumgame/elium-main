@@ -125,6 +125,25 @@ test.describe("Accessibilité (axe-core) — vues clés", () => {
     await expectNoSeriousViolations(page, "Visuel (éditeur)");
   });
 
+  test("Retouche — nouvelle retouche", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Retouche/ }).click();
+    await expect(page.getByRole("dialog", { name: "Nouvelle retouche" })).toBeVisible({ timeout: 25_000 });
+    await expectNoSeriousViolations(page, "Retouche (nouvelle)");
+  });
+
+  test("Retouche — éditeur (calques, réglages, historique)", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /^Retouche/ }).click();
+    await page.getByRole("button", { name: "Créer" }).click();
+    await expect(page.getByRole("application", { name: "Zone de travail de la retouche" })).toBeVisible({ timeout: 25_000 });
+    await expectNoSeriousViolations(page, "Retouche (éditeur)");
+    for (const tab of ["Réglages", "Sélection", "Historique"]) {
+      await page.getByRole("tab", { name: tab }).click();
+      await expectNoSeriousViolations(page, `Retouche (${tab})`);
+    }
+  });
+
   test("PDF — écran d'ouverture", async ({ page }) => {
     await page.goto("/");
     // Nom exact via une regex ancrée : le bouton "Détecteur" mentionne aussi

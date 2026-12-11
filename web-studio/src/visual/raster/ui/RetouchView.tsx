@@ -179,9 +179,12 @@ function Editor({
       const v = session.version;
       const sel = selectionVersion.current;
       void sel;
-      if (v === lastSnap.current && docRef.current.mode === "retouch" && docRef.current.raster) return undefined;
+      if (v === lastSnap.current && docRef.current.mode === "retouch" && docRef.current.raster) return { doc: docRef.current, changed: false };
       const doc = await snapshotSession(session, cache, store.putAssetBytes, undefined, docRef.current);
       lastSnap.current = v;
+      // Même contenu (un geste annulé puis rétabli, un événement de vue…) : on ne republie pas un nouvel objet, sinon
+      // le document repasse « modifié » alors que rien n'a changé.
+      if (JSON.stringify(doc) === JSON.stringify(docRef.current)) return { doc: docRef.current, changed: false };
       store.setQuiet(() => doc);
       docRef.current = doc;
       return { doc, changed: true };

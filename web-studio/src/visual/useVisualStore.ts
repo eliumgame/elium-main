@@ -105,6 +105,8 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
   const savedOnce = useRef(false);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const savedVersion = useRef<number>(u.version);
+  /** Dernier document écrit (identité) : voir flush. */
+  const savedDoc = useRef<VisualDoc | undefined>(undefined);
   const [assetsVersion, setAssetsVersion] = useState(0);
 
   // --- Chargement + détection d'une copie de reprise -------------------------------------------
@@ -144,7 +146,7 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
 
-  const dirty = u.version !== savedVersion.current;
+  const dirty = u.version !== savedVersion.current && doc !== savedDoc.current;
   useEffect(() => {
     setSaveState((s) => (s === "saving" ? s : dirty ? "dirty" : s === "error" ? s : "saved"));
   }, [dirty]);
@@ -174,6 +176,7 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
   }, [doc, dirty, persistId, allowed, recoveryDelay]);
 
   // --- Enregistrement ------------------------------------------------------------------------------
+  const isDirty = () => versionRef.current !== savedVersion.current && docRef.current !== savedDoc.current;
   const flush = useCallback(async (): Promise<number | undefined> => {
     const p = persistRef.current;
     if (!p) return undefined;
@@ -182,13 +185,17 @@ export function useVisualStore(opts: UseVisualStoreOptions = {}) {
     if (pre) docRef.current = pre.doc;
     if (!allowed()) return undefined;
     const snapshot = docRef.current;
-    const version = versionRef.current + (pre?.changed ? 1 : 0);
+    const version = versionRef.current;
     setSaveState("saving");
     try {
       const size = await saveVisual(p.id, snapshot, secretRef.current);
       savedOnce.current = true;
+      // « Enregistré » = le document courant EST celui qui vient d'être écrit (identité) ou le stamp n'a pas bougé.
+      // Pour Retouche, le crochet publie le document par setQuiet : son stamp n'est connu qu'au rendu suivant, donc le
+      // stamp capturé avant l'écriture peut être périmé ; l'identité, elle, ne ment pas.
+      savedDoc.current = snapshot;
       if (versionRef.current === version) savedVersion.current = version;
-      setSaveState(versionRef.current === savedVersion.current ? "saved" : "dirty");
+      setSaveState(isDirty() ? "dirty" : "saved");
       p.onSaved?.(snapshot, size);
       const mk = makeThumbRef.current;
       if (mk) {

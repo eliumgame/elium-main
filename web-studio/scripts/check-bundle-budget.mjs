@@ -75,7 +75,11 @@ const ALTERNATIVES = [
 // 10,0 Mo → 10,2 Mo : Elium Studio (éditeur de visuels) — chunk VisualView (~190 Kio), chargé à la demande
 // (import() dynamique depuis App.tsx), jamais au démarrage ; plus socle canvas-kit, ressources chiffrées et
 // gabarits JSON. Mesuré : 9 880 Kio (≈ 10,12 Mo) ; marge d'environ 1,5 %.
-const TOTAL_JS_BUDGET_BYTES = 10_250_000;
+// 10,2 Mo → 10,45 Mo : Elium Retouche (éditeur raster) — chunk RetouchView (~150 Kio) et NewRetouchDialog, chargés à
+// la demande (import() dynamique depuis VisualView) ; moteur de tuiles, filtres, worker de filtres, codec PNG pur et
+// panneaux (le décodeur TIFF utif2 et tesseract.js existaient déjà, OCR toujours lazy). Mesuré : 10 154 Kio
+// (≈ 10,40 Mo) ; marge d'environ 1,5 %.
+const TOTAL_JS_BUDGET_BYTES = 10_450_000;
 
 function fmtKiB(bytes) {
   return `${(bytes / 1024).toFixed(1)} KiB`;

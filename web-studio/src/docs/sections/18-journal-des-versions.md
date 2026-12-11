@@ -1,8 +1,8 @@
 ## Journal des versions
 
-> Dernière version publiée : **4.33.0**, étiquetée le 5 novembre 2026. Ce journal est reconstruit à partir de l'historique Git et des étiquettes de version. L'historique complet des nouveautés depuis votre version est aussi affiché par la carte de mise à jour de l'application.
+> Dernière version publiée : **4.34.0**, étiquetée le 11 décembre 2026. Ce journal est reconstruit à partir de l'historique Git et des étiquettes de version. L'historique complet des nouveautés depuis votre version est aussi affiché par la carte de mise à jour de l'application.
 
-### Prochaine version — Signature PDF protégée uniquement
+### Version 4.34.0 — Signature PDF protégée uniquement
 
 - **PDF** : seule la signature protégée (certificat numérique, PAdES) subsiste ; la signature image et les initiales sont retirées. La signature protégée peut maintenant être **dessinée** (tracé, nom manuscrit ou image) et placée à un angle de la page ou dans un champ.
 - **Horodatage** : activé par défaut sur la TSA Elium (`tsa.nmty.fr`), serveur modifiable dans les options avancées. La boîte de signature est redessinée en trois étapes.

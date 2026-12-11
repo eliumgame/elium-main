@@ -103,7 +103,13 @@ export class TileGrid {
       const r = this.tileRect(key);
       t = new Uint8ClampedArray(r.w * r.h * 4);
       const [fr, fg, fb, fa] = this.fill;
-      if (fr || fg || fb || fa) for (let i = 0; i < t.length; i += 4) (t[i] = fr), (t[i + 1] = fg), (t[i + 2] = fb), (t[i + 3] = fa);
+      if (fr || fg || fb || fa)
+      for (let i = 0; i < t.length; i += 4) {
+        t[i] = fr;
+        t[i + 1] = fg;
+        t[i + 2] = fb;
+        t[i + 3] = fa;
+      }
       this.tiles.set(key, t);
     }
     return t;
@@ -150,10 +156,15 @@ export class TileGrid {
       for (let y = c.y; y < c.y + c.h; y++) {
         let di = ((y - r.y) * r.w + (c.x - r.x)) * 4;
         if (t) {
-          let si = ((y - tr.y) * tr.w + (c.x - tr.x)) * 4;
+          const si = ((y - tr.y) * tr.w + (c.x - tr.x)) * 4;
           out.data.set(t.subarray(si, si + c.w * 4), di);
         } else if (fr || fg || fb || fa) {
-          for (let x = 0; x < c.w; x++, di += 4) (out.data[di] = fr), (out.data[di + 1] = fg), (out.data[di + 2] = fb), (out.data[di + 3] = fa);
+          for (let x = 0; x < c.w; x++, di += 4) {
+        out.data[di] = fr;
+        out.data[di + 1] = fg;
+        out.data[di + 2] = fb;
+        out.data[di + 3] = fa;
+      }
         }
       }
     }
@@ -248,7 +259,12 @@ export class TileGrid {
       if (same) this.tiles.delete(k);
       else {
         const t = this.alloc(k);
-        for (let i = 0; i < t.length; i += 4) (t[i] = c[0]), (t[i + 1] = c[1]), (t[i + 2] = c[2]), (t[i + 3] = c[3]);
+        for (let i = 0; i < t.length; i += 4) {
+      t[i] = c[0];
+      t[i + 1] = c[1];
+      t[i + 2] = c[2];
+      t[i + 3] = c[3];
+    }
       }
       this.dirty.add(k);
     }

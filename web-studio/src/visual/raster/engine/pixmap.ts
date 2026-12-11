@@ -37,7 +37,13 @@ export function tick(job: Job | undefined, fraction: number): void {
 
 export function createPixmap(width: number, height: number, fill?: [number, number, number, number]): Pixmap {
   const data = new Uint8ClampedArray(width * height * 4);
-  if (fill) for (let i = 0; i < data.length; i += 4) (data[i] = fill[0]), (data[i + 1] = fill[1]), (data[i + 2] = fill[2]), (data[i + 3] = fill[3]);
+  if (fill)
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = fill[0];
+      data[i + 1] = fill[1];
+      data[i + 2] = fill[2];
+      data[i + 3] = fill[3];
+    }
   return { width, height, data };
 }
 

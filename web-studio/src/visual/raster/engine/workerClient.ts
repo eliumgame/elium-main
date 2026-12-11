@@ -54,8 +54,14 @@ export async function runPixelOp(op: string, src: Pixmap, params: Record<string,
       const m = e.data as { id: number; progress?: number; done?: boolean; error?: string; width?: number; height?: number; buffer?: ArrayBuffer };
       if (m.id !== id) return;
       if (m.progress !== undefined) opts.onProgress?.(m.progress);
-      else if (m.error) (finish(), reject(new Error(m.error)));
-      else if (m.done) (finish(), resolve({ width: m.width!, height: m.height!, data: new Uint8ClampedArray(m.buffer!) }));
+      else if (m.error) {
+        finish();
+        reject(new Error(m.error));
+      }
+      else if (m.done) {
+        finish();
+        resolve({ width: m.width!, height: m.height!, data: new Uint8ClampedArray(m.buffer!) });
+      }
     };
     worker.onerror = (e) => (finish(), reject(new Error(e.message || "Erreur du worker de retouche.")));
     const copy = new Uint8ClampedArray(src.data); // copie : l'appelant conserve ses pixels

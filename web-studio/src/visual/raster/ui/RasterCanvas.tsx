@@ -920,7 +920,7 @@ function dragCrop(from: Rect, handle: string, d: Pt, start: Pt, ratio: number, W
   if (handle.includes("e")) x1 = Math.max(cx, x0 + 1);
   if (handle.includes("n")) y0 = Math.min(cy, y1 - 1);
   if (handle.includes("s")) y1 = Math.max(cy, y0 + 1);
-  let w = x1 - x0;
+  const w = x1 - x0;
   let h = y1 - y0;
   if (ratio && handle.length === 2) {
     h = w / ratio;

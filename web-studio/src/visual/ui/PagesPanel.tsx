@@ -96,10 +96,22 @@ export default function PagesPanel({
               }}
               onClick={() => onActive(i)}
               onKeyDown={(e) => {
-                if (e.altKey && e.key === "ArrowUp" && i > 0) (e.preventDefault(), onMove(i, i - 1));
-                else if (e.altKey && e.key === "ArrowDown" && i < last) (e.preventDefault(), onMove(i, i + 1));
-                else if (e.key === "ArrowUp" && i > 0) (e.preventDefault(), onActive(i - 1));
-                else if (e.key === "ArrowDown" && i < last) (e.preventDefault(), onActive(i + 1));
+                if (e.altKey && e.key === "ArrowUp" && i > 0) {
+      e.preventDefault();
+      onMove(i, i - 1);
+    }
+                else if (e.altKey && e.key === "ArrowDown" && i < last) {
+      e.preventDefault();
+      onMove(i, i + 1);
+    }
+                else if (e.key === "ArrowUp" && i > 0) {
+      e.preventDefault();
+      onActive(i - 1);
+    }
+                else if (e.key === "ArrowDown" && i < last) {
+      e.preventDefault();
+      onActive(i + 1);
+    }
               }}
             >
               <PageThumb doc={doc} page={p} assetUrl={assetUrl} />

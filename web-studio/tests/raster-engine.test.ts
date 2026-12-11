@@ -251,7 +251,7 @@ describe("remplissages, formes, géométrie", () => {
     s.setSelection(selectEllipse(64, 64, { x: 16, y: 16, w: 32, h: 32 }));
     fillSelection(s, id, [0, 0, 255]);
     expect(s.gridOf(id).getPixel(32, 32)).toEqual([0, 0, 255, 255]);
-    expect(s.gridOf(id).getPixel(17, 17)[2]).not.toBe(255 && 0); // coin hors du disque : inchangé
+    expect(s.gridOf(id).getPixel(17, 17)[2]).not.toBe(0); // coin hors du disque : inchangé
     s.history.undo();
     expect(s.gridOf(id).getPixel(32, 32)).not.toEqual([0, 0, 255, 255]);
   });

@@ -221,7 +221,10 @@ export class BrushStroke {
     for (let i = 0; i < src.data.length; i += 4) {
       if (src.data[i + 3]! < 128 || dst.data[i + 3]! < 128) continue;
       n++;
-      for (let c = 0; c < 3; c++) (s[c] = s[c]! + src.data[i + c]!), (d[c] = d[c]! + dst.data[i + c]!);
+      for (let c = 0; c < 3; c++) {
+        s[c] = s[c]! + src.data[i + c]!;
+        d[c] = d[c]! + dst.data[i + c]!;
+      }
     }
     return n ? [(d[0]! - s[0]!) / n, (d[1]! - s[1]!) / n, (d[2]! - s[2]!) / n] : [0, 0, 0];
   }

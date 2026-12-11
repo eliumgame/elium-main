@@ -82,7 +82,10 @@ export async function encodePngRows(width: number, height: number, row: RowSourc
   parts.push(chunk("IDAT", idat), chunk("IEND", new Uint8Array(0)));
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
-  for (const p of parts) (out.set(p, at), (at += p.length));
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
   return out;
 }
 
@@ -159,7 +162,10 @@ export async function decodePng(b: Uint8Array, maxPixels = 120_000_000): Promise
   const stride = width * bpp;
   const joined = new Uint8Array(idat.reduce((n, p) => n + p.length, 0));
   let o = 0;
-  for (const p of idat) (joined.set(p, o), (o += p.length));
+  for (const p of idat) {
+    joined.set(p, o);
+    o += p.length;
+  }
   const raw = await new Promise<Uint8Array>((res, rej) => unzlib(joined, (err, d) => (err ? rej(new PngError("Données PNG corrompues.")) : res(d))));
   if (raw.length < (stride + 1) * height) throw new PngError("PNG tronqué.");
   // Défiltrage en place.
@@ -180,7 +186,12 @@ export async function decodePng(b: Uint8Array, maxPixels = 120_000_000): Promise
     }
     for (let x = 0; x < width; x++) {
       const p = (y * width + x) * 4;
-      if (ctype === 6) (out.data[p] = sample(x, 0)), (out.data[p + 1] = sample(x, 1)), (out.data[p + 2] = sample(x, 2)), (out.data[p + 3] = sample(x, 3));
+      if (ctype === 6) {
+        out.data[p] = sample(x, 0);
+        out.data[p + 1] = sample(x, 1);
+        out.data[p + 2] = sample(x, 2);
+        out.data[p + 3] = sample(x, 3);
+      }
       else if (ctype === 2) {
         out.data[p] = sample(x, 0);
         out.data[p + 1] = sample(x, 1);

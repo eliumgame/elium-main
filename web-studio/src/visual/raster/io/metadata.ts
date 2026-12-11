@@ -113,8 +113,13 @@ export function exifSegmentUpright(bytes: Uint8Array): Uint8Array | undefined {
         const e = ifd + 2 + i * 12;
         if (e + 12 > t.length) break;
         if (u16(e) === 0x0112) {
-          if (le) ((t[e + 8] = 1), (t[e + 9] = 0));
-          else ((t[e + 8] = 0), (t[e + 9] = 1));
+          if (le) {
+      t[e + 8] = 1;
+      t[e + 9] = 0;
+    }          else {
+      t[e + 8] = 0;
+      t[e + 9] = 1;
+    }
         }
       }
     }

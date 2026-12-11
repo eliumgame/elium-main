@@ -524,10 +524,16 @@ function LevelsEditor({
       aria-label={t("raster.adjust.levels_label")}
       onPointerMove={(e) => drag.current && move(drag.current, xOf(e))}
       onPointerUp={() => {
-        if (drag.current) (drag.current = null), onEnd();
+        if (drag.current) {
+        drag.current = null;
+        onEnd();
+      }
       }}
       onPointerCancel={() => {
-        if (drag.current) (drag.current = null), onEnd();
+        if (drag.current) {
+        drag.current = null;
+        onEnd();
+      }
       }}
       onKeyUp={onEnd}
     >
@@ -635,10 +641,16 @@ function CurvesEditor({
         moveTo(drag.current, x, y);
       }}
       onPointerUp={() => {
-        if (drag.current !== null) (drag.current = null), onEnd();
+        if (drag.current !== null) {
+        drag.current = null;
+        onEnd();
+      }
       }}
       onPointerCancel={() => {
-        if (drag.current !== null) (drag.current = null), onEnd();
+        if (drag.current !== null) {
+        drag.current = null;
+        onEnd();
+      }
       }}
       onKeyUp={onEnd}
     >

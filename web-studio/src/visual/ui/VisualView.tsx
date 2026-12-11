@@ -403,7 +403,7 @@ export default function VisualView({
   };
 
   // --- Gabarits, marque ----------------------------------------------------------------------------------
-  const useTemplate = async (tpl: Template) => {
+  const applyTemplate = async (tpl: Template) => {
     const has = doc.pages.some((p) => p.layers.length);
     if (has && !(await dialogs.confirm({ title: tpl.name, message: t("visual.templates.replace_warning"), confirmLabel: t("visual.templates.use", { name: tpl.name }) }))) return;
     const inst = instantiateTemplate(tpl, doc.brand);
@@ -527,7 +527,10 @@ export default function VisualView({
         return;
       case "Enter": {
         const n = selNodes[0];
-        if (selNodes.length === 1 && n?.type === "text" && !n.locked) (e.preventDefault(), setEditing(n.id));
+        if (selNodes.length === 1 && n?.type === "text" && !n.locked) {
+      e.preventDefault();
+      setEditing(n.id);
+    }
         return;
       }
       case "ArrowLeft":
@@ -786,7 +789,7 @@ export default function VisualView({
             {panel === "templates" && (
               <TemplatesPanel
                 mine={mine}
-                onUse={(tpl) => void useTemplate(tpl)}
+                onUse={(tpl) => void applyTemplate(tpl)}
                 onDeleteMine={(id) => void deleteUserTemplate(id).then(refreshMine)}
                 onSaveCurrent={() => void saveAsTemplate()}
               />

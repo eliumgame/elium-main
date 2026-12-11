@@ -198,7 +198,10 @@ export default function LayersPanel({
                     onBlur={(e) => {
                       const name = e.target.value.trim();
                       setEditing(null);
-                      if (name && name !== n.name) (onRename ? onRename(n.id, name) : patchRow(r, { name }));
+                      if (name && name !== n.name) {
+      if (onRename) onRename(n.id, name);
+      else patchRow(r, { name });
+    }
                     }}
                     onKeyDown={(e) => {
                       e.stopPropagation();

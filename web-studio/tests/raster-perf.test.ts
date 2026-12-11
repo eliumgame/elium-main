@@ -73,7 +73,10 @@ describe("performances du moteur Retouche", () => {
       }
       stroke.end();
       const perMove = (performance.now() - t0) / 200;
-      if (perMove < best) (best = perMove), (worstOfBest = worst);
+      if (perMove < best) {
+        best = perMove;
+        worstOfBest = worst;
+      }
     }
     log(`pinceau — 200 déplacements : ${best.toFixed(2)} ms/déplacement (pire ${worstOfBest.toFixed(1)} ms) → ${(1000 / Math.max(best, 0.001)).toFixed(0)} déplacements/s`);
     expect(best, "au moins 60 mises à jour par seconde (≤ 16 ms)").toBeLessThan(16);

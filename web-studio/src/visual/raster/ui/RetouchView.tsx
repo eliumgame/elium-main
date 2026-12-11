@@ -287,7 +287,8 @@ function Editor({
     const k = e.key.toLowerCase();
     if (mod && k === "z") {
       e.preventDefault();
-      e.shiftKey ? session.history.redo() : session.history.undo();
+      if (e.shiftKey) session.history.redo();
+      else session.history.undo();
     } else if (mod && k === "y") {
       e.preventDefault();
       session.history.redo();

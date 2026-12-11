@@ -47,6 +47,14 @@ describe("Drive — classification", () => {
     expect(familyOf(entry({ id: "5", name: "d", appKind: "slides" }))).toBe("presentation");
     expect(familyOf(entry({ id: "6", name: "d", appKind: "pdf" }))).toBe("pdf");
     expect(familyOf(entry({ id: "7", name: "d", appKind: null }))).toBe("other");
+    expect(familyOf(entry({ id: "8", name: "d", appKind: "visual" }))).toBe("visual");
+  });
+
+  it("devine le type d'application d'un fichier déposé (visuels, TIFF, AVIF)", async () => {
+    const { guessAppKind } = await import("../src/drive-cloud/ops");
+    expect(guessAppKind("Affiche [abc].visuel.elium")).toBe("visual");
+    expect(guessAppKind("rapport.elium")).toBe("elium");
+    for (const f of ["scan.tif", "scan.TIFF", "photo.avif", "logo.png"]) expect(guessAppKind(f)).toBe("image");
   });
 
   it("recognises co-edited documents", () => {

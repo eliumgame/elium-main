@@ -946,14 +946,17 @@ export async function shareWithGroup(
   await shareNode(ctx, entry, { type: "group", id: groupId, publicHex: groupPublicHex }, roleId);
 }
 
-function guessAppKind(filename: string): string | undefined {
-  const ext = filename.toLowerCase().split(".").pop() ?? "";
+export function guessAppKind(filename: string): string | undefined {
+  const lower = filename.toLowerCase();
+  const ext = lower.split(".").pop() ?? "";
+  // Un visuel Studio/Retouche voyage comme un `.elium` ordinaire, mais son extension double permet de le retrouver.
+  if (lower.endsWith(".visuel.elium")) return "visual";
   if (["elium"].includes(ext)) return "elium";
   if (["doc", "docx", "odt", "txt", "md"].includes(ext)) return "doc";
   if (["xls", "xlsx", "csv", "ods"].includes(ext)) return "sheet";
   if (["ppt", "pptx", "odp"].includes(ext)) return "slides";
   if (ext === "pdf") return "pdf";
-  if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) return "image";
+  if (["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "tif", "tiff", "bmp"].includes(ext)) return "image";
   return undefined;
 }
 

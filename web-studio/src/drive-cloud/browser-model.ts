@@ -20,7 +20,7 @@ export interface BrowserFilter {
   kind: FilterKind | null;
 }
 
-export type FilterKind = "folder" | "document" | "spreadsheet" | "presentation" | "pdf" | "image" | "other";
+export type FilterKind = "folder" | "document" | "spreadsheet" | "presentation" | "pdf" | "image" | "visual" | "other";
 
 export const EMPTY_FILTER: BrowserFilter = { query: "", kind: null };
 
@@ -31,6 +31,7 @@ export const FILTER_LABELS: { id: FilterKind; label: string }[] = [
   { id: "presentation", label: "Présentations" },
   { id: "pdf", label: "PDF" },
   { id: "image", label: "Images" },
+  { id: "visual", label: "Visuels" },
   { id: "other", label: "Autres" },
 ];
 
@@ -51,6 +52,8 @@ export function familyOf(entry: DriveEntry): FilterKind {
       return "pdf";
     case "image":
       return "image";
+    case "visual":
+      return "visual";
     default:
       return "other";
   }

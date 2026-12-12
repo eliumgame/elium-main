@@ -80,7 +80,11 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         try {
-          const fresh = await fetch(req);
+          // « no-cache » : revalide TOUJOURS auprès du serveur. Sans cela le cache HTTP du navigateur
+          // peut resservir une ancienne index.html (sans Cache-Control, un fichier à date de modification
+          // ancienne reste « frais » des jours, voire des mois) qui référence des fichiers d'une version
+          // précédente supprimés du serveur : écran blanc après une mise à jour.
+          const fresh = await fetch(req, { cache: "no-cache" });
           const cache = await caches.open(CACHE);
           if (cacheable(url.pathname, fresh)) await cache.put("/index.html", fresh.clone());
           return fresh;

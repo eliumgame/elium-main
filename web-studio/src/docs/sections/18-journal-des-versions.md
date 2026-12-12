@@ -1,6 +1,10 @@
 ## Journal des versions
 
-> Dernière version publiée : **4.35.0**, étiquetée le 12 décembre 2026. Ce journal est reconstruit à partir de l'historique Git et des étiquettes de version. L'historique complet des nouveautés depuis votre version est aussi affiché par la carte de mise à jour de l'application.
+> Dernière version publiée : **4.35.1**, étiquetée le 12 décembre 2026. Ce journal est reconstruit à partir de l'historique Git et des étiquettes de version. L'historique complet des nouveautés depuis votre version est aussi affiché par la carte de mise à jour de l'application.
+
+### Version 4.35.1 — Correctif de mise à jour
+
+- **Écran blanc après une mise à jour** : un navigateur qui avait déjà visité Elium pouvait réutiliser une ancienne page d'accueil qui réclamait des fichiers de la version précédente, supprimés du serveur. La page est désormais toujours revalidée auprès du serveur (service worker et en-têtes de cache), et seuls les fichiers dont le nom contient un hash restent mis en cache longtemps. Les navigateurs concernés se rétablissent d'eux-mêmes à la visite suivante ; sinon, Ctrl+Maj+R.
 
 ### Version 4.35.0 — Elium Studio et Elium Retouche
 

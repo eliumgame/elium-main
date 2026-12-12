@@ -2,7 +2,28 @@
  * Menu déroulant accessible (bouton + liste d'actions) : flèches, Échap, clic
  * extérieur. Sert aux actions d'un élément de la bibliothèque, aux tris, etc.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+
+/** Marge gardée libre en bas de l'écran : la pastille de synchronisation du Drive y est fixée. */
+const BOTTOM_RESERVED = 56;
+const EDGE = 8;
+const MIN_HEIGHT = 120;
+
+/**
+ * Où ouvrir la liste : sous le bouton par défaut ; au-dessus si elle ne tient pas en bas et qu'il y a plus de
+ * place en haut. `maxHeight` borne la liste (défilement interne) quand aucun côté ne suffit.
+ */
+export function menuPlacement(
+  listHeight: number,
+  trigger: { top: number; bottom: number },
+  viewportHeight: number,
+): { up: boolean; maxHeight?: number } {
+  const below = viewportHeight - trigger.bottom - BOTTOM_RESERVED;
+  const above = trigger.top - EDGE;
+  const up = listHeight > below && above > below;
+  const room = Math.max(MIN_HEIGHT, up ? above : below);
+  return { up, maxHeight: listHeight > room ? room : undefined };
+}
 
 export interface MenuItem {
   id: string;
@@ -33,10 +54,23 @@ export default function Menu({
 }) {
   const [open, setOpen] = useState(false);
   const [idx, setIdx] = useState(0);
+  const [place, setPlace] = useState<{ up: boolean; maxHeight?: number }>({ up: false });
   const rootRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const id = useId();
+
+  // Avant l'affichage : la liste dépasse-t-elle de l'écran ? Alors on la retourne vers le haut / on la borne.
+  useLayoutEffect(() => {
+    if (!open) {
+      setPlace({ up: false });
+      return;
+    }
+    const list = listRef.current;
+    const btn = btnRef.current;
+    if (!list || !btn) return;
+    setPlace(menuPlacement(list.getBoundingClientRect().height, btn.getBoundingClientRect(), window.innerHeight));
+  }, [open, items.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -100,7 +134,8 @@ export default function Menu({
           role="menu"
           tabIndex={-1}
           aria-label={label}
-          className={`el-menu__list el-menu__list--${align}`}
+          className={`el-menu__list el-menu__list--${align} ${place.up ? "el-menu__list--up" : ""}`}
+          style={place.maxHeight ? { maxHeight: place.maxHeight } : undefined}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
@@ -108,6 +143,11 @@ export default function Menu({
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               move(-1);
+            } else if (e.key === "Home" || e.key === "End") {
+              e.preventDefault();
+              const order = e.key === "Home" ? items.map((_, i) => i) : items.map((_, i) => items.length - 1 - i);
+              const target = order.find((i) => !items[i]!.disabled);
+              if (target !== undefined) setIdx(target);
             } else if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               const it = items[idx];

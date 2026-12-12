@@ -1,0 +1,33 @@
+# À ajouter au Caddyfile du frontal partagé (ex. /opt/frontal) quand la TSA est publiée sur 172.18.0.1:8318.
+# Variante « serveur partagé » : voir docker-compose.frontal.yml (pas de Caddy propre, pas de ufw touché).
+tsa.example.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Cache-Control "no-store"
+		-Server
+	}
+	request_body {
+		max_size 8KB
+	}
+	# CORS : la TSA est publique ; les navigateurs l'appellent en direct quand aucun relais n'existe.
+	header Access-Control-Allow-Origin "*"
+	header Access-Control-Allow-Methods "POST, GET, OPTIONS"
+	header Access-Control-Allow-Headers "Content-Type"
+	header Access-Control-Max-Age "86400"
+	@preflight method OPTIONS
+	handle @preflight {
+		respond 204
+	}
+	@allowed path / /tsr /ca.pem /tsa.pem /chain.pem /healthz
+	handle @allowed {
+		reverse_proxy 172.18.0.1:8318 {
+			header_up X-Real-IP {header.CF-Connecting-IP}
+			header_up X-Forwarded-For {header.CF-Connecting-IP}
+		}
+	}
+	handle {
+		respond "introuvable" 404
+	}
+}

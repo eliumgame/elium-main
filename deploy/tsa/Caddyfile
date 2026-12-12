@@ -1,0 +1,42 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$TSA_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Cache-Control "no-store"
+		-Server
+	}
+	# Une requête d'horodatage fait quelques dizaines d'octets.
+	request_body {
+		max_size 8KB
+	}
+	# Seuls ces chemins sont exposés ; tout le reste est refusé au bord.
+	@allowed path / /tsr /ca.pem /tsa.pem /chain.pem /healthz
+	handle @allowed {
+		reverse_proxy tsa:8318 {
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 15s
+			}
+		}
+	}
+	handle {
+		respond "introuvable" 404
+	}
+	# Journal d'accès sans corps ni adresse brute du client.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>client_ip delete
+				request>headers delete
+			}
+		}
+	}
+}

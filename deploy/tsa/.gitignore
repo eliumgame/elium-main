@@ -1,0 +1,4 @@
+# Clés, certificats, journal d'audit et sauvegardes : JAMAIS dans git.
+data/
+backups/
+.env

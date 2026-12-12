@@ -60,6 +60,11 @@ describe("service worker — intégrité du shell hors ligne", () => {
     await w.request("/");
     expect(w.cache.put).toHaveBeenCalledWith("/index.html", expect.any(Response));
   });
+  it("revalide toujours la page auprès du serveur (jamais l'ancienne index.html du cache HTTP)", async () => {
+    const w = worker(new Response("<html>app</html>", { headers: { "content-type": "text/html" } }));
+    await w.request("/");
+    expect(w.fetch).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ cache: "no-cache" }));
+  });
   it("retrouve le shell en cas de panne réseau", async () => {
     const w = worker(new Error("offline"));
     w.cache.match.mockResolvedValue(new Response("cached shell"));

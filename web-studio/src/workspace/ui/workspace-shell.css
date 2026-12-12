@@ -496,9 +496,11 @@
 }
 .el-menu__list {
   position: absolute;
-  z-index: 40;
+  /* Au-dessus de la pastille de synchronisation du Drive (fixe, z-index 150), sous les bannières (160). */
+  z-index: 155;
   top: 100%;
   min-width: 210px;
+  overflow-y: auto;
   margin: 4px 0 0;
   padding: 4px;
   list-style: none;
@@ -507,6 +509,11 @@
   background: var(--el-surface);
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
   outline: 0;
+}
+.el-menu__list--up {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 4px;
 }
 .el-menu__list--right {
   right: 0;

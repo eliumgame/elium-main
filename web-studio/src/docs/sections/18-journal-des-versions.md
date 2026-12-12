@@ -1,6 +1,10 @@
 ## Journal des versions
 
-> Dernière version publiée : **4.35.1**, étiquetée le 12 décembre 2026. Ce journal est reconstruit à partir de l'historique Git et des étiquettes de version. L'historique complet des nouveautés depuis votre version est aussi affiché par la carte de mise à jour de l'application.
+> Dernière version publiée : **4.35.2**, étiquetée le 12 décembre 2026. Ce journal est reconstruit à partir de l'historique Git et des étiquettes de version. L'historique complet des nouveautés depuis votre version est aussi affiché par la carte de mise à jour de l'application.
+
+### Version 4.35.2 — Correctif des menus d'actions
+
+- **Menu d'actions des éléments** : sur une fenêtre peu haute, le dernier choix (« Mettre à la corbeille ») pouvait être masqué par la pastille de synchronisation du Drive. Le menu s'ouvre désormais vers le haut quand la place manque, reste au-dessus de la pastille et défile si l'écran est vraiment trop petit. Les touches Début et Fin sélectionnent le premier et le dernier choix.
 
 ### Version 4.35.1 — Correctif de mise à jour
 
